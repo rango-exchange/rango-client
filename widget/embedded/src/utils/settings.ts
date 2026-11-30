@@ -1,4 +1,4 @@
-import type { Features, HighSlippageWarning, Routing } from '../types';
+import type { Features, HighSlippageSettingsWarning, Routing } from '../types';
 import type { SwapperMeta, SwapperType, Token } from 'rango-sdk';
 
 import { i18n } from '@lingui/core';
@@ -8,7 +8,6 @@ import {
   MAX_SLIPPAGE,
   MIN_SLIPPAGE,
 } from '../constants/swapSettings';
-import { QuoteWarningType } from '../types';
 
 import { removeDuplicateFrom } from './common';
 
@@ -100,7 +99,7 @@ export const addCustomTokensToSupportedTokens = (
 export function getSlippageValidation(slippage: number): {
   type: 'error' | 'warning';
   message: string;
-  quoteValidation?: HighSlippageWarning;
+  quoteValidation?: HighSlippageSettingsWarning;
 } | null {
   if (slippage == MIN_SLIPPAGE) {
     return {
@@ -113,10 +112,7 @@ export function getSlippageValidation(slippage: number): {
       message: i18n.t(
         'Your transaction is at risk of being frontrun due to high slippage tolerance.'
       ),
-      quoteValidation: {
-        type: QuoteWarningType.HIGH_SLIPPAGE,
-        slippage: slippage.toString(),
-      },
+      quoteValidation: { type: 'HIGH_SLIPPAGE' },
     };
   }
 

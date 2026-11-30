@@ -30,6 +30,9 @@ export const errorMessages = () => {
         'Bridge Limit Error: Please decrease your amount.'
       ),
     },
+    unknownSlippageError: i18n.t(
+      "The slippage couldn't be calculated at the moment. Refreshing the route may fix the problem"
+    ),
     highValueLossError: {
       impactTitle: i18n.t('High Price Impact'),
       title: i18n.t('Price impact is too high!'),

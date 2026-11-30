@@ -5454,6 +5454,24 @@
   dependencies:
     "@babel/runtime" "^7.13.10"
 
+"@rango-dev/queue-manager-core@0.0.0-experimental-5dd36df1-20261123":
+  version "0.0.0-experimental-5dd36df1-20261123"
+  resolved "https://registry.yarnpkg.com/@rango-dev/queue-manager-core/-/queue-manager-core-0.0.0-experimental-5dd36df1-20261123.tgz#6e443a1a7ab5957ca337b63453db5e13ebc38dad"
+  integrity sha512-kBeqN5YW2rQ9YU7PgsEBkQytyV/XESQ055UGGnpFsvPHfxzlystbpgT3y193L6rP3vAHB/Wnq3aoV4OBBZggGQ==
+  dependencies:
+    idb "^7.1.1"
+    uuid "^9.0.0"
+
+"@rango-dev/sdk@0.0.0-experimental-f4183031-20261130":
+  version "0.0.0-experimental-f4183031-20261130"
+  resolved "https://registry.yarnpkg.com/@rango-dev/sdk/-/sdk-0.0.0-experimental-f4183031-20261130.tgz#2cceb14f54893df537d5aaaf660a138969f4d199"
+  integrity sha512-UjzwuO3soqexBAiO4RU0v3NmuGzTodJdua0ymy3EmbFWnETutKdVUneyCSVFo//FK45UtxPDo8Geg81NGvWoxw==
+  dependencies:
+    "@rango-dev/queue-manager-core" "0.0.0-experimental-5dd36df1-20261123"
+    bignumber.js "^9.3.1"
+    rango-sdk "^0.6.0"
+    rango-types "^0.6.0"
+
 "@reduxjs/toolkit@2.11.2":
   version "2.11.2"
   resolved "https://registry.yarnpkg.com/@reduxjs/toolkit/-/toolkit-2.11.2.tgz#582225acea567329ca6848583e7dd72580d38e82"

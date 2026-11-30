@@ -43,6 +43,7 @@
     "@rango-dev/queue-manager-core": "^0.36.1-next.0",
     "@rango-dev/queue-manager-rango-preset": "^0.66.2-next.1",
     "@rango-dev/queue-manager-react": "^0.36.1-next.1",
+    "@rango-dev/sdk": "0.0.0-experimental-f4183031-20261130",
     "@rango-dev/signer-evm": "^0.47.1",
     "@rango-dev/signer-solana": "^0.51.1-next.0",
     "@rango-dev/ui": "^0.67.2-next.1",

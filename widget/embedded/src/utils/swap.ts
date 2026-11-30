@@ -2,14 +2,15 @@ import type { FetchStatus, FindToken } from '../store/slices/data';
 import type { ConnectedWallet } from '../store/slices/wallets';
 import type {
   ConvertedToken,
-  QuoteError,
-  QuoteWarning,
+  LegacyConfirmedQuote,
+  QuoteSdkWarning,
   RecommendedSlippages,
   SelectedQuote,
   SwapButtonState,
   Wallet,
 } from '../types';
 import type { WalletType } from '@hub3js/core';
+import type { AnySdkError } from '@rango-dev/sdk';
 import type { ExtendedWalletInfo } from '@rango-dev/wallets-react';
 import type {
   BestRouteRequest,
@@ -210,8 +211,8 @@ export function getSwapButtonState(params: {
   fetchingQuote: boolean;
   inputAmount: string;
   quote: SelectedQuote | null;
-  warning: QuoteWarning | null;
-  error: QuoteError | null;
+  warning: QuoteSdkWarning | null;
+  error: AnySdkError | null;
   needsToWarnEthOnPath: boolean;
 }): SwapButtonState {
   const {
@@ -414,7 +415,7 @@ export function hasProperSlippage(
 }
 
 export function hasEnoughBalance(
-  quote: SelectedQuote,
+  quote: LegacyConfirmedQuote,
   selectedWallets: Wallet[]
 ) {
   const fee = quote.validationStatus;
@@ -441,7 +442,7 @@ export function hasEnoughBalance(
 }
 
 export function hasEnoughBalanceAndProperSlippage(
-  quote: SelectedQuote,
+  quote: LegacyConfirmedQuote,
   selectedWallets: Wallet[],
   userSlippage: string,
   minRequiredSlippage: string | null
@@ -612,7 +613,7 @@ export function isOutputAmountChangedExcessively(
 }
 
 export function generateBalanceWarnings(
-  quote: SelectedQuote,
+  quote: LegacyConfirmedQuote,
   selectedWallets: Wallet[],
   blockchains: BlockchainMeta[]
 ) {

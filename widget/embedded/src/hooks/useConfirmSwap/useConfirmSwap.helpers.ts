@@ -2,6 +2,7 @@ import type { ConfirmSwapFetchResult } from './useConfirmSwap.types';
 import type { FindToken } from '../../store/slices/data';
 import type {
   ConfirmSwapWarnings,
+  LegacyConfirmedQuote,
   QuoteErrorResponse,
   QuoteResponse,
   SelectedQuote,
@@ -77,7 +78,7 @@ export function getQuoteError(swaps: SwapResult[]): QuoteErrorResponse | null {
 }
 
 export function generateWarnings(params: {
-  currentQuote: SelectedQuote;
+  currentQuote: LegacyConfirmedQuote;
   previousQuote?: SelectedQuote;
   meta: { blockchains: BlockchainMeta[] };
   selectedWallets: Wallet[];
