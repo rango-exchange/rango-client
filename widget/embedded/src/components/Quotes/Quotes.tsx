@@ -1,20 +1,18 @@
 import type { PropTypes } from './Quotes.types';
-import type { MultiRouteSimulationResult } from 'rango-sdk';
 
 import { i18n } from '@lingui/core';
 import { Divider, FullExpandedQuote, Typography } from '@rango-dev/ui';
 import React from 'react';
 
 import { QuoteInfo } from '../../containers/QuoteInfo';
-import { getQuoteError } from '../../hooks/useConfirmSwap/useConfirmSwap.helpers';
 import { useAppStore } from '../../store/AppStore';
 import { useQuoteStore } from '../../store/quote';
-import { QuoteErrorType, type SelectedQuote } from '../../types';
 import { getContainer } from '../../utils/common';
-import { generateQuoteWarnings, sortQuotesBy } from '../../utils/quote';
+import { isRequestFailedError } from '../../utils/sdkErrorsAndWarnings';
 import { NoResult } from '../NoResult';
 import { QuoteSkeleton } from '../QuoteSkeleton';
 
+import { getSortedQuotes } from './Quotes.helpers';
 import { ErrorsContainer, StrategyContent } from './Quotes.styles';
 import { SelectStrategy } from './SelectStrategy';
 
@@ -29,46 +27,17 @@ export function Quotes(props: PropTypes) {
     fullExpandedMode = false,
     container: propContainer,
   } = props;
-  const {
-    selectedQuote,
-    quotes,
-    updateQuotePartialState,
-    fromToken,
-    toToken,
-    sortStrategy,
-    error,
-  } = useQuoteStore()();
-  const { slippage, customSlippage } = useAppStore();
-  const { findToken } = useAppStore();
+  const { updateQuotePartialState, sortStrategy, error } = useQuoteStore()();
+  const selectedQuote = useQuoteStore().use.selectedQuote();
+  const quotes = useQuoteStore().use.quotes();
   const container = propContainer || getContainer();
-  const hasQuotes = !!quotes && quotes.results.length;
-  const userSlippage = customSlippage ?? slippage;
   const {
     config: { __UNSTABLE_OR_INTERNAL__ },
   } = useAppStore();
-  const getQuoteWarning = (quote: MultiRouteSimulationResult) => {
-    if (!fromToken || !toToken || !quotes) {
-      return null;
-    }
-    const mergedQuote: SelectedQuote = {
-      requestAmount: quotes.requestAmount, // Assuming quotes is an array
-      validationStatus: null,
-      ...quote,
-    };
-
-    return generateQuoteWarnings({
-      currentQuote: mergedQuote,
-      userSlippage,
-      findToken,
-    });
-  };
   const showNoResultMessage =
-    error?.type === QuoteErrorType.NO_RESULT ||
-    error?.type === QuoteErrorType.REQUEST_FAILED;
+    !!error && (error.type === 'NO_RESULT' || isRequestFailedError(error));
 
-  const sortQuotes = quotes?.results
-    ? sortQuotesBy(sortStrategy, quotes?.results)
-    : [];
+  const sortedQuotes = getSortedQuotes(quotes, sortStrategy);
 
   return (
     <>
@@ -105,11 +74,14 @@ export function Quotes(props: PropTypes) {
 
       {!loading && (
         <>
-          {hasQuotes
-            ? sortQuotes.map((quote, index) => {
-                const quoteWarning = getQuoteWarning(quote);
-                const quoteError = getQuoteError(quote.swaps);
-                const lastIndex = sortQuotes.length - 1 === index;
+          {sortedQuotes.length
+            ? sortedQuotes.map((sortedQuote, index) => {
+                const {
+                  quote,
+                  error: quoteError,
+                  warning: quoteWarning,
+                } = sortedQuote;
+                const lastIndex = sortedQuotes.length - 1 === index;
 
                 return (
                   <React.Fragment key={quote.requestId}>
@@ -119,23 +91,13 @@ export function Quotes(props: PropTypes) {
                       container={container}
                       selected={selectedQuote?.requestId === quote.requestId}
                       tagHidden={false}
-                      quote={{
-                        ...quote,
-                        requestAmount: quotes.requestAmount,
-                        validationStatus: null,
-                      }}
+                      quote={quote}
                       loading={loading}
-                      error={quoteError?.options || null}
+                      error={quoteError}
                       warning={quoteWarning}
                       fullExpandedMode={fullExpandedMode}
-                      onClick={(quote) => {
-                        if (!quoteError) {
-                          updateQuotePartialState('warning', quoteWarning);
-                        }
-                        updateQuotePartialState(
-                          'error',
-                          quoteError?.options || null
-                        );
+                      onClick={() => {
+                        updateQuotePartialState('error', quoteError);
                         onClickOnQuote(quote);
                       }}
                       type="list-item"

@@ -5,24 +5,23 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useAppStore } from '../store/AppStore';
 import { useQuoteStore } from '../store/quote';
-import { QuoteErrorType, QuoteEventTypes } from '../types';
+import { QuoteEventTypes } from '../types';
 import { debounce } from '../utils/common';
 import { buildSwapEstimatePayload } from '../utils/eventPayloads';
 import { emitQuoteEvent } from '../utils/events';
 import { isPositiveNumber } from '../utils/numbers';
+import { getDefaultQuote, sortQuotesBy, toSelectedQuote } from '../utils/quote';
 import {
-  generateQuoteWarnings,
-  getDefaultQuote,
-  sortQuotesBy,
-} from '../utils/quote';
+  getQuoteErrorAndWarning,
+  httpStatus,
+  isRequestFailedError,
+  quoteErrorLogTags,
+  toSdkError,
+} from '../utils/sdkErrorsAndWarnings';
 import { isRoutingEnabled } from '../utils/settings';
 import { createQuoteRequestBody } from '../utils/swap';
 import { areTokensEqual } from '../utils/wallets';
 
-import {
-  handleQuoteErrors,
-  throwErrorIfResponseIsNotValid,
-} from './useConfirmSwap/useConfirmSwap.helpers';
 import { useFetchAllQuotes } from './useFetchAllQuotes';
 import { useSwapMode } from './useSwapMode';
 
@@ -61,14 +60,14 @@ export function useSwapInput({
     toToken,
     inputAmount,
     inputUsdValue,
-    selectedQuote,
+    selectedQuoteId,
     sortStrategy,
     resetQuote,
     error,
-    warning,
-    setSelectedQuote,
+    setQuotesResult,
     updateQuotePartialState,
   } = useQuoteStore()();
+  const selectedQuote = useQuoteStore().use.selectedQuote();
   const {
     slippage,
     customSlippage,
@@ -80,7 +79,6 @@ export function useSwapInput({
   const liquiditySources = useAppStore().getLiquiditySources();
   const disabledLiquiditySources = useAppStore().getDisabledLiquiditySources();
   const excludeLiquiditySources = useAppStore().excludeLiquiditySources();
-  const { findToken } = useAppStore();
   const { swapMode } = useSwapMode();
 
   const [loading, setLoading] = useState(true);
@@ -149,46 +147,39 @@ export function useSwapInput({
         requestBody.maxLength = 1;
       }
 
-      fetchQuote(requestBody)
+      const { from, to, amount, ...req } = requestBody;
+      fetchQuote({ from, to, amount, req })
         .then((res) => {
-          const sortQuotes = sortQuotesBy(sortStrategy, res.results);
-          const quote = getDefaultQuote(
-            selectedQuote,
-            sortQuotes,
-            res.requestAmount
-          );
+          const { routeId } = res.metadata;
+          const quotes = res.data.map(toSelectedQuote);
+          const sortQuotes = sortQuotesBy(sortStrategy, quotes);
+          const quote = getDefaultQuote(selectedQuote, sortQuotes);
 
           setLoading(false);
-          updateQuotePartialState('quotes', res);
-          setSelectedQuote(quote);
+          setQuotesResult(routeId, quote?.requestId ?? null);
 
-          if (res.results?.length && quote) {
-            emitQuoteEvent({
-              type: QuoteEventTypes.ROUTE_REQUESTED,
-              payload: {
-                ...buildSwapEstimatePayload(quote),
-                routeCount: res.results.length,
-              },
-            });
+          if (!quote) {
+            return;
           }
-
-          throwErrorIfResponseIsNotValid({
-            diagnosisMessages: res.diagnosisMessages,
-            requestId: quote?.requestId || '',
-            swaps: quote?.swaps,
+          emitQuoteEvent({
+            type: QuoteEventTypes.ROUTE_REQUESTED,
+            payload: {
+              ...buildSwapEstimatePayload(quote),
+              routeCount: quotes.length,
+            },
           });
-          const quoteWarning =
-            quote &&
-            generateQuoteWarnings({
-              currentQuote: quote,
-              userSlippage,
-              findToken,
-            });
-          updateQuotePartialState('warning', quoteWarning);
+
+          const entry = res.data.find(
+            ({ metadata }) => metadata.requestId === quote.requestId
+          );
+          const { error } = getQuoteErrorAndWarning(entry);
+          if (error) {
+            throw error;
+          }
         })
         .catch((error) => {
-          const quoteError = handleQuoteErrors(error);
-          if (quoteError.type === QuoteErrorType.NO_RESULT) {
+          const quoteError = toSdkError(error);
+          if (quoteError.type === 'NO_RESULT') {
             emitQuoteEvent({
               type: QuoteEventTypes.ROUTE_NOT_FOUND,
               payload: {
@@ -201,31 +192,30 @@ export function useSwapInput({
                 inputAmountUsd: inputUsdValue ? inputUsdValue.toNumber() : null,
               },
             });
-          } else if (quoteError.type === QuoteErrorType.REQUEST_FAILED) {
+          } else if (isRequestFailedError(quoteError)) {
             emitQuoteEvent({
               type: QuoteEventTypes.ROUTE_FETCH_FAILED,
               payload: {
                 sourceChain: fromToken.blockchain,
                 destinationChain: toToken.blockchain,
 
-                errorCode: String(error?.response?.status ?? ''),
+                errorCode: String(httpStatus(error) ?? ''),
               },
             });
           }
           if (
-            quoteError.type === QuoteErrorType.NO_RESULT ||
-            quoteError.type === QuoteErrorType.REQUEST_FAILED
+            quoteError.type === 'NO_RESULT' ||
+            isRequestFailedError(quoteError)
           ) {
             resetQuote();
           }
 
-          if (quoteError.type !== QuoteErrorType.REQUEST_CANCELED) {
+          if (quoteError.type !== 'REQUEST_CANCELED') {
             updateQuotePartialState('error', quoteError);
             setLoading(false);
             warn(new Error('quote error'), {
               tags: {
-                ...quoteError,
-                type: QuoteErrorType[quoteError.type],
+                ...quoteErrorLogTags(quoteError),
                 requestBody,
               },
             });
@@ -251,7 +241,7 @@ export function useSwapInput({
     }
     if (shouldSkipRequest) {
       setLoading(false);
-      if (selectedQuote || error || warning) {
+      if (selectedQuoteId || error) {
         resetQuote();
       }
       return;

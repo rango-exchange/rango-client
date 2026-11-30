@@ -50,16 +50,16 @@ export function Home() {
     fromToken,
     toToken,
     inputAmount,
-    selectedQuote,
     refetchQuote,
     error: quoteError,
-    warning: quoteWarning,
-    quotes,
-    setSelectedQuote,
+    setSelectedQuoteId,
     resetQuoteWallets,
     setQuoteWarningsConfirmed,
     updateQuotePartialState,
   } = useQuoteStore()();
+  const selectedQuote = useQuoteStore().use.selectedQuote();
+  const quotes = useQuoteStore().use.quotes();
+  const quoteWarning = useQuoteStore().use.warning();
 
   const [isVisibleExpanded, setIsVisibleExpanded] = useState<boolean>(false);
   const { isLargeScreen, isExtraLargeScreen } = useScreenDetect();
@@ -110,12 +110,10 @@ export function Home() {
 
   const fetchingQuote = hasInputs && fetchMetaStatus === 'success' && loading;
 
-  const currentQuoteWarning =
-    slippageValidation?.quoteValidation || quoteWarning;
+  const settingsWarning = slippageValidation?.quoteValidation ?? null;
 
-  const hasValidQuotes =
-    !isExpandable || (isExpandable && quotes?.results.length);
-  const hasWarningOrError = currentQuoteWarning || quoteError;
+  const hasValidQuotes = !isExpandable || (isExpandable && quotes.length);
+  const hasWarningOrError = settingsWarning || quoteWarning || quoteError;
   const showMessages = hasValidQuotes && hasWarningOrError;
 
   const showSwapMetrics = !!fromToken && !!toToken;
@@ -151,7 +149,7 @@ export function Home() {
         });
       }
       setShowQuoteWarningModal(false);
-      setSelectedQuote(quote);
+      setSelectedQuoteId(quote.requestId);
     }
   };
 
@@ -260,10 +258,10 @@ export function Home() {
               error={quoteError}
               id="widget-home-expandable-quote-container"
               tagHidden={false}
-              warning={currentQuoteWarning}
+              warning={settingsWarning ? null : quoteWarning}
               type="basic"
               onClickAllRoutes={
-                !!quotes && quotes.results.length > 1
+                quotes.length > 1
                   ? () => {
                       updateQuotePartialState('refetchQuote', false);
                       onHandleNavigation(navigationRoutes.routes);
@@ -277,7 +275,7 @@ export function Home() {
               <Divider size={8} />
               <SwapMetrics
                 quoteError={quoteError}
-                quoteWarning={currentQuoteWarning}
+                quoteWarning={quoteWarning}
                 fromToken={fromToken}
                 toToken={toToken}
                 quote={selectedQuote}
@@ -289,7 +287,8 @@ export function Home() {
           {showMessages ? (
             <>
               <QuoteWarningsAndErrors
-                warning={currentQuoteWarning}
+                warning={quoteWarning}
+                settingsWarning={settingsWarning}
                 error={quoteError}
                 skipAlerts={!!slippageValidation}
                 couldChangeSettings={true}

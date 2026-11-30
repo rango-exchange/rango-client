@@ -1,7 +1,5 @@
-import type {
-  HighSlippageWarning,
-  InsufficientSlippageWarning,
-} from '../../types';
+import type { HighSlippageSettingsWarning } from '../../types';
+import type { SdkWarning } from '@rango-dev/sdk';
 
 import { i18n } from '@lingui/core';
 import { Button, Divider, MessageBox, WarningIcon } from '@rango-dev/ui';
@@ -9,7 +7,6 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { navigationRoutes } from '../../constants/navigationRoutes';
-import { QuoteWarningType } from '../../types';
 import { getContainer } from '../../utils/common';
 import { WatermarkedModal } from '../common/WatermarkedModal';
 
@@ -20,7 +17,9 @@ type PropsTypes = {
   confirmationDisabled: boolean;
   onClose: () => void;
   onConfirm: () => void;
-  warning: InsufficientSlippageWarning | HighSlippageWarning;
+  warning:
+    | SdkWarning<'INSUFFICIENT_SLIPPAGE' | 'HIGH_SLIPPAGE'>
+    | HighSlippageSettingsWarning;
 };
 
 export function SlippageWarningModal(props: PropsTypes) {
@@ -37,19 +36,19 @@ export function SlippageWarningModal(props: PropsTypes) {
       <MessageBox
         type="warning"
         title={
-          warning.type === QuoteWarningType.HIGH_SLIPPAGE
+          warning.type === 'HIGH_SLIPPAGE'
             ? i18n.t('High slippage')
             : i18n.t('Low slippage')
         }
         description={
-          warning.type === QuoteWarningType.HIGH_SLIPPAGE
+          warning.type === 'HIGH_SLIPPAGE'
             ? i18n.t(
                 'Caution, your slippage is high. Your trade may be front run.'
               )
             : i18n.t({
                 id: 'We recommend you to increase slippage to at least {minRequiredSlippage} for this route.',
                 values: {
-                  minRequiredSlippage: warning.minRequiredSlippage,
+                  minRequiredSlippage: warning.metadata.minRequiredSlippage,
                 },
               })
         }>

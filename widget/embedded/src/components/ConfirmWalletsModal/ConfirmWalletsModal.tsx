@@ -46,8 +46,8 @@ export function ConfirmWalletsModal(props: PropTypes) {
   const { open, onClose, onCancel, onCheckBalance, loading } = props;
   const navigate = useNavigate();
   const blockchains = useAppStore().blockchains();
+  const selectedQuote = useQuoteStore().use.selectedQuote();
   const {
-    selectedQuote,
     setSelectedWallets: selectQuoteWallets,
     quoteWalletsConfirmed: quoteWalletsConfirmed,
     setQuoteWalletConfirmed: setQuoteWalletConfirmed,

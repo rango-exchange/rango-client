@@ -40,8 +40,8 @@ export function Inputs(props: PropTypes) {
     inputUsdValue,
     outputAmount,
     outputUsdValue,
-    selectedQuote,
   } = useQuoteStore()();
+  const selectedQuote = useQuoteStore().use.selectedQuote();
   const { swapMode } = useSwapMode();
   const { connectedWallets, getBalanceFor } = useAppStore();
   const fromTokenBalance = fromToken ? getBalanceFor(fromToken) : null;

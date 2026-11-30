@@ -1,8 +1,10 @@
-import type { QuoteError, QuoteWarning } from '../../types';
+import type { HighSlippageSettingsWarning, QuoteSdkWarning } from '../../types';
+import type { AnySdkError } from '@rango-dev/sdk';
 
 export interface PropTypes {
-  error: QuoteError | null;
-  warning: QuoteWarning | null;
+  error: AnySdkError | null;
+  warning: QuoteSdkWarning | null;
+  settingsWarning?: HighSlippageSettingsWarning | null;
   showWarningModal: boolean;
   confirmationDisabled: boolean;
   couldChangeSettings: boolean;

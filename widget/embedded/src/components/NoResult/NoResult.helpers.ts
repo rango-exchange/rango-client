@@ -1,21 +1,21 @@
 import type { Info } from './NoResult.types';
-import type { NoResultError, QuoteRequestFailed } from '../../types';
+import type { AnySdkError } from '@rango-dev/sdk';
 
 import { i18n } from '@lingui/core';
 
 import { errorMessages } from '../../constants/errors';
-import { QuoteErrorType } from '../../types';
+import { isRequestFailedError } from '../../utils/sdkErrorsAndWarnings';
 
 const SMALL_NO_ROUTE__ICON_SIZE = 24;
 const LARGE_NO_ROUTE_ICON_SIZE = 60;
 
 export function makeInfo(
-  error: NoResultError | QuoteRequestFailed | null,
+  error: AnySdkError | null,
   disabledLiquiditySources: string[],
   toggleAllLiquiditySources: (shouldReset: boolean) => void,
   refetchQuote: () => void
 ): Info {
-  if (error?.type === QuoteErrorType.REQUEST_FAILED) {
+  if (error && isRequestFailedError(error)) {
     return {
       alert: {
         type: 'warning',
@@ -39,14 +39,11 @@ export function makeInfo(
       },
       description: errorMessages().liquiditySourcesError.description,
     };
-  } else if (
-    error?.type === QuoteErrorType.NO_RESULT &&
-    error.diagnosisMessage
-  ) {
+  } else if (error?.type === 'NO_RESULT' && error.metadata?.diagnosisMessage) {
     return {
       alert: {
         type: 'error',
-        text: error.diagnosisMessage,
+        text: error.metadata.diagnosisMessage,
         action: null,
       },
       description: '',

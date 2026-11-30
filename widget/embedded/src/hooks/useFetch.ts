@@ -1,11 +1,9 @@
-import type { RequestOptions } from 'rango-sdk';
-
 import { useRef, useState } from 'react';
 
 type UseFetchOptions<TRequest, TResponse> = {
   request: (
     requestBody: TRequest,
-    options?: RequestOptions
+    options: { signal: AbortSignal }
   ) => Promise<TResponse>;
 };
 export type UseFetchResult<TRequest, TResponse> = {
