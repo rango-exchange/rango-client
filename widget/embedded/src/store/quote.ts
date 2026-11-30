@@ -83,26 +83,14 @@ function resolveSelection(
   return entry ? toSelectedQuote(entry) : null;
 }
 
-// TEMPORARY: the legacy confirm's quote, used while it matches the selection.
-function getLegacyConfirmedQuote({
-  confirmedQuote,
-  selectedQuoteId,
-}: QuoteState): SelectedQuote | null {
-  return confirmedQuote?.requestId === selectedQuoteId ? confirmedQuote : null;
-}
-
-// TEMPORARY: reads the legacy confirm's quote first.
-function getSelectedQuote(state: QuoteState): SelectedQuote | null {
-  return (
-    getLegacyConfirmedQuote(state) ??
-    resolveSelection(state.quoteRouteId, state.selectedQuoteId)
-  );
-}
-
 function getSelectedQuoteWarning(
   routeId: string | null,
-  selectedQuoteId: string | null
+  selectedQuoteId: string | null,
+  confirmedQuoteId: string | null
 ): QuoteSdkWarning | null {
+  if (selectedQuoteId !== null && selectedQuoteId === confirmedQuoteId) {
+    return null;
+  }
   const entry = getSelectedEntry(routeId, selectedQuoteId);
   if (!entry) {
     return null;
@@ -159,8 +147,7 @@ export interface QuoteState {
   refetchQuote: boolean;
   quoteRouteId: string | null;
   selectedQuoteId: string | null;
-  // TEMPORARY: set by the legacy confirm flow.
-  confirmedQuote: SelectedQuote | null;
+  confirmedQuoteId: string | null;
   customDestination: string | null;
   error: AnySdkError | null;
   resetQuote: () => void;
@@ -179,9 +166,8 @@ export interface QuoteState {
   setInputAmount: (amount: string) => void;
   sanitizeInputAmount: (amount: string) => void;
   setSelectedQuoteId: (selectedQuoteId: string | null) => void;
+  setConfirmedQuoteId: (id: string | null) => void;
   setQuotesResult: (routeId: string, requestId: string | null) => void;
-  // TEMPORARY: set by the legacy confirm flow.
-  setConfirmedQuote: (quote: SelectedQuote) => void;
   retry: (retryQuote: RetryQuote) => void;
   switchFromAndTo: (options?: { toToken?: Token }) => void;
   setQuoteWalletConfirmed: (flag: boolean) => void;
@@ -217,7 +203,7 @@ const initializer: StateCreator<
   sortStrategy: 'SMART',
   quoteRouteId: null,
   selectedQuoteId: null,
-  confirmedQuote: null,
+  confirmedQuoteId: null,
   error: null,
   quoteWalletsConfirmed: false,
   selectedWallets: [],
@@ -235,11 +221,10 @@ const initializer: StateCreator<
       }
       const quote = resolveSelection(state.quoteRouteId, selectedQuoteId);
       if (!quote) {
-        return { selectedQuoteId, confirmedQuote: null };
+        return { selectedQuoteId };
       }
       return {
         selectedQuoteId,
-        confirmedQuote: null,
         outputAmount: quote.outputAmount
           ? new BigNumber(quote.outputAmount)
           : null,
@@ -247,25 +232,11 @@ const initializer: StateCreator<
         outputUsdValue: getUsdOutputFrom(quote) ?? ZERO,
       };
     }),
+  setConfirmedQuoteId: (id) => set({ confirmedQuoteId: id }),
   setQuotesResult: (routeId, requestId) => {
     set({ quoteRouteId: routeId });
     get().setSelectedQuoteId(requestId);
   },
-  setConfirmedQuote: (quote) =>
-    set((state) => {
-      if (!isPositiveNumber(state.inputAmount)) {
-        return {};
-      }
-      return {
-        selectedQuoteId: quote.requestId,
-        confirmedQuote: quote,
-        outputAmount: quote.outputAmount
-          ? new BigNumber(quote.outputAmount)
-          : null,
-        inputUsdValue: getUsdInputFrom(quote) ?? ZERO,
-        outputUsdValue: getUsdOutputFrom(quote) ?? ZERO,
-      };
-    }),
   resetAlerts: () =>
     set(() => ({
       error: null,
@@ -273,7 +244,7 @@ const initializer: StateCreator<
   resetQuote: () =>
     set(() => ({
       selectedQuoteId: null,
-      confirmedQuote: null,
+      confirmedQuoteId: null,
       outputAmount: null,
       outputUsdValue: new BigNumber(0),
       quoteRouteId: null,
@@ -435,7 +406,7 @@ const createRefuelQuoteSelectors = create<QuoteState>()(
 
 /*
  * Adds the derived quote views to a quote store. The state holds only ids
- * (`quoteRouteId` and `selectedQuoteId`); each view is read from the SDK cache
+ * (`quoteRouteId`, `selectedQuoteId` and `confirmedQuoteId`); each view is read from the SDK cache
  * on every store update, and `useStable` keeps the last view while the new one
  * has the same content. Calling `createSelectors` on the result again would
  * replace `use` and drop these views.
@@ -443,7 +414,11 @@ const createRefuelQuoteSelectors = create<QuoteState>()(
 function withQuoteViews(store: typeof createSwapQuoteSelectors) {
   const withSelectors = createSelectors(store);
   function useSelectedQuoteView() {
-    return withSelectors(useStable(getSelectedQuote));
+    return withSelectors(
+      useStable((state) =>
+        resolveSelection(state.quoteRouteId, state.selectedQuoteId)
+      )
+    );
   }
   function useQuoteListView() {
     return withSelectors(useStable((state) => getQuotes(state.quoteRouteId)));
@@ -451,9 +426,11 @@ function withQuoteViews(store: typeof createSwapQuoteSelectors) {
   function useSelectedQuoteWarningView() {
     return withSelectors(
       useStable((state) =>
-        getLegacyConfirmedQuote(state)
-          ? null
-          : getSelectedQuoteWarning(state.quoteRouteId, state.selectedQuoteId)
+        getSelectedQuoteWarning(
+          state.quoteRouteId,
+          state.selectedQuoteId,
+          state.confirmedQuoteId
+        )
       )
     );
   }
@@ -462,7 +439,7 @@ function withQuoteViews(store: typeof createSwapQuoteSelectors) {
     selectedQuote: useSelectedQuoteView,
     /** The Quote list of the current route, as the SDK cache's entries. Kept while its content is the same. */
     quotes: useQuoteListView,
-    /** The Selected quote's warning, from its SDK cache entry. Null when the entry has an error or the quote is confirmed. */
+    /** The Selected quote's warning, from its SDK cache entry. Null when the entry has an error, or when `selectedQuoteId` equals `confirmedQuoteId`. */
     warning: useSelectedQuoteWarningView,
   };
   // Both calls mutate in place; the return value only carries the wider type.
@@ -516,7 +493,10 @@ const subscribeCallback = (
   }
 
   if (selectedState.selectedQuoteId !== previousSelectedState.selectedQuoteId) {
-    const quote = getSelectedQuote(selectedState);
+    const quote: SelectedQuote | null = resolveSelection(
+      selectedState.quoteRouteId,
+      selectedState.selectedQuoteId
+    );
     eventEmitter.emit(WidgetEvents.QuoteEvent, {
       type: QuoteEventTypes.QUOTE_OUTPUT_UPDATE,
       payload: quote

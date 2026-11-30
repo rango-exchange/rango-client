@@ -4,7 +4,10 @@ import type { AnySdkError } from '@rango-dev/sdk';
 import { i18n } from '@lingui/core';
 
 import { errorMessages } from '../../constants/errors';
-import { isRequestFailedError } from '../../utils/sdkErrorsAndWarnings';
+import {
+  isClientHttpError,
+  isRequestFailedError,
+} from '../../utils/sdkErrorsAndWarnings';
 
 const SMALL_NO_ROUTE__ICON_SIZE = 24;
 const LARGE_NO_ROUTE_ICON_SIZE = 60;
@@ -15,7 +18,7 @@ export function makeInfo(
   toggleAllLiquiditySources: (shouldReset: boolean) => void,
   refetchQuote: () => void
 ): Info {
-  if (error && isRequestFailedError(error)) {
+  if (error && isRequestFailedError(error) && !isClientHttpError(error)) {
     return {
       alert: {
         type: 'warning',
@@ -38,6 +41,15 @@ export function makeInfo(
         },
       },
       description: errorMessages().liquiditySourcesError.description,
+    };
+  } else if (error && isClientHttpError(error)) {
+    return {
+      alert: {
+        type: 'error',
+        text: error.message,
+        action: null,
+      },
+      description: '',
     };
   } else if (error?.type === 'NO_RESULT' && error.metadata?.diagnosisMessage) {
     return {

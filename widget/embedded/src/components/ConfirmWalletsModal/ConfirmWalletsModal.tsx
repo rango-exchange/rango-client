@@ -16,12 +16,12 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { WIDGET_UI_ID } from '../../constants';
-import { getQuoteErrorMessage } from '../../constants/errors';
 import { useAppStore } from '../../store/AppStore';
 import { useQuoteStore } from '../../store/quote';
 import { UiEventTypes } from '../../types';
 import { emitUiEvent } from '../../utils/events';
 import { getBlockchainShortNameFor } from '../../utils/meta';
+import { getQuoteErrorMessage } from '../../utils/sdkErrorsAndWarnings';
 import { isConfirmSwapDisabled } from '../../utils/swap';
 import { getQuoteChains } from '../../utils/wallets';
 import { WatermarkedModal } from '../common/WatermarkedModal';
