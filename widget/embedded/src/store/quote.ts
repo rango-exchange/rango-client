@@ -75,6 +75,10 @@ function getSelectedEntry(
   );
 }
 
+function isQuoteConfirmed(entry: QuoteEntry): boolean {
+  return entry.metadata.warnings.some(({ type }) => type === 'QUOTE_CONFIRMED');
+}
+
 function resolveSelection(
   routeId: string | null,
   selectedQuoteId: string | null
@@ -83,28 +87,12 @@ function resolveSelection(
   return entry ? toSelectedQuote(entry) : null;
 }
 
-// TEMPORARY: the legacy confirm's quote, used while it matches the selection.
-function getLegacyConfirmedQuote({
-  confirmedQuote,
-  selectedQuoteId,
-}: QuoteState): SelectedQuote | null {
-  return confirmedQuote?.requestId === selectedQuoteId ? confirmedQuote : null;
-}
-
-// TEMPORARY: reads the legacy confirm's quote first.
-function getSelectedQuote(state: QuoteState): SelectedQuote | null {
-  return (
-    getLegacyConfirmedQuote(state) ??
-    resolveSelection(state.quoteRouteId, state.selectedQuoteId)
-  );
-}
-
 function getSelectedQuoteWarning(
   routeId: string | null,
   selectedQuoteId: string | null
 ): QuoteSdkWarning | null {
   const entry = getSelectedEntry(routeId, selectedQuoteId);
-  if (!entry) {
+  if (!entry || isQuoteConfirmed(entry)) {
     return null;
   }
   const { error, warning } = getQuoteErrorAndWarning(entry);
@@ -159,8 +147,6 @@ export interface QuoteState {
   refetchQuote: boolean;
   quoteRouteId: string | null;
   selectedQuoteId: string | null;
-  // TEMPORARY: set by the legacy confirm flow.
-  confirmedQuote: SelectedQuote | null;
   customDestination: string | null;
   error: AnySdkError | null;
   resetQuote: () => void;
@@ -180,8 +166,6 @@ export interface QuoteState {
   sanitizeInputAmount: (amount: string) => void;
   setSelectedQuoteId: (selectedQuoteId: string | null) => void;
   setQuotesResult: (routeId: string, requestId: string | null) => void;
-  // TEMPORARY: set by the legacy confirm flow.
-  setConfirmedQuote: (quote: SelectedQuote) => void;
   retry: (retryQuote: RetryQuote) => void;
   switchFromAndTo: (options?: { toToken?: Token }) => void;
   setQuoteWalletConfirmed: (flag: boolean) => void;
@@ -217,7 +201,6 @@ const initializer: StateCreator<
   sortStrategy: 'SMART',
   quoteRouteId: null,
   selectedQuoteId: null,
-  confirmedQuote: null,
   error: null,
   quoteWalletsConfirmed: false,
   selectedWallets: [],
@@ -235,11 +218,10 @@ const initializer: StateCreator<
       }
       const quote = resolveSelection(state.quoteRouteId, selectedQuoteId);
       if (!quote) {
-        return { selectedQuoteId, confirmedQuote: null };
+        return { selectedQuoteId };
       }
       return {
         selectedQuoteId,
-        confirmedQuote: null,
         outputAmount: quote.outputAmount
           ? new BigNumber(quote.outputAmount)
           : null,
@@ -251,21 +233,6 @@ const initializer: StateCreator<
     set({ quoteRouteId: routeId });
     get().setSelectedQuoteId(requestId);
   },
-  setConfirmedQuote: (quote) =>
-    set((state) => {
-      if (!isPositiveNumber(state.inputAmount)) {
-        return {};
-      }
-      return {
-        selectedQuoteId: quote.requestId,
-        confirmedQuote: quote,
-        outputAmount: quote.outputAmount
-          ? new BigNumber(quote.outputAmount)
-          : null,
-        inputUsdValue: getUsdInputFrom(quote) ?? ZERO,
-        outputUsdValue: getUsdOutputFrom(quote) ?? ZERO,
-      };
-    }),
   resetAlerts: () =>
     set(() => ({
       error: null,
@@ -273,7 +240,6 @@ const initializer: StateCreator<
   resetQuote: () =>
     set(() => ({
       selectedQuoteId: null,
-      confirmedQuote: null,
       outputAmount: null,
       outputUsdValue: new BigNumber(0),
       quoteRouteId: null,
@@ -443,7 +409,11 @@ const createRefuelQuoteSelectors = create<QuoteState>()(
 function withQuoteViews(store: typeof createSwapQuoteSelectors) {
   const withSelectors = createSelectors(store);
   function useSelectedQuoteView() {
-    return withSelectors(useStable(getSelectedQuote));
+    return withSelectors(
+      useStable((state) =>
+        resolveSelection(state.quoteRouteId, state.selectedQuoteId)
+      )
+    );
   }
   function useQuoteListView() {
     return withSelectors(useStable((state) => getQuotes(state.quoteRouteId)));
@@ -451,9 +421,7 @@ function withQuoteViews(store: typeof createSwapQuoteSelectors) {
   function useSelectedQuoteWarningView() {
     return withSelectors(
       useStable((state) =>
-        getLegacyConfirmedQuote(state)
-          ? null
-          : getSelectedQuoteWarning(state.quoteRouteId, state.selectedQuoteId)
+        getSelectedQuoteWarning(state.quoteRouteId, state.selectedQuoteId)
       )
     );
   }
@@ -516,7 +484,10 @@ const subscribeCallback = (
   }
 
   if (selectedState.selectedQuoteId !== previousSelectedState.selectedQuoteId) {
-    const quote = getSelectedQuote(selectedState);
+    const quote: SelectedQuote | null = resolveSelection(
+      selectedState.quoteRouteId,
+      selectedState.selectedQuoteId
+    );
     eventEmitter.emit(WidgetEvents.QuoteEvent, {
       type: QuoteEventTypes.QUOTE_OUTPUT_UPDATE,
       payload: quote

@@ -28,10 +28,9 @@ import { useConfirmSwap } from '../hooks/useConfirmSwap';
 import { useAppStore } from '../store/AppStore';
 import { useQuoteStore } from '../store/quote';
 import { useUiStore } from '../store/ui';
-import { QuoteErrorType, UiEventTypes } from '../types';
+import { UiEventTypes } from '../types';
 import { buildSwapEstimatePayload } from '../utils/eventPayloads';
 import { emitUiEvent } from '../utils/events';
-import { toQuoteSdkError, toQuoteSdkWarning } from '../utils/legacyConfirm';
 import { isQuoteWarningConfirmationRequired } from '../utils/quote';
 import { joinList } from '../utils/ui';
 
@@ -138,8 +137,8 @@ export function ConfirmSwapPage() {
 
   const onStartConfirmSwap = async () => {
     const shouldShowWarningModal =
-      quoteWarning &&
-      isQuoteWarningConfirmationRequired(quoteWarning) &&
+      confirmSwapResult.warnings?.quote &&
+      isQuoteWarningConfirmationRequired(confirmSwapResult.warnings.quote) &&
       !quoteWarningsConfirmed;
 
     if (shouldShowWarningModal) {
@@ -207,11 +206,8 @@ export function ConfirmSwapPage() {
     }
   }, [selectedQuote?.requestId]);
 
-  // TEMPORARY: adapts the legacy confirm result.
-  const legacyWarning = confirmSwapResult.warnings?.quote;
-  const quoteWarning = legacyWarning ? toQuoteSdkWarning(legacyWarning) : null;
-  const legacyError = confirmSwapResult.error;
-  const quoteError = legacyError ? toQuoteSdkError(legacyError) : null;
+  const quoteWarning = confirmSwapResult.warnings?.quote ?? null;
+  const quoteError = confirmSwapResult.error;
   const alerts = [];
   if (dbErrorMessage) {
     alerts.push(
@@ -232,10 +228,7 @@ export function ConfirmSwapPage() {
         error={quoteError}
         couldChangeSettings={false}
         refetchQuote={onRefresh}
-        skipAlerts={
-          legacyError?.type === QuoteErrorType.INSUFFICIENT_SLIPPAGE ||
-          quoteWarning?.type === 'INSUFFICIENT_SLIPPAGE'
-        }
+        skipAlerts={quoteWarning?.type === 'INSUFFICIENT_SLIPPAGE'}
         showWarningModal={showQuoteWarningModal}
         confirmationDisabled={!isActiveTab}
         onOpenWarningModal={() => setShowQuoteWarningModal(true)}

@@ -4,7 +4,10 @@ import type { AnySdkError } from '@rango-dev/sdk';
 import { i18n } from '@lingui/core';
 
 import { errorMessages } from '../../constants/errors';
-import { isRequestFailedError } from '../../utils/sdkErrorsAndWarnings';
+import {
+  getQuoteErrorMessage,
+  isRequestFailedError,
+} from '../../utils/sdkErrorsAndWarnings';
 
 const SMALL_NO_ROUTE__ICON_SIZE = 24;
 const LARGE_NO_ROUTE_ICON_SIZE = 60;
@@ -19,7 +22,7 @@ export function makeInfo(
     return {
       alert: {
         type: 'warning',
-        text: errorMessages().genericServerError,
+        text: getQuoteErrorMessage(error),
         action: {
           onClick: refetchQuote,
           title: i18n.t('Retry'),

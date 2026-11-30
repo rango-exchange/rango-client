@@ -258,7 +258,7 @@ export function prepareAccountsForWalletStore(
 
 export function getQuoteChains(params: {
   filter: 'all' | 'required';
-  quote: SelectedQuote | null;
+  quote: Pick<SelectedQuote, 'swaps'> | null;
 }): string[] {
   const { filter, quote } = params;
   const wallets = new Set<string>();

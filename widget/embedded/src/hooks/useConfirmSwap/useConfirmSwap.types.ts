@@ -1,9 +1,10 @@
-import type { ConfirmSwapWarnings, QuoteError, Wallet } from '../../types';
+import type { ConfirmSwapWarnings, Wallet } from '../../types';
+import type { AnySdkError } from '@rango-dev/sdk';
 import type { PendingSwap } from 'rango-types';
 
 export type ConfirmSwapFetchResult = {
   swap: PendingSwap | null;
-  error: QuoteError | null;
+  error: AnySdkError | null;
   warnings: ConfirmSwapWarnings | null;
 };
 

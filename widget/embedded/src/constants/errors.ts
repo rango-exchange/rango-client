@@ -1,12 +1,11 @@
-import type { QuoteError } from '../types';
-
 import { i18n } from '@lingui/core';
-
-import { QuoteErrorType } from '../types';
 
 export const errorMessages = () => {
   return {
     genericServerError: i18n.t('Failed Network, Please retry your swap.'),
+    invalidInputError: i18n.t(
+      "This request couldn't be processed. Please check your swap details and try again."
+    ),
     moduleLoadError: i18n.t(
       'A network error occurred while processing your request. Please check your internet connection or refresh the page and try again.'
     ),
@@ -56,13 +55,3 @@ export const errorMessages = () => {
     },
   };
 };
-
-export function getQuoteErrorMessage(error: QuoteError) {
-  if (error.type === QuoteErrorType.NO_RESULT) {
-    return error.diagnosisMessage ?? errorMessages().noResultError.title;
-  } else if (error.type === QuoteErrorType.REQUEST_FAILED) {
-    return error.diagnosisMessage ?? errorMessages().genericServerError;
-  }
-
-  return '';
-}

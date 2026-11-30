@@ -1,19 +1,9 @@
-/* eslint-disable @typescript-eslint/no-magic-numbers */
 import type { RetryQuote } from '../store/quote';
 import type { FindToken } from '../store/slices/data';
-import type {
-  QuoteSdkWarning,
-  QuoteWarning,
-  SelectedQuote,
-  Wallet,
-} from '../types';
+import type { QuoteSdkWarning, SelectedQuote } from '../types';
 import type { QuoteEntry } from '@rango-dev/sdk';
-import type {
-  PriceImpactWarningLevel,
-  SimulationAssetAndAmount,
-  SimulationValidationStatus,
-  Step,
-} from '@rango-dev/ui';
+import type { PriceImpactWarningLevel, Step } from '@rango-dev/ui';
+import type BigNumber from 'bignumber.js';
 import type {
   Asset,
   BlockchainMeta,
@@ -25,26 +15,13 @@ import type {
 import type { PendingSwap } from 'rango-types';
 
 import { getLastSuccessfulStep } from '@rango-dev/queue-manager-rango-preset';
-import BigNumber from 'bignumber.js';
 
 import { HIGH_PRIORITY_TAGS } from '../constants/quote';
 import { HIGHT_PRICE_IMPACT, LOW_PRICE_IMPACT } from '../constants/routing';
-import { HIGH_SLIPPAGE } from '../constants/swapSettings';
-import { QuoteWarningType } from '../types';
 
 import { areEqual } from './common';
 import { createTokenHash, findBlockchain } from './meta';
-import {
-  checkSlippageWarnings,
-  getMinRequiredSlippage,
-  getPercentageChange,
-  getTotalFeeInUsd,
-  getUsdInputFrom,
-  getUsdOutputFrom,
-  hasHighValueLoss,
-  hasProperSlippage,
-  isOutputAmountChangedExcessively,
-} from './swap';
+import { getPercentageChange } from './swap';
 
 export function getOutputAmount(swaps: SwapResult[]): string {
   return swaps[swaps.length - 1]?.toAmount ?? '';
@@ -100,37 +77,6 @@ export function isQuoteChanged(
     isQuoteSwappersUpdated(quoteA, quoteB) ||
     isQuoteInternalCoinsUpdated(quoteA, quoteB)
   );
-}
-
-export function outToRatioHasWarning(
-  fromUsdValue: BigNumber | null,
-  outToInRatio: BigNumber | 0
-) {
-  return (
-    (parseInt(outToInRatio?.toFixed(2) || '0') <= -10 &&
-      (fromUsdValue === null || fromUsdValue.gte(new BigNumber(200)))) ||
-    (parseInt(outToInRatio?.toFixed(2) || '0') <= -5 &&
-      (fromUsdValue === null || fromUsdValue.gte(new BigNumber(1000))))
-  );
-}
-
-export function getRequiredBalanceOfWallet(
-  selectedWallet: Wallet,
-  fee: SimulationValidationStatus[] | null
-): SimulationAssetAndAmount[] | null {
-  if (fee === null) {
-    return null;
-  }
-  const relatedFeeStatus = fee
-    ?.find((item) => item.blockchain === selectedWallet.chain)
-    ?.wallets.find(
-      (wallet) =>
-        wallet.address?.toLowerCase() === selectedWallet.address.toLowerCase()
-    );
-  if (!relatedFeeStatus) {
-    return null;
-  }
-  return relatedFeeStatus.requiredAssets;
 }
 
 export function getPriceImpactLevel(
@@ -214,81 +160,6 @@ export function createRetryQuote(
     toToken: toTokenMeta,
     inputAmount,
   };
-}
-
-export function generateQuoteWarnings(params: {
-  previousQuote?: SelectedQuote;
-  currentQuote: SelectedQuote;
-  findToken: FindToken;
-  userSlippage: number;
-}): QuoteWarning | null {
-  const { previousQuote, currentQuote, findToken, userSlippage } = params;
-  const usdInput = getUsdInputFrom(currentQuote);
-  const usdOutput = getUsdOutputFrom(currentQuote);
-
-  if (!!currentQuote && usdInput && usdOutput) {
-    const priceImpact = getPriceImpact(
-      usdInput.toString(),
-      usdOutput.toString()
-    );
-    const highValueLoss =
-      !!priceImpact && hasHighValueLoss(usdInput, priceImpact);
-
-    if (highValueLoss) {
-      const totalFee = getTotalFeeInUsd(currentQuote?.swaps, findToken);
-      const warningLevel = getPriceImpactLevel(priceImpact);
-      return {
-        type: QuoteWarningType.HIGH_VALUE_LOSS,
-        inputUsdValue: usdInput,
-        outputUsdValue: usdOutput,
-        priceImpact,
-        totalFee,
-        warningLevel,
-      };
-    }
-  }
-
-  if (
-    previousQuote &&
-    isOutputAmountChangedExcessively(previousQuote, currentQuote)
-  ) {
-    return {
-      type: QuoteWarningType.EXCESSIVE_OUTPUT_AMOUNT_CHANGE,
-      usdValueChange:
-        getUsdOutputFrom(currentQuote)
-          ?.minus(getUsdOutputFrom(previousQuote) ?? 0)
-          .toNumber() ?? 0,
-      percentageChange: getPriceImpact(
-        getUsdOutputFrom(previousQuote) ?? '1',
-        getUsdOutputFrom(currentQuote) ?? '1'
-      ),
-    };
-  }
-
-  if (currentQuote && (!usdInput || !usdOutput)) {
-    return { type: QuoteWarningType.UNKNOWN_PRICE };
-  }
-
-  const minRequiredSlippage = getMinRequiredSlippage(currentQuote.swaps);
-  const highSlippage = userSlippage > HIGH_SLIPPAGE;
-
-  if (!hasProperSlippage(params.userSlippage.toString(), minRequiredSlippage)) {
-    return {
-      type: QuoteWarningType.INSUFFICIENT_SLIPPAGE,
-      recommendedSlippages: checkSlippageWarnings(currentQuote, userSlippage),
-      minRequiredSlippage: minRequiredSlippage,
-    };
-  } else if (
-    highSlippage &&
-    parseFloat(minRequiredSlippage ?? '0') < userSlippage
-  ) {
-    return {
-      type: QuoteWarningType.HIGH_SLIPPAGE,
-      slippage: userSlippage.toString(),
-    };
-  }
-
-  return null;
 }
 
 export function isQuoteWarningConfirmationRequired(warning: QuoteSdkWarning) {
