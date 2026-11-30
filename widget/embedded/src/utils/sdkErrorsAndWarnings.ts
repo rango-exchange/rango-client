@@ -1,22 +1,28 @@
-import type { QuoteSdkWarning, QuoteSdkWarningType } from '../types';
+import type { QuoteSdkWarning, QuoteSdkWarningType, Wallet } from '../types';
 import type {
   AnySdkError,
   BridgeLimitMetadata,
   ExcessiveOutputAmountChangeWarningMetadata,
+  InsufficientBalanceWarningMetadata,
   InsufficientSlippageWarningMetadata,
   QuoteEntry,
   SdkWarning,
 } from '@rango-dev/sdk';
+import type { BlockchainMeta } from 'rango-sdk';
 
 import { i18n } from '@lingui/core';
 import { SdkError } from '@rango-dev/sdk';
+import BigNumber from 'bignumber.js';
 
 import { errorMessages } from '../constants/errors';
 import {
+  BALANCE_MAX_DECIMALS,
+  BALANCE_MIN_DECIMALS,
   TOKEN_AMOUNT_MAX_DECIMALS,
   TOKEN_AMOUNT_MIN_DECIMALS,
 } from '../constants/routing';
 
+import { getBlockchainShortNameFor } from './meta';
 import { numberToString } from './numbers';
 
 type Unknown = Record<string, unknown>;
@@ -108,6 +114,36 @@ export function isRequestFailedError(error: AnySdkError): boolean {
     case 'INVALID_INPUT':
     case 'REQUEST_CANCELED':
       return false;
+    case 'CLIENT_PAUSED':
+      throw unexpectedSdkError(error);
+    default:
+      throw new Error(
+        `Unexpected SDK error type ${String((error as { type: unknown }).type)}`
+      );
+  }
+}
+
+export function getQuoteErrorMessage(error: AnySdkError): string {
+  switch (error.type) {
+    case 'NO_RESULT':
+      return (
+        error.metadata?.diagnosisMessage ?? errorMessages().noResultError.title
+      );
+    case 'REQUEST_FAILED':
+    case 'BAD_REQUEST':
+    case 'UNAUTHORIZED':
+    case 'FORBIDDEN':
+    case 'NOT_FOUND':
+    case 'TOO_MANY_REQUESTS':
+    case 'SERVER_ERROR':
+      return errorMessages().genericServerError;
+    case 'INVALID_INPUT':
+      return errorMessages().invalidInputError;
+    case 'UNKNOWN_SLIPPAGE':
+      return errorMessages().unknownSlippageError;
+    case 'BRIDGE_LIMIT':
+    case 'REQUEST_CANCELED':
+      return '';
     case 'CLIENT_PAUSED':
       throw unexpectedSdkError(error);
     default:
@@ -219,6 +255,93 @@ export function pickQuoteWarning(
     }
   }
   return null;
+}
+
+function formatBalance({
+  amount,
+  decimals,
+}: InsufficientBalanceWarningMetadata['current']): string {
+  return numberToString(
+    new BigNumber(amount).shiftedBy(-decimals),
+    BALANCE_MIN_DECIMALS,
+    BALANCE_MAX_DECIMALS
+  );
+}
+
+function toBalanceMessage(
+  metadata: InsufficientBalanceWarningMetadata,
+  blockchains: BlockchainMeta[]
+): string {
+  const { asset, required, current, reason: shortFor } = metadata;
+  const symbol = asset.symbol;
+  const currentAmount = formatBalance(current);
+  const requiredAmount = formatBalance(required);
+  let reason = '';
+  if (shortFor === 'FEE') {
+    reason = i18n.t(' for network fee');
+  }
+  if (shortFor === 'INPUT_ASSET') {
+    reason = i18n.t(' for swap');
+  }
+  if (shortFor === 'FEE_AND_INPUT_ASSET') {
+    reason = i18n.t(' for input and network fee');
+  }
+  return i18n.t({
+    id: `Needs ≈ {requiredAmount} {symbol}{reason}, but you have {currentAmount} {symbol} in your {blockchain} wallet.`,
+    values: {
+      requiredAmount,
+      symbol,
+      reason,
+      currentAmount,
+      blockchain: getBlockchainShortNameFor(asset.blockchain, blockchains),
+    },
+  });
+}
+
+export function toBalanceMessages(
+  warnings: readonly SdkWarning[],
+  wallets: Wallet[],
+  blockchains: BlockchainMeta[]
+): string[] {
+  const shortages = warnings.flatMap((warning) =>
+    warning.type === 'INSUFFICIENT_BALANCE' ? [warning.metadata] : []
+  );
+  return wallets.flatMap((wallet) =>
+    shortages
+      .filter(
+        (shortage) =>
+          shortage.blockchain === wallet.chain &&
+          shortage.address.toLowerCase() === wallet.address.toLowerCase()
+      )
+      .map((shortage) => toBalanceMessage(shortage, blockchains))
+  );
+}
+
+export function isRetryableError(e: unknown): boolean {
+  if (!(e instanceof SdkError)) {
+    return true;
+  }
+  const { type } = e;
+  switch (type) {
+    case 'REQUEST_FAILED':
+    case 'NOT_FOUND':
+    case 'TOO_MANY_REQUESTS':
+    case 'SERVER_ERROR':
+      return true;
+    case 'BAD_REQUEST':
+    case 'UNAUTHORIZED':
+    case 'FORBIDDEN':
+    case 'REQUEST_CANCELED':
+    case 'NO_RESULT':
+    case 'BRIDGE_LIMIT':
+    case 'UNKNOWN_SLIPPAGE':
+    case 'INVALID_INPUT':
+      return false;
+    case 'CLIENT_PAUSED':
+      throw unexpectedSdkError(e);
+    default:
+      throw new Error(`Unexpected SDK error type ${String(type)}`);
+  }
 }
 
 // The one deliberate read of an SdkError's cause: the HTTP status, for `ROUTE_FETCH_FAILED.errorCode`.
