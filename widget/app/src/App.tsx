@@ -5,6 +5,7 @@ import React, { useRef } from 'react';
 import { Route, Routes, useSearchParams } from 'react-router-dom';
 
 import {
+  LEDGER_WALLET,
   RPC_URLS,
   TON_CONNECT_MANIFEST_URL,
   TREZOR_MANIFEST,
@@ -43,6 +44,7 @@ export function App() {
         trezorManifest: TREZOR_MANIFEST,
         tonConnect: { manifestUrl: TON_CONNECT_MANIFEST_URL },
         rpcUrls: RPC_URLS,
+        ledgerWallet: LEDGER_WALLET,
       };
     }
     if (!!config) {
