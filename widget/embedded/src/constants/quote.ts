@@ -38,9 +38,6 @@ export type Criteria = {
 };
 
 export const PERCENT_MULTIPLIER = 100;
-export const GAS_FEE_MAX = 30;
-export const ROUTE_TIME_MAX = 15;
-export const SECONDS_IN_MINUTE = 60;
 export const HIGH_FEE_THRESHOLD_USD = 30;
 
 export const HIGH_VALUE_LOSS_CRITERIA: Criteria[] = [

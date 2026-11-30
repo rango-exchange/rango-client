@@ -1,7 +1,13 @@
 /* eslint-disable @typescript-eslint/no-magic-numbers */
 import type { RetryQuote } from '../store/quote';
 import type { FindToken } from '../store/slices/data';
-import type { QuoteWarning, SelectedQuote, Wallet } from '../types';
+import type {
+  QuoteSdkWarning,
+  QuoteWarning,
+  SelectedQuote,
+  Wallet,
+} from '../types';
+import type { QuoteEntry } from '@rango-dev/sdk';
 import type {
   PriceImpactWarningLevel,
   SimulationAssetAndAmount,
@@ -11,10 +17,10 @@ import type {
 import type {
   Asset,
   BlockchainMeta,
-  MultiRouteResponse,
   MultiRouteSimulationResult,
   PreferenceType,
   RouteTag,
+  SwapResult,
 } from 'rango-sdk';
 import type { PendingSwap } from 'rango-types';
 
@@ -28,7 +34,6 @@ import { QuoteWarningType } from '../types';
 
 import { areEqual } from './common';
 import { createTokenHash, findBlockchain } from './meta';
-import { numberToString } from './numbers';
 import {
   checkSlippageWarnings,
   getMinRequiredSlippage,
@@ -40,6 +45,24 @@ import {
   hasProperSlippage,
   isOutputAmountChangedExcessively,
 } from './swap';
+
+export function getOutputAmount(swaps: SwapResult[]): string {
+  return swaps[swaps.length - 1]?.toAmount ?? '';
+}
+
+export function toSelectedQuote({
+  data,
+  metadata: { requestId, scores, tags, warnings },
+}: QuoteEntry): SelectedQuote & Pick<MultiRouteSimulationResult, 'scores'> {
+  return {
+    ...data,
+    requestId,
+    scores,
+    tags,
+    warnings,
+    outputAmount: getOutputAmount(data.swaps),
+  };
+}
 
 export function isNumberOfSwapsChanged(
   quoteA: SelectedQuote,
@@ -231,20 +254,13 @@ export function generateQuoteWarnings(params: {
   ) {
     return {
       type: QuoteWarningType.EXCESSIVE_OUTPUT_AMOUNT_CHANGE,
-      usdValueChange: numberToString(
+      usdValueChange:
         getUsdOutputFrom(currentQuote)
           ?.minus(getUsdOutputFrom(previousQuote) ?? 0)
-          .toString() ?? '0',
-        null,
-        2
-      ),
-      percentageChange: numberToString(
-        getPriceImpact(
-          getUsdOutputFrom(previousQuote) ?? '1',
-          getUsdOutputFrom(currentQuote) ?? '1'
-        ),
-        null,
-        2
+          .toNumber() ?? 0,
+      percentageChange: getPriceImpact(
+        getUsdOutputFrom(previousQuote) ?? '1',
+        getUsdOutputFrom(currentQuote) ?? '1'
       ),
     };
   }
@@ -275,11 +291,8 @@ export function generateQuoteWarnings(params: {
   return null;
 }
 
-export function isQuoteWarningConfirmationRequired(warning: QuoteWarning) {
-  const WARNINGS_NOT_REQUIRING_CONFIRMATION = [
-    QuoteWarningType.EXCESSIVE_OUTPUT_AMOUNT_CHANGE,
-  ];
-  return !WARNINGS_NOT_REQUIRING_CONFIRMATION.includes(warning.type);
+export function isQuoteWarningConfirmationRequired(warning: QuoteSdkWarning) {
+  return warning.type !== 'EXCESSIVE_OUTPUT_AMOUNT_CHANGE';
 }
 
 export function getPriceImpact(
@@ -318,12 +331,14 @@ export const getUniqueBlockchains = (steps: Step[]) => {
   return result;
 };
 
-export const sortQuotesBy = (
+export const sortQuotesBy = <
+  T extends Pick<MultiRouteSimulationResult, 'scores' | 'requestId'>
+>(
   strategy: PreferenceType,
-  quotes: MultiRouteResponse['results']
-): MultiRouteResponse['results'] => {
+  quotes: T[]
+): T[] => {
   return quotes.sort((quote1, quote2) => {
-    const getScore = (route: MultiRouteSimulationResult) =>
+    const getScore = (route: T) =>
       route.scores?.find((score) => score.preferenceType === strategy)?.score ??
       0;
 
@@ -341,22 +356,17 @@ export const sortQuotesBy = (
   });
 };
 
-export const getDefaultQuote = (
-  currentQuote: SelectedQuote | null,
-  quotes: MultiRouteSimulationResult[],
-  requestAmount: string
-): SelectedQuote | null => {
+export const getDefaultQuote = <T extends Pick<SelectedQuote, 'swaps'>>(
+  currentQuote: Pick<SelectedQuote, 'swaps'> | null,
+  quotes: T[]
+): T | null => {
   const quote = quotes[0]; // Return the first quote from the quotes array
   if (!quotes.length || !quote) {
     return null;
   }
   if (!currentQuote) {
     // Handle the case where currentQuote is null
-    return {
-      requestAmount,
-      validationStatus: null,
-      ...quote,
-    };
+    return quote;
   }
   // Create a set of swapperIds from the currentQuote swaps
   const currentQuoteSwapperIds = new Set(
@@ -375,11 +385,7 @@ export const getDefaultQuote = (
   });
 
   // Return the matchedQuote if found, otherwise return the first quote from the quotes array
-  return {
-    requestAmount,
-    validationStatus: null,
-    ...(matchedQuote || quote),
-  };
+  return matchedQuote || quote;
 };
 
 export const sortTags = (tags: RouteTag[]): RouteTag[] => {
@@ -400,5 +406,5 @@ export const sortTags = (tags: RouteTag[]): RouteTag[] => {
     return 0;
   };
 
-  return tags.sort(customSort);
+  return [...tags].sort(customSort);
 };

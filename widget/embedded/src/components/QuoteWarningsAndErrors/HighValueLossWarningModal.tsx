@@ -1,4 +1,4 @@
-import type { HighValueLossWarning } from '../../types';
+import type { SdkWarning } from '@rango-dev/sdk';
 
 import { i18n } from '@lingui/core';
 import {
@@ -29,34 +29,36 @@ type Props = {
   confirmationDisabled: boolean;
   onClose: () => void;
   onConfirm: () => void;
-  warning: HighValueLossWarning;
+  warning: SdkWarning<'HIGH_VALUE_LOSS'>;
 };
 
 export function HighValueLossWarningModal(props: Props) {
   const { open, onClose, onConfirm, warning, confirmationDisabled } = props;
-  const type = warning.warningLevel === 'high' ? 'error' : 'warning';
+  const { inputUsdValue, outputUsdValue, priceImpact, totalFee, warningLevel } =
+    warning.metadata;
+  const type = warningLevel === 'high' ? 'error' : 'warning';
 
   const highValueLossData = [
     {
       title: i18n.t('Swapping'),
-      value: numberToString(warning.inputUsdValue),
+      value: numberToString(inputUsdValue),
     },
     {
       title: i18n.t('Gas cost'),
       value: numberToString(
-        warning.totalFee,
+        totalFee,
         GAS_FEE_MIN_DECIMALS,
         GAS_FEE_MAX_DECIMALS
       ),
     },
     {
       title: i18n.t('Receiving'),
-      value: numberToString(warning.outputUsdValue),
+      value: numberToString(outputUsdValue),
     },
     {
       title: i18n.t('Price impact'),
       value: numberToString(
-        warning.priceImpact,
+        priceImpact,
         PERCENTAGE_CHANGE_MIN_DECIMALS,
         PERCENTAGE_CHANGE_MAX_DECIMALS
       ),

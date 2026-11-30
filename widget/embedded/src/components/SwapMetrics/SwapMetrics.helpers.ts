@@ -2,8 +2,6 @@ import type { SlippageColorParams } from './SwapMetrics.types';
 
 import BigNumber from 'bignumber.js';
 
-import { QuoteErrorType, QuoteWarningType } from '../../types';
-
 import {
   LARGE_VALUE_MAX_DIGITS,
   SMALL_VALUE_DECIMALS,
@@ -16,11 +14,9 @@ export function getSlippageColor(params: SlippageColorParams) {
   const { quoteError, slippageError } = error;
   const { quoteWarning, slippageWarning } = warning;
   const hasSlippageError =
-    !!slippageError ||
-    quoteError?.type === QuoteErrorType.INSUFFICIENT_SLIPPAGE;
+    !!slippageError || quoteError?.type === 'UNKNOWN_SLIPPAGE';
   const hasSlippageWarning =
-    !!slippageWarning ||
-    quoteWarning?.type === QuoteWarningType.INSUFFICIENT_SLIPPAGE;
+    !!slippageWarning || quoteWarning?.type === 'INSUFFICIENT_SLIPPAGE';
 
   if (hasSlippageError) {
     return '$error500';

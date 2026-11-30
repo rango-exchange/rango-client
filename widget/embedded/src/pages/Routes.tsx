@@ -16,9 +16,9 @@ export function RoutesPage() {
   const navigate = useNavigate();
   const navigateBack = useNavigateBack();
   const {
-    selectedQuote,
+    selectedQuoteId,
     refetchQuote,
-    setSelectedQuote,
+    setSelectedQuoteId,
     updateQuotePartialState,
     error: quoteError,
   } = useQuoteStore()();
@@ -28,7 +28,7 @@ export function RoutesPage() {
   });
 
   const onClickOnQuote = (quote: SelectedQuote) => {
-    setSelectedQuote(quote);
+    setSelectedQuoteId(quote.requestId);
     updateQuotePartialState('refetchQuote', false);
     navigateBack();
   };
@@ -49,7 +49,7 @@ export function RoutesPage() {
         suffix: (
           <HeaderButtons
             onClickRefresh={
-              !!selectedQuote || quoteError ? fetchQuote : undefined
+              !!selectedQuoteId || quoteError ? fetchQuote : undefined
             }
             hidden={['notifications', 'history']}
             onClickSettings={() => {

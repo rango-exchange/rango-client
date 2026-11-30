@@ -28,9 +28,10 @@ import { useConfirmSwap } from '../hooks/useConfirmSwap';
 import { useAppStore } from '../store/AppStore';
 import { useQuoteStore } from '../store/quote';
 import { useUiStore } from '../store/ui';
-import { QuoteErrorType, QuoteWarningType, UiEventTypes } from '../types';
+import { QuoteErrorType, UiEventTypes } from '../types';
 import { buildSwapEstimatePayload } from '../utils/eventPayloads';
 import { emitUiEvent } from '../utils/events';
+import { toQuoteSdkError, toQuoteSdkWarning } from '../utils/legacyConfirm';
 import { isQuoteWarningConfirmationRequired } from '../utils/quote';
 import { joinList } from '../utils/ui';
 
@@ -66,13 +67,13 @@ const descriptionStyles = css({
 export function ConfirmSwapPage() {
   //TODO: move component's logics to a custom hook
   const {
-    selectedQuote,
     setInputAmount,
     selectedWallets,
     quoteWalletsConfirmed,
     customDestination,
     quoteWarningsConfirmed,
   } = useQuoteStore()();
+  const selectedQuote = useQuoteStore().use.selectedQuote();
   const navigate = useNavigate();
   const [dbErrorMessage, setDbErrorMessage] = useState<string>('');
 
@@ -137,8 +138,8 @@ export function ConfirmSwapPage() {
 
   const onStartConfirmSwap = async () => {
     const shouldShowWarningModal =
-      confirmSwapResult.warnings?.quote &&
-      isQuoteWarningConfirmationRequired(confirmSwapResult.warnings.quote) &&
+      quoteWarning &&
+      isQuoteWarningConfirmationRequired(quoteWarning) &&
       !quoteWarningsConfirmed;
 
     if (shouldShowWarningModal) {
@@ -206,8 +207,11 @@ export function ConfirmSwapPage() {
     }
   }, [selectedQuote?.requestId]);
 
-  const quoteWarning = confirmSwapResult.warnings?.quote ?? null;
-  const quoteError = confirmSwapResult.error;
+  // TEMPORARY: adapts the legacy confirm result.
+  const legacyWarning = confirmSwapResult.warnings?.quote;
+  const quoteWarning = legacyWarning ? toQuoteSdkWarning(legacyWarning) : null;
+  const legacyError = confirmSwapResult.error;
+  const quoteError = legacyError ? toQuoteSdkError(legacyError) : null;
   const alerts = [];
   if (dbErrorMessage) {
     alerts.push(
@@ -229,8 +233,8 @@ export function ConfirmSwapPage() {
         couldChangeSettings={false}
         refetchQuote={onRefresh}
         skipAlerts={
-          quoteError?.type === QuoteErrorType.INSUFFICIENT_SLIPPAGE ||
-          quoteWarning?.type === QuoteWarningType.INSUFFICIENT_SLIPPAGE
+          legacyError?.type === QuoteErrorType.INSUFFICIENT_SLIPPAGE ||
+          quoteWarning?.type === 'INSUFFICIENT_SLIPPAGE'
         }
         showWarningModal={showQuoteWarningModal}
         confirmationDisabled={!isActiveTab}
@@ -325,9 +329,9 @@ export function ConfirmSwapPage() {
           id="widget-confirm-swap-quote-container"
           expanded
           tagHidden
-          error={confirmSwapResult.error}
+          error={quoteError}
           loading={fetchingConfirmationQuote}
-          warning={confirmSwapResult.warnings?.quote ?? null}
+          warning={quoteWarning}
         />
       </PageContainer>
     </Layout>

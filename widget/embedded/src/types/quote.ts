@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/prefer-enum-initializers */
 
+import type { SdkWarning } from '@rango-dev/sdk';
 import type { PriceImpactWarningLevel } from '@rango-dev/ui';
 import type BigNumber from 'bignumber.js';
 import type {
@@ -9,6 +10,19 @@ import type {
   RoutingResultType,
   SwapResult,
 } from 'rango-sdk';
+
+// The SDK warnings the widget shows for a quote.
+export type QuoteSdkWarningType =
+  | 'HIGH_VALUE_LOSS'
+  | 'EXCESSIVE_OUTPUT_AMOUNT_CHANGE'
+  | 'UNKNOWN_PRICE'
+  | 'INSUFFICIENT_SLIPPAGE'
+  | 'HIGH_SLIPPAGE';
+
+export type QuoteSdkWarning = SdkWarning<QuoteSdkWarningType>;
+
+// The widget's own warning about the slippage setting; the SDK's `HIGH_SLIPPAGE` is about a quote.
+export type HighSlippageSettingsWarning = { type: 'HIGH_SLIPPAGE' };
 
 export enum QuoteErrorType {
   NO_RESULT,
@@ -85,8 +99,8 @@ export type UnknownPriceWarning = {
 
 export type ExcessiveOutputAmountChange = {
   type: QuoteWarningType.EXCESSIVE_OUTPUT_AMOUNT_CHANGE;
-  usdValueChange: string;
-  percentageChange: string;
+  usdValueChange: number;
+  percentageChange: number | null;
 };
 
 export type QuoteWarning =
@@ -113,8 +127,13 @@ export type SelectedQuote = {
   outputAmount?: string;
   resultType?: RoutingResultType;
   tags?: RouteTag[];
-  validationStatus: BlockchainValidationStatus[] | null;
   requestAmount: string;
+  warnings: SdkWarning[];
+};
+
+// TEMPORARY: the legacy confirm's quote.
+export type LegacyConfirmedQuote = SelectedQuote & {
+  validationStatus: BlockchainValidationStatus[] | null;
 };
 
 export type QuoteErrorResponse = {

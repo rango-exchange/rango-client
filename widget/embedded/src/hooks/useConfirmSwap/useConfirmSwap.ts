@@ -8,9 +8,9 @@ import { useEffect } from 'react';
 import { useAppStore } from '../../store/AppStore';
 import { useQuoteStore } from '../../store/quote';
 import {
+  type LegacyConfirmedQuote,
   type PendingSwapSettings,
   QuoteErrorType,
-  type SelectedQuote,
 } from '../../types';
 import { getWalletsForNewSwap } from '../../utils/swap';
 import { useFetchConfirmQuote } from '../useFetchConfirmQuote';
@@ -28,11 +28,11 @@ export function useConfirmSwap(): ConfirmSwap {
     toToken,
     inputAmount,
     inputUsdValue,
-    setSelectedQuote,
-    selectedQuote: initialQuote,
+    setConfirmedQuote,
     customDestination: customDestinationFromStore,
     resetAlerts,
   } = useQuoteStore()();
+  const initialQuote = useQuoteStore().use.selectedQuote();
 
   const { slippage, customSlippage } = useAppStore();
   const disabledLiquiditySources = useAppStore().getDisabledLiquiditySources();
@@ -88,15 +88,16 @@ export function useConfirmSwap(): ConfirmSwap {
           swaps: result.result?.swaps,
         });
 
-        const currentQuote: SelectedQuote = {
+        const currentQuote: LegacyConfirmedQuote = {
           outputAmount: result.result?.outputAmount,
           requestId: result.requestId,
           resultType: result.result?.resultType,
           swaps: result.result?.swaps || [],
           validationStatus: result.validationStatus,
           requestAmount: result.requestAmount,
+          warnings: initialQuote?.warnings ?? [],
         };
-        setSelectedQuote(currentQuote);
+        setConfirmedQuote(currentQuote);
         const swapSettings: PendingSwapSettings = {
           slippage: userSlippage.toString(),
           disabledSwappersGroups: disabledLiquiditySources,

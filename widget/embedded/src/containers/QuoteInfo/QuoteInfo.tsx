@@ -6,7 +6,7 @@ import React from 'react';
 import { Quote } from '../../components/Quote';
 import { QuoteSkeleton } from '../../components/QuoteSkeleton';
 import { useQuoteStore } from '../../store/quote';
-import { QuoteErrorType } from '../../types';
+import { isRequestFailedError } from '../../utils/sdkErrorsAndWarnings';
 import { getUsdOutputFrom } from '../../utils/swap';
 
 import { QuoteContainer } from './QuoteInfo.styles';
@@ -36,9 +36,7 @@ export function QuoteInfo(props: PropTypes) {
   const outputUsdValue = quote ? getUsdOutputFrom(quote) : null;
 
   const noResult =
-    error &&
-    (error.type === QuoteErrorType.NO_RESULT ||
-      error.type === QuoteErrorType.REQUEST_FAILED);
+    error && (error.type === 'NO_RESULT' || isRequestFailedError(error));
 
   const showQuote = !noResult && quote && !loading;
 
