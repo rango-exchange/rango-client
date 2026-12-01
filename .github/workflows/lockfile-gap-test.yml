@@ -1,0 +1,40 @@
+# TEMPORARY: verifies whether Yarn 1 `--frozen-lockfile` installs a package
+# that is declared in a workspace package.json but missing from yarn.lock.
+# No cache, so `yarn install` always runs. Delete after the test.
+name: Lockfile gap test
+on:
+  pull_request:
+
+jobs:
+  frozen-lockfile-gap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+
+      - name: Yarn version
+        run: yarn --version
+
+      - name: 1. yarn install --frozen-lockfile (same command as CI)
+        run: |
+          yarn install --frozen-lockfile
+          echo "EXIT CODE: $?"
+
+      - name: 2. Is left-pad in yarn.lock?
+        run: grep -n '^left-pad@' yarn.lock && echo "IN LOCKFILE" || echo "NOT IN LOCKFILE"
+
+      - name: 3. Was yarn.lock modified by the install?
+        run: git diff --exit-code --stat yarn.lock && echo "yarn.lock UNCHANGED"
+
+      - name: 4. Is left-pad installed and usable?
+        run: |
+          find . -path '*/node_modules/left-pad/package.json' -not -path '*/node_modules/*/node_modules/*' | xargs -r grep -H '"version"'
+          node -e "const lp=require(require.resolve('left-pad',{paths:['widget/embedded']})); console.log('REQUIRE OK:', JSON.stringify(lp('7',3,'0')))"
+
+      - name: 5. Proposed fix - separate install without --frozen-lockfile, then diff
+        run: |
+          yarn install --ignore-scripts
+          git diff --exit-code yarn.lock && echo "FIX DID NOT DETECT" || { echo "FIX DETECTED: yarn.lock would change"; exit 1; }
+        continue-on-error: true
