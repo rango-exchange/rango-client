@@ -14,6 +14,7 @@ import {
   isEvmNamespace,
 } from '@hub3js/evm';
 import { getChainIdFromCaip2ChainId } from '@hub3js/std/utils';
+import { CAIP_HYPERLIQUID_CHAIN_ID } from '@rango-dev/internal-blockchains';
 
 export const WALLET_ID = 'ledger-wallet';
 
@@ -35,6 +36,7 @@ export const EVM_SUPPORTED_CHAINS = [
   CAIP_AVAX_CHAIN_ID,
   CAIP_LINEA_CHAIN_ID,
   CAIP_ZKSYNC_CHAIN_ID,
+  CAIP_HYPERLIQUID_CHAIN_ID,
 ];
 
 export const metadata: ProviderMetadata = {
