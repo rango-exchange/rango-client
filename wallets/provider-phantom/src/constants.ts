@@ -1,9 +1,13 @@
 import type { ProviderMetadata } from '@hub3js/core';
 
 import {
+  CAIP_ARC_CHAIN_ID,
   CAIP_BASE_CHAIN_ID,
+  CAIP_BSC_CHAIN_ID,
   CAIP_ETHEREUM_CHAIN_ID,
+  CAIP_HYPEREVM_CHAIN_ID,
   CAIP_POLYGON_CHAIN_ID,
+  CAIP_ROBINHOOD_CHAIN_ID,
   isEvmNamespace,
 } from '@hub3js/evm';
 import { isSolanaNamespace } from '@hub3js/solana';
@@ -16,6 +20,10 @@ export const EVM_SUPPORTED_CHAINS = [
   CAIP_ETHEREUM_CHAIN_ID,
   CAIP_POLYGON_CHAIN_ID,
   CAIP_BASE_CHAIN_ID,
+  CAIP_HYPEREVM_CHAIN_ID,
+  CAIP_ROBINHOOD_CHAIN_ID,
+  CAIP_BSC_CHAIN_ID,
+  CAIP_ARC_CHAIN_ID,
 ];
 
 export const WALLET_ID = 'phantom';
