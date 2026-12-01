@@ -1,11 +1,12 @@
-import type { QuoteError, QuoteWarning, SelectedQuote } from '../../types';
+import type { QuoteSdkWarning, SelectedQuote } from '../../types';
+import type { AnySdkError } from '@rango-dev/sdk';
 import type { Step } from '@rango-dev/ui';
 import type { ReactNode } from 'react';
 
 export type QuoteProps = {
   type: 'basic' | 'list-item' | 'swap-preview';
-  error: QuoteError | null;
-  warning: QuoteWarning | null;
+  error: AnySdkError | null;
+  warning: QuoteSdkWarning | null;
   quote: SelectedQuote;
   input: { value: string; usdValue: string };
   output: { value: string; usdValue?: string };

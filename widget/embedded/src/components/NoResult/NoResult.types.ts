@@ -1,8 +1,8 @@
-import type { NoResultError, QuoteRequestFailed } from '../../types';
+import type { AnySdkError } from '@rango-dev/sdk';
 
 export interface PropTypes {
   fetch: () => void;
-  error: NoResultError | QuoteRequestFailed | null;
+  error: AnySdkError | null;
   size?: 'small' | 'large';
   skipAlerts?: boolean;
 }

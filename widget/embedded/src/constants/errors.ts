@@ -1,12 +1,11 @@
-import type { QuoteError } from '../types';
-
 import { i18n } from '@lingui/core';
-
-import { QuoteErrorType } from '../types';
 
 export const errorMessages = () => {
   return {
     genericServerError: i18n.t('Failed Network, Please retry your swap.'),
+    invalidInputError: i18n.t(
+      "This request couldn't be processed. Please check your swap details and try again."
+    ),
     moduleLoadError: i18n.t(
       'A network error occurred while processing your request. Please check your internet connection or refresh the page and try again.'
     ),
@@ -30,6 +29,9 @@ export const errorMessages = () => {
         'Bridge Limit Error: Please decrease your amount.'
       ),
     },
+    unknownSlippageError: i18n.t(
+      "The slippage couldn't be calculated at the moment. Refreshing the route may fix the problem"
+    ),
     highValueLossError: {
       impactTitle: i18n.t('High Price Impact'),
       title: i18n.t('Price impact is too high!'),
@@ -53,13 +55,3 @@ export const errorMessages = () => {
     },
   };
 };
-
-export function getQuoteErrorMessage(error: QuoteError) {
-  if (error.type === QuoteErrorType.NO_RESULT) {
-    return error.diagnosisMessage ?? errorMessages().noResultError.title;
-  } else if (error.type === QuoteErrorType.REQUEST_FAILED) {
-    return error.diagnosisMessage ?? errorMessages().genericServerError;
-  }
-
-  return '';
-}
