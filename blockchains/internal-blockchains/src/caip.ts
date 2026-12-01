@@ -51,6 +51,13 @@ import { Networks } from './networks.js';
  */
 export type CaipChainId = `${string}:${string}`;
 
+/**
+ * The `eip155` reference Hyperliquid (HyperCore) converts to: meta's chainId 1337, NOT
+ * a real EVM chain id (HyperEVM is 999). It exists so providers listing their EVM chains
+ * explicitly can opt into Hyperliquid; see the `HYPERLIQUID` resolver below.
+ */
+export const CAIP_HYPERLIQUID_CHAIN_ID = '1337';
+
 /** Pair a namespace with a reference here, not at call sites — that's where ids get crossed. */
 export const CAIP_CHAINS = {
   BITCOIN: `${CAIP_UTXO_NAMESPACE}:${CAIP_BITCOIN_CHAIN_ID}`,

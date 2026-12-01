@@ -26,6 +26,7 @@ import { getChainIdFromCaip2ChainId } from '@hub3js/std/utils';
 import { isSuiNamespace } from '@hub3js/sui';
 import { isTronNamespace } from '@hub3js/tron';
 import { isTvmNamespace } from '@hub3js/tvm';
+import { CAIP_HYPERLIQUID_CHAIN_ID } from '@rango-dev/internal-blockchains';
 
 import getSigners from './signer.js';
 import { getInstanceOrThrow } from './utils.js';
@@ -55,6 +56,7 @@ export const EVM_SUPPORTED_CHAINS = [
   CAIP_MOONRIVER_CHAIN_ID,
   CAIP_HARMONY_CHAIN_ID,
   CAIP_AVAX_CHAIN_ID,
+  CAIP_HYPERLIQUID_CHAIN_ID,
 ];
 
 export const metadata: ProviderMetadata = {
