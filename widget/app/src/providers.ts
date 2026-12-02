@@ -9,7 +9,7 @@ import { allProviders, WalletTypes } from '@rango-dev/provider-all';
  */
 export type AppWidgetConfig = Omit<
   WidgetConfig,
-  'wallets' | '__UNSTABLE_OR_INTERNAL__'
+  'wallets' | 'balances' | '__UNSTABLE_OR_INTERNAL__'
 > & {
   wallets?: string[];
   walletConnectProjectId?: string;

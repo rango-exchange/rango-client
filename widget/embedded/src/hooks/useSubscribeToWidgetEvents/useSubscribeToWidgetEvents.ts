@@ -18,7 +18,7 @@ export function useSubscribeToWidgetEvents() {
   const setNotification = useNotificationStore.use.setNotification();
   const {
     connectedWallets,
-    fetchBalances,
+    requestBalances,
     customTokens: getCustomTokens,
   } = useAppStore();
 
@@ -103,9 +103,9 @@ export function useSubscribeToWidgetEvents() {
             )
           );
 
-          void fetchBalances(fetchBalanceAccounts, {
-            selectedCustomTokens,
-            shouldFetchCustomTokens: selectedCustomTokens.length > 0,
+          requestBalances(fetchBalanceAccounts, {
+            reason: 'swapStepUpdated',
+            customTokens: selectedCustomTokens,
           });
         }
       }

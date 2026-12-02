@@ -1,5 +1,6 @@
 import type { WalletType } from '@hub3js/core';
 import type { WalletInfo } from '@rango-dev/ui';
+import type { Asset } from 'rango-types';
 
 export interface Wallet {
   chain: string;
@@ -27,3 +28,16 @@ export type TokensBalance = {
 };
 
 export type WalletInfoWithExtra = WalletInfo;
+
+export type WalletBalances = {
+  address: string;
+  blockchain: string;
+  loading?: boolean;
+  balances: {
+    asset: Asset;
+    /** Raw amount, not shifted by `decimals`. */
+    amount: { amount: string; decimals: number };
+    /** Falls back to the widget's token price. */
+    usdPrice?: number | null;
+  }[];
+};

@@ -2,9 +2,10 @@ import type { AppWidgetConfig } from './providers';
 import type { WidgetConfig } from '@rango-dev/widget-embedded';
 
 import { Widget } from '@rango-dev/widget-embedded';
-import React, { useRef } from 'react';
+import React, { useMemo, useRef } from 'react';
 import { Route, Routes, useSearchParams } from 'react-router-dom';
 
+import { useBalances } from './balances';
 import {
   TON_CONNECT_MANIFEST_URL,
   TREZOR_MANIFEST,
@@ -51,9 +52,19 @@ export function App() {
     }
   }
 
+  const balances = useBalances({
+    apiKey:
+      configRef.current?.apiKey || process.env.REACT_APP_RANGO_API_KEY || '',
+    apiUrl: configRef.current?.apiUrl,
+  });
+  const widgetConfig = useMemo(
+    () => configRef.current && { ...configRef.current, balances },
+    [balances]
+  );
+
   return (
     <Routes>
-      <Route path="/*" element={<Widget config={configRef.current} />} />
+      <Route path="/*" element={<Widget config={widgetConfig} />} />
     </Routes>
   );
 }

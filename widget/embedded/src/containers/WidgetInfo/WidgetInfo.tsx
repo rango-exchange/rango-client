@@ -9,7 +9,6 @@ import { useAppStore } from '../../store/AppStore';
 import { useNotificationStore } from '../../store/notification';
 import { useQuoteStore } from '../../store/quote';
 import { tabManager, useUiStore } from '../../store/ui';
-import { calculateWalletUsdValue } from '../../utils/wallets';
 
 import { WidgetHistory } from './WidgetInfo.helpers';
 
@@ -21,16 +20,9 @@ export function WidgetInfo(props: React.PropsWithChildren) {
   const { manager } = useManager();
   const isActiveTab = useUiStore.use.isActiveTab();
   const retrySwap = useQuoteStore().use.retry();
-  const {
-    findToken,
-    getBalances,
-    getConnectedWalletsDetails,
-    fetchBalances: refetch,
-  } = useAppStore();
+  const { findToken } = useAppStore();
 
   const history = new WidgetHistory(manager, { retrySwap, findToken });
-  const { fetchingWallets: isLoading } = useAppStore();
-  const totalBalance = calculateWalletUsdValue(getBalances());
   const blockchains = useAppStore().blockchains();
   const tokens = useAppStore().tokens();
   const swappers = useAppStore().swappers();
@@ -47,12 +39,6 @@ export function WidgetInfo(props: React.PropsWithChildren) {
     isActiveTab,
     setCurrentTabAsActive: tabManager.forceClaim,
     history,
-    wallets: {
-      isLoading,
-      details: getConnectedWalletsDetails(),
-      totalBalance,
-      refetch: async (accounts) => refetch(accounts),
-    },
     meta: {
       blockchains,
       tokens,
