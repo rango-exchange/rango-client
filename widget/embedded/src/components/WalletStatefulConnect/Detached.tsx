@@ -1,6 +1,6 @@
 import type { PropTypes } from './Detached.types';
+import type { NamespaceMeta } from '../../libs/wallets-react';
 import type { Namespace } from '@hub3js/namespaces';
-import type { NamespaceMeta } from '@rango-dev/wallets-react';
 
 import { i18n } from '@lingui/core';
 import {
@@ -11,9 +11,9 @@ import {
   MessageBox,
   WalletImageContainer,
 } from '@rango-dev/ui';
-import { useWallets } from '@rango-dev/wallets-react';
 import React from 'react';
 
+import { useWallets } from '../../libs/wallets-react';
 import { NamespaceUnsupportedItem } from '../NamespaceItem/NamespaceUnsupportedItem';
 
 import { NamespacesHeader } from './Detached.styles';

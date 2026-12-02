@@ -15,7 +15,6 @@ import {
   StepDetails,
   Typography,
 } from '@rango-dev/ui';
-import { useWallets } from '@rango-dev/wallets-react';
 import BigNumber from 'bignumber.js';
 import { PendingSwapNetworkStatus } from 'rango-types';
 import React, { useEffect, useRef, useState } from 'react';
@@ -31,6 +30,7 @@ import {
   USD_VALUE_MAX_DECIMALS,
   USD_VALUE_MIN_DECIMALS,
 } from '../../constants/routing';
+import { useWallets } from '../../libs/wallets-react';
 import { useAppStore } from '../../store/AppStore';
 import { useNotificationStore } from '../../store/notification';
 import { useQuoteStore } from '../../store/quote';

@@ -1,5 +1,11 @@
 import type { WidgetProps } from './containers/Widget';
 import type { UseStatefulConnect } from './hooks/useStatefulConnect';
+import type {
+  EventHandler as HandleWalletsUpdate,
+  WalletEventData,
+  WalletInfo,
+  WalletState,
+} from './libs/wallets-react';
 import type { ConnectedWallet } from './store/slices/wallets';
 import type {
   BalanceEventData,
@@ -38,12 +44,6 @@ import type {
   StepTxExecutionBlockedEvent,
   StepTxExecutionUpdatedEvent,
 } from '@rango-dev/queue-manager-rango-preset';
-import type {
-  EventHandler as HandleWalletsUpdate,
-  WalletEventData,
-  WalletInfo,
-  WalletState,
-} from '@rango-dev/wallets-react';
 import type { PendingSwap, PendingSwapStep } from 'rango-types';
 
 import { Networks, readAccountAddress } from '@rango-dev/internal-blockchains';
@@ -54,11 +54,6 @@ import {
   StepExecutionBlockedEventStatus,
   StepExecutionEventStatus,
 } from '@rango-dev/queue-manager-rango-preset';
-import {
-  useWallets,
-  Events as WalletEvents,
-  WalletEventTypes,
-} from '@rango-dev/wallets-react';
 import { PendingSwapNetworkStatus } from 'rango-types';
 
 import {
@@ -82,6 +77,11 @@ import { useStatefulConnect } from './hooks/useStatefulConnect';
 import { SwapModeContext } from './hooks/useSwapMode';
 import { useWalletList } from './hooks/useWalletList';
 import { useWidgetEvents } from './hooks/useWidgetEvents';
+import {
+  useWallets,
+  Events as WalletEvents,
+  WalletEventTypes,
+} from './libs/wallets-react';
 import { widgetEventEmitter } from './services/eventEmitter';
 import {
   BalanceEventTypes,

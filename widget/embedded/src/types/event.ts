@@ -1,13 +1,14 @@
 import type { SelectedQuote } from './quote';
+import type { WalletEventData } from '../libs/wallets-react';
 import type {
   RouteEventData,
   StepEventData,
 } from '@rango-dev/queue-manager-rango-preset';
-import type { WalletEventData } from '@rango-dev/wallets-react';
 import type { Asset } from 'rango-types';
 
 import { WidgetEvents as QueueManagerEvents } from '@rango-dev/queue-manager-rango-preset';
-import { WalletEventChannel } from '@rango-dev/wallets-react';
+
+import { WalletEventChannel } from '../libs/wallets-react';
 
 type EventData<
   T extends QuoteEventTypes | UiEventTypes | BalanceEventTypes,

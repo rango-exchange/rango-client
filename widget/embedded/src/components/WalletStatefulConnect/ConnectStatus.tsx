@@ -7,9 +7,9 @@ import {
   WalletImageContainer,
   WalletState,
 } from '@rango-dev/ui';
-import { useWallets } from '@rango-dev/wallets-react';
 import React from 'react';
 
+import { useWallets } from '../../libs/wallets-react';
 import { getWalletConnectionStatus } from '../../utils/wallets';
 
 import { LogoContainer, Spinner } from './ConnectStatus.styles';

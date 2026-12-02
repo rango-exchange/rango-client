@@ -9,8 +9,9 @@ import {
   MessageBox,
   WarningIcon,
 } from '@rango-dev/ui';
-import { useWallets } from '@rango-dev/wallets-react';
 import React from 'react';
+
+import { useWallets } from '../../libs/wallets-react';
 
 import {
   WalletIcon,
