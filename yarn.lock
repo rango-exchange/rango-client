@@ -3007,10 +3007,10 @@
     rango-types "^0.6.0"
     zustand "^4.5.2"
 
-"@hub3js/evm@0.8.1-next.2", "@hub3js/evm@^0.8.1-next.1":
-  version "0.8.1-next.2"
-  resolved "https://registry.yarnpkg.com/@hub3js/evm/-/evm-0.8.1-next.2.tgz#dfe14be111fed84fcb6bb18736a561dd1382e828"
-  integrity sha512-Eu7DPQleA6xvUYGmcRV98nyj5B6nZNwTUaDy0R/AwDzOg1fy/LQDvyHfEef7mOo2VB3z5+eluR60crgipza/Ng==
+"@hub3js/evm@1.0.1", "@hub3js/evm@^0.8.1-next.1", "@hub3js/evm@^1.0.1":
+  version "1.0.1"
+  resolved "https://registry.yarnpkg.com/@hub3js/evm/-/evm-1.0.1.tgz#51757b3290570a90bb12f980c2287681aab8726d"
+  integrity sha512-+SWtrsbHBlXr6UbtfwtRhBJ41+xCtNqhjfBjILq2h9RPw3EituV8x6tND7SOwygTSEOkiGoE0qWP8M9wSO5QZA==
   dependencies:
     "@hub3js/std" "^0.6.0"
     caip "^1.1.1"

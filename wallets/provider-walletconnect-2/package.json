@@ -39,7 +39,7 @@
   "devDependencies": {
     "@hub3js/bip122": "^0.4.0",
     "@hub3js/core": "^0.64.0",
-    "@hub3js/evm": "0.8.1-next.2",
+    "@hub3js/evm": "^1.0.1",
     "@hub3js/namespaces": "0.8.1-next.1",
     "@hub3js/std": "^0.6.0",
     "@walletconnect/types": "2.23.7"
@@ -47,7 +47,7 @@
   "peerDependencies": {
     "@hub3js/bip122": "^0.4.0",
     "@hub3js/core": "^0.64.0",
-    "@hub3js/evm": "0.8.1-next.2",
+    "@hub3js/evm": "^1.0.1",
     "@hub3js/namespaces": "0.8.1-next.1",
     "@hub3js/std": "^0.6.0"
   },
