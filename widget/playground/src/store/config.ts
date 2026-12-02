@@ -15,6 +15,8 @@ import { immer } from 'zustand/middleware/immer';
 import { DEFAULT_THEME_COLORS } from '../constants';
 import {
   getConfig,
+  LEDGER_WALLET,
+  RPC_URLS,
   TON_CONNECT_MANIFEST_URL,
   TREZOR_MANIFEST,
 } from '../utils/configs';
@@ -81,6 +83,8 @@ export const initialConfig: WidgetConfig = {
   walletConnectProjectId: getConfig('WC_PROJECT_ID'),
   trezorManifest: TREZOR_MANIFEST,
   tonConnect: { manifestUrl: TON_CONNECT_MANIFEST_URL },
+  rpcUrls: RPC_URLS,
+  ledgerWallet: LEDGER_WALLET,
   amount: undefined,
   externalWallets: false,
   variant: 'default',
