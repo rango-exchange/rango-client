@@ -4,12 +4,13 @@ import type {
   StepEventData,
 } from '@rango-dev/queue-manager-rango-preset';
 import type { WalletEventData } from '@rango-dev/wallets-react';
+import type { Asset } from 'rango-types';
 
 import { WidgetEvents as QueueManagerEvents } from '@rango-dev/queue-manager-rango-preset';
 import { WalletEventChannel } from '@rango-dev/wallets-react';
 
 type EventData<
-  T extends QuoteEventTypes | UiEventTypes,
+  T extends QuoteEventTypes | UiEventTypes | BalanceEventTypes,
   U extends Record<string, unknown> | null
 > = { type: T; payload: U };
 
@@ -220,6 +221,23 @@ export type UiEventData =
   | EventData<UiEventTypes.SWAP_RETRIED, SwapRetriedEventPayload>
   | EventData<UiEventTypes.SWAP_CANCELLED, SwapCancelledEventPayload>;
 
+export enum BalanceEventTypes {
+  BALANCES_REQUESTED = 'balancesRequested',
+}
+
+export type BalancesRequestedEventPayload = {
+  wallets: { address: string; blockchain: string }[];
+  /** `false` when only `customTokens` are needed. */
+  includeMainTokens: boolean;
+  customTokens: Asset[];
+  reason: 'walletConnected' | 'swapStepUpdated' | 'customTokenAdded';
+};
+
+export type BalanceEventData = EventData<
+  BalanceEventTypes.BALANCES_REQUESTED,
+  BalancesRequestedEventPayload
+>;
+
 export enum WidgetEvents {
   RouteEvent = QueueManagerEvents.RouteEvent,
   StepEvent = QueueManagerEvents.StepEvent,
@@ -227,6 +245,7 @@ export enum WidgetEvents {
   // `isolatedModules` rejects a bare const reference in an enum initializer (TS18055).
   WalletEvent = `${WalletEventChannel}`,
   UiEvent = 'uiEvent',
+  BalanceEvent = 'balanceEvent',
 }
 
 export type Events = {
@@ -235,6 +254,7 @@ export type Events = {
   [WidgetEvents.QuoteEvent]: QuoteEventData;
   [WidgetEvents.WalletEvent]: WalletEventData;
   [WidgetEvents.UiEvent]: UiEventData;
+  [WidgetEvents.BalanceEvent]: BalanceEventData;
 };
 
 declare type EventHandler<T = unknown> = (event: T) => void;

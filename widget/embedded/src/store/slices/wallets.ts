@@ -1,24 +1,21 @@
 import type { AppStoreState } from './types';
 import type { Namespace } from '@hub3js/namespaces';
-import type { Asset, Token, WalletDetail } from 'rango-sdk';
+import type { Asset, Token } from 'rango-sdk';
 
 import BigNumber from 'bignumber.js';
 
-import { ZERO } from '../../constants/numbers';
 import { BALANCE_SEPARATOR } from '../../constants/wallets';
-import { httpService } from '../../services/httpService';
-import { type Balance, type Wallet } from '../../types';
-import { memoizedResult } from '../../utils/common';
+import {
+  type Balance,
+  BalanceEventTypes,
+  type BalancesRequestedEventPayload,
+  type Wallet,
+  type WalletBalances,
+} from '../../types';
+import { emitBalanceEvent } from '../../utils/events';
 import { isAccountAndWalletMatched } from '../../utils/wallets';
 import { keepLastUpdated } from '../middlewares/keepLastUpdated';
-import {
-  computeNextBalancesWithNewPrices,
-  computeNextStateAfterWalletBalanceRemoval,
-  createAssetKey,
-  createBalanceStateForNewAccount,
-  extractAssetFromBalanceKey,
-  updateAggregatedBalanceStateForNewAccount,
-} from '../utils/wallets';
+import { createAssetKey, createBalanceKey } from '../utils/wallets';
 
 type WalletAddress = string;
 type TokenAddress = string;
@@ -39,61 +36,18 @@ export type AggregatedBalanceState = {
 };
 
 export interface ConnectedWallet extends Wallet {
-  explorerUrl: string | null;
   selected: boolean;
-  loading: boolean;
-  error: boolean;
   namespace?: Namespace;
-}
-
-interface DeprecatedTokenBalance {
-  chain: string;
-  symbol: string;
-  ticker: string;
-  address: string | null;
-  rawAmount: string;
-  decimal: number | null;
-  amount: string;
-  isSupported: boolean;
-  logo: string | null;
-  usdPrice: number | null;
-}
-
-export interface DeprecatedWalletDetail extends ConnectedWallet {
-  balances: DeprecatedTokenBalance[] | null;
-}
-
-function matchWalletDetailsWithConnectedWallet(
-  connectedWallet: ConnectedWallet,
-  walletsDetails: WalletDetail[]
-): WalletDetail | undefined {
-  return walletsDetails.find(
-    (walletDetails) =>
-      connectedWallet.address === walletDetails.address &&
-      connectedWallet.chain === walletDetails.blockChain
-  );
 }
 
 export interface WalletsSlice {
   _balances: BalanceState;
   _aggregatedBalances: AggregatedBalanceState;
+  _balancesLoading: Record<string, true>;
   connectedWallets: ConnectedWallet[];
   fetchingWallets: boolean;
   lastUpdatedAt: number;
 
-  setConnectedWalletAsRefetching: (accounts: Wallet[]) => void;
-  setConnectedWalletHasError: (accounts: Wallet[]) => void;
-  setConnectedWalletRetrievedData: (
-    accounts: Wallet[],
-    walletsDetails: WalletDetail[]
-  ) => void;
-  removeBalancesForWallet: (
-    walletType: string,
-    options?: {
-      chains?: string[];
-      namespaces?: Namespace[];
-    }
-  ) => void;
   addConnectedWallet: (
     accounts: Wallet[],
     namespace?: Namespace,
@@ -103,133 +57,46 @@ export interface WalletsSlice {
     wallets: { walletType: string; chain: string }[]
   ) => void;
   /**
-   * Add new accounts to store and fetch balances for them.
+   * Add new accounts to store and request their balances.
    */
   newWalletConnected: (
     accounts: Wallet[],
     namespace?: Namespace,
     derivationPath?: string
-  ) => Promise<void>;
+  ) => void;
   disconnectNamespaces: (walletType: string, namespaces: Namespace[]) => void;
-  /**
-   * Disconnect a wallet and clean up balances after that.
-   */
   disconnectWallet: (walletType: string) => void;
   _changeSelectedWalletIfNeededOnRemove: (
     walletType: string,
     options?: { namespaces?: Namespace[] }
   ) => void;
   clearConnectedWallet: () => void;
-  fetchBalances: (
-    accounts: Wallet[],
-    options?: {
-      shouldFetchCustomTokens?: boolean;
-      selectedCustomTokens?: Asset[];
+  requestBalances: (
+    accounts: Pick<Wallet, 'address' | 'chain'>[],
+    options: {
+      reason: BalancesRequestedEventPayload['reason'];
+      includeMainTokens?: boolean;
+      customTokens?: Asset[];
     }
-  ) => Promise<void>;
-  fetchMainTokensBalances: (
-    accounts: Wallet[],
-    options?: { retryOnFailedBalances?: boolean }
-  ) => Promise<void>;
-  fetchCustomTokensBalances: (params: {
-    tokens: Asset[];
-    connectedWallets: Wallet[];
-  }) => Promise<void>;
+  ) => void;
+  /** Ignores the balances of wallets that aren't connected. */
+  setBalances: (walletsBalances?: WalletBalances[]) => void;
   getBalanceFor: (token: Token) => Balance | null;
-  getBalances: () => BalanceState;
-  getBalancesForWalletAddress: (address: string) => BalanceState;
-
-  /**
-   * @deprecated
-   * This is been added for backward compatibilty for WidgetInfo
-   */
-  getConnectedWalletsDetails: () => DeprecatedWalletDetail[];
 }
 
-const memoizedConnectedWalletsWithNestedBalances = memoizedResult();
+const createAccountKey = (chain: string, address: string) =>
+  `${chain}${BALANCE_SEPARATOR}${address}`;
+
 export const createWalletsSlice = keepLastUpdated<AppStoreState, WalletsSlice>(
   (set, get) => ({
     _balances: {},
     _aggregatedBalances: {},
+    _balancesLoading: {},
     connectedWallets: [],
     fetchingWallets: false,
     lastUpdatedAt: +new Date(),
 
     // Actions
-    setConnectedWalletAsRefetching: (accounts: Wallet[]) => {
-      set((state) => {
-        return {
-          fetchingWallets: true,
-          connectedWallets: state.connectedWallets.map((connectedWallet) => {
-            if (
-              accounts.find((account) =>
-                isAccountAndWalletMatched(account, connectedWallet)
-              )
-            ) {
-              return {
-                ...connectedWallet,
-                loading: true,
-                error: false,
-              };
-            }
-
-            return connectedWallet;
-          }),
-        };
-      });
-    },
-    setConnectedWalletRetrievedData: (
-      accounts: Wallet[],
-      walletsDetails: WalletDetail[]
-    ) => {
-      set((state) => {
-        return {
-          fetchingWallets: false,
-          connectedWallets: state.connectedWallets.map((connectedWallet) => {
-            if (
-              accounts.find((account) =>
-                isAccountAndWalletMatched(account, connectedWallet)
-              )
-            ) {
-              return {
-                ...connectedWallet,
-                loading: false,
-                error: false,
-                explorerUrl:
-                  matchWalletDetailsWithConnectedWallet(
-                    connectedWallet,
-                    walletsDetails
-                  )?.explorerUrl || connectedWallet.explorerUrl,
-              };
-            }
-
-            return connectedWallet;
-          }),
-        };
-      });
-    },
-    setConnectedWalletHasError: (accounts: Wallet[]) => {
-      set((state) => {
-        return {
-          fetchingWallets: false,
-          connectedWallets: state.connectedWallets.map((connectedWallet) => {
-            if (
-              accounts.find((account) =>
-                isAccountAndWalletMatched(account, connectedWallet)
-              )
-            ) {
-              return {
-                ...connectedWallet,
-                loading: false,
-                error: true,
-              };
-            }
-
-            return connectedWallet;
-          }),
-        };
-      });
-    },
     addConnectedWallet: (accounts, namespace, derivationPath) => {
       /*
        * When we are going to add a new account, there are two thing that can be happens:
@@ -271,13 +138,10 @@ export const createWalletsSlice = keepLastUpdated<AppStoreState, WalletsSlice>(
               address: account.address,
               chain: account.chain,
               isContractWallet: account.isContractWallet,
-              explorerUrl: null,
               walletType: account.walletType,
               selected: shouldMarkWalletAsSelected,
               namespace: namespace,
               derivationPath: derivationPath,
-              loading: false,
-              error: false,
             };
           }
         );
@@ -307,108 +171,6 @@ export const createWalletsSlice = keepLastUpdated<AppStoreState, WalletsSlice>(
         });
       }
     },
-    fetchCustomTokensBalances: async (params) => {
-      const { tokens, connectedWallets } = params;
-
-      const tokensByBlockchain = tokens.reduce<{ [key: string]: Asset[] }>(
-        (acc, asset) => {
-          (acc[asset.blockchain] ||= []).push(asset);
-          return acc;
-        },
-        {}
-      );
-
-      const addedWallets = new Set<string>();
-
-      const tokensByWalletAddress = connectedWallets.reduce<{
-        [key: string]: Asset[];
-      }>((acc, wallet) => {
-        const key = `${wallet.address}-${wallet.chain}`;
-        if (addedWallets.has(key)) {
-          return acc;
-        }
-
-        addedWallets.add(key);
-        if (tokensByBlockchain[wallet.chain]) {
-          if (!acc[wallet.address]) {
-            acc[wallet.address] = [];
-          }
-          acc[wallet.address]?.push(
-            ...(tokensByBlockchain[wallet.chain] || [])
-          );
-        }
-        return acc;
-      }, {});
-
-      Object.entries(tokensByWalletAddress).forEach(
-        async ([walletAddress, tokens]) => {
-          try {
-            const { balances } = await httpService().getMultipleTokenBalance({
-              assets: tokens.map(({ symbol, address, blockchain }) => ({
-                symbol,
-                address,
-                blockchain,
-              })),
-              walletAddress,
-            });
-
-            if (balances) {
-              let nextBalances: BalanceState = get()._balances;
-              let nextAggregatedBalances: AggregatedBalanceState =
-                get()._aggregatedBalances;
-
-              balances.forEach((balance) => {
-                if (parseFloat(balance.amount.amount) === 0) {
-                  return;
-                }
-
-                const walletDetail = {
-                  blockChain: balance.asset.blockchain,
-                  balances: [balance],
-                  address: walletAddress,
-                };
-
-                const partialCurrentState = {
-                  _aggregatedBalances: get()._aggregatedBalances,
-                  findToken: get().findToken,
-                };
-                computeNextBalancesWithNewPrices(
-                  partialCurrentState,
-                  walletDetail,
-                  nextBalances
-                );
-
-                const balancesForWallet = createBalanceStateForNewAccount(
-                  walletDetail,
-                  get
-                );
-
-                nextAggregatedBalances =
-                  updateAggregatedBalanceStateForNewAccount(
-                    nextAggregatedBalances,
-                    balancesForWallet
-                  );
-
-                nextBalances = {
-                  ...nextBalances,
-                  ...balancesForWallet,
-                };
-              });
-
-              set((state) => ({
-                _balances: {
-                  ...state._balances,
-                  ...nextBalances,
-                },
-                _aggregatedBalances: nextAggregatedBalances,
-              }));
-            }
-          } catch (error) {
-            console.error(error);
-          }
-        }
-      );
-    },
     setWalletsAsSelected: (wallets) => {
       const nextConnectedWalletsWithUpdatedSelectedStatus =
         get().connectedWallets.map((connectedWallet) => {
@@ -437,7 +199,7 @@ export const createWalletsSlice = keepLastUpdated<AppStoreState, WalletsSlice>(
         connectedWallets: nextConnectedWalletsWithUpdatedSelectedStatus,
       });
     },
-    newWalletConnected: async (accounts, namespace, derivationPath) => {
+    newWalletConnected: (accounts, namespace, derivationPath) => {
       const newAccount = accounts[0];
       if (!newAccount) {
         return;
@@ -445,24 +207,9 @@ export const createWalletsSlice = keepLastUpdated<AppStoreState, WalletsSlice>(
 
       get().addConnectedWallet(accounts, namespace, derivationPath);
 
-      void get().fetchBalances(accounts);
-    },
-    removeBalancesForWallet: (walletType, options) => {
-      const partialCurrentState = {
-        _balances: get()._balances,
-        _aggregatedBalances: get()._aggregatedBalances,
-        connectedWallets: get().connectedWallets,
-      };
-      const { _balances, _aggregatedBalances } =
-        computeNextStateAfterWalletBalanceRemoval(
-          partialCurrentState,
-          [walletType],
-          options
-        );
-
-      set({
-        _balances,
-        _aggregatedBalances,
+      get().requestBalances(accounts, {
+        reason: 'walletConnected',
+        customTokens: get().customTokens(),
       });
     },
     disconnectNamespaces: (walletType, requestedNamesapces) => {
@@ -472,11 +219,6 @@ export const createWalletsSlice = keepLastUpdated<AppStoreState, WalletsSlice>(
         );
 
       if (isTargetWalletExistsInConnectedWallets) {
-        // This should be called before updating connectedWallets since we need the old state to remove balances.
-        get().removeBalancesForWallet(walletType, {
-          namespaces: requestedNamesapces,
-        });
-
         get()._changeSelectedWalletIfNeededOnRemove(walletType, {
           namespaces: requestedNamesapces,
         });
@@ -510,9 +252,6 @@ export const createWalletsSlice = keepLastUpdated<AppStoreState, WalletsSlice>(
           (wallet) => wallet.walletType === walletType
         );
       if (isTargetWalletExistsInConnectedWallets) {
-        // This should be called before updating connectedWallets since we need the old state to remove balances.
-        get().removeBalancesForWallet(walletType);
-
         get()._changeSelectedWalletIfNeededOnRemove(walletType);
 
         // Remove target wallet from connectedWallets
@@ -577,161 +316,90 @@ export const createWalletsSlice = keepLastUpdated<AppStoreState, WalletsSlice>(
       }
     },
     clearConnectedWallet: () => set({ connectedWallets: [] }),
-    fetchBalances: async (accounts, options) => {
-      const { shouldFetchCustomTokens = true, selectedCustomTokens } =
-        options || {};
-      await get().fetchMainTokensBalances(accounts);
-      if (shouldFetchCustomTokens) {
-        void get().fetchCustomTokensBalances({
-          tokens: selectedCustomTokens ?? get().customTokens(),
-          connectedWallets: accounts,
-        });
+    requestBalances: (accounts, options) => {
+      const { reason, includeMainTokens = true, customTokens = [] } = options;
+      const wallets = new Map<
+        string,
+        { address: string; blockchain: string }
+      >();
+      accounts.forEach((account) =>
+        wallets.set(createAccountKey(account.chain, account.address), {
+          address: account.address,
+          blockchain: account.chain,
+        })
+      );
+      if (wallets.size === 0) {
+        return;
       }
+      const blockchains = new Set(accounts.map((account) => account.chain));
+
+      emitBalanceEvent({
+        type: BalanceEventTypes.BALANCES_REQUESTED,
+        payload: {
+          wallets: Array.from(wallets.values()),
+          includeMainTokens,
+          customTokens: customTokens
+            .filter((token) => blockchains.has(token.blockchain))
+            .map(({ blockchain, address, symbol }) => ({
+              blockchain,
+              address,
+              symbol,
+            })),
+          reason,
+        },
+      });
     },
-    fetchMainTokensBalances: async (accounts, options) => {
-      if (accounts.length === 0 || !accounts[0]) {
-        return;
-      }
+    setBalances: (walletsBalances = []) => {
+      const connectedAccounts = new Set(
+        get().connectedWallets.map((wallet) =>
+          createAccountKey(wallet.chain, wallet.address)
+        )
+      );
+      const findToken = get().findToken;
+      const _balances: BalanceState = {};
+      const _aggregatedBalances: AggregatedBalanceState = {};
+      const _balancesLoading: Record<string, true> = {};
 
-      const walletTypes = [
-        ...new Set(accounts.map((account) => account.walletType)),
-      ];
-
-      get().setConnectedWalletAsRefetching(accounts);
-
-      const addressesToFetch = accounts.map((account) => ({
-        address: account.address,
-        blockchain: account.chain,
-      }));
-
-      let response;
-      try {
-        response = await httpService().getWalletsDetails(addressesToFetch);
-      } catch (e) {
-        get().setConnectedWalletHasError(accounts);
-        console.error(`Request for fetching balances failed. cause: ${e}`);
-        return;
-      }
-      const walletsDetails = response.wallets;
-      if (walletsDetails) {
-        let nextBalances: BalanceState = get()._balances;
-        let nextAggregatedBalances: AggregatedBalanceState =
-          get()._aggregatedBalances;
-        walletsDetails.forEach((wallet) => {
-          if (wallet.failed) {
-            return;
-          }
-
-          const partialCurrentState = {
-            _balances: nextBalances,
-            _aggregatedBalances: nextAggregatedBalances,
-            connectedWallets: get().connectedWallets,
-            findToken: get().findToken,
-          };
-
-          computeNextBalancesWithNewPrices(
-            partialCurrentState,
-            wallet,
-            nextBalances
-          );
-
-          // Remove old balances for current wallet and blockchain
-          const { _balances, _aggregatedBalances } =
-            computeNextStateAfterWalletBalanceRemoval(
-              partialCurrentState,
-              walletTypes,
-              {
-                chains: [wallet.blockChain],
-              }
-            );
-          nextAggregatedBalances = _aggregatedBalances;
-          nextBalances = _balances;
-
-          /*
-           * Check if after fetching balance for an account, the account still exists.
-           * (It might get disconnected while fetching balances is pending)
-           */
-          if (
-            !get().connectedWallets.find(
-              (connectedWallet) =>
-                walletTypes.includes(connectedWallet.walletType) &&
-                connectedWallet.address === wallet.address &&
-                connectedWallet.chain === wallet.blockChain
-            )
-          ) {
-            return;
-          }
-
-          const balancesForWallet = createBalanceStateForNewAccount(
-            wallet,
-            get
-          );
-
-          nextAggregatedBalances = updateAggregatedBalanceStateForNewAccount(
-            nextAggregatedBalances,
-            balancesForWallet
-          );
-
-          nextBalances = {
-            ...nextBalances,
-            ...balancesForWallet,
-          };
-        });
-
-        set((state) => ({
-          _balances: {
-            ...state._balances,
-            ...nextBalances,
-          },
-          _aggregatedBalances: nextAggregatedBalances,
-        }));
-
-        get().setConnectedWalletRetrievedData(accounts, walletsDetails);
-        /*
-         * We handle failed balance fetches after updating the state with successful ones.
-         * This ensures that successful balance updates are immediately available to the UI,
-         * while failed ones are retried in the background without blocking the main flow.
-         * The retry is only attempted once to prevent infinite loops.
-         */
-        const { retryOnFailedBalances = true } = options || {};
-        if (retryOnFailedBalances) {
-          const failedWallets: Wallet[] = walletsDetails
-            .filter((wallet) => wallet.failed)
-            .map((wallet) => {
-              const walletType = get().connectedWallets.find(
-                (connectedWallet) =>
-                  connectedWallet.chain === wallet.blockChain &&
-                  connectedWallet.address
-              )?.walletType;
-              // Return null if there is no related connected wallet.
-              if (!walletType) {
-                return null;
-              }
-              return {
-                chain: wallet.blockChain,
-                walletType: walletType,
-                address: wallet.address,
-              };
-            })
-            .filter((wallet) => !!wallet);
-          if (failedWallets.length > 0) {
-            await get().fetchMainTokensBalances(failedWallets, {
-              retryOnFailedBalances: false,
-            });
-          }
+      walletsBalances.forEach((wallet) => {
+        if (
+          !connectedAccounts.has(
+            createAccountKey(wallet.blockchain, wallet.address)
+          )
+        ) {
+          return;
         }
-      } else {
-        get().setConnectedWalletHasError(accounts);
-        console.error(
-          "We couldn't fetch your account balances. Seem there is no information on blockchain for them yet."
-        );
-      }
-    },
-    getBalances: () => {
-      return get()._balances;
+        if (wallet.loading) {
+          _balancesLoading[wallet.blockchain] = true;
+        }
+
+        wallet.balances.forEach(({ asset, amount, usdPrice }) => {
+          const balanceKey = createBalanceKey(wallet.address, asset);
+          if (!_balances[balanceKey]) {
+            (_aggregatedBalances[createAssetKey(asset)] ||= []).push(
+              balanceKey
+            );
+          }
+
+          const price = usdPrice ?? findToken(asset)?.usdPrice;
+          _balances[balanceKey] = {
+            amount: amount.amount,
+            decimals: amount.decimals,
+            usdValue: price
+              ? new BigNumber(price).multipliedBy(amount.amount).toString()
+              : '',
+          };
+        });
+      });
+
+      set({
+        _balances,
+        _aggregatedBalances,
+        _balancesLoading,
+        fetchingWallets: Object.keys(_balancesLoading).length > 0,
+      });
     },
     getBalanceFor: (token) => {
-      const balances = get().getBalances();
+      const balances = get()._balances;
 
       /*
        * The old implementation wasn't considering user's address.
@@ -771,67 +439,6 @@ export const createWalletsSlice = keepLastUpdated<AppStoreState, WalletsSlice>(
         }
       });
       return maxBalance;
-    },
-    getBalancesForWalletAddress: (address: string) => {
-      const balances = get().getBalances();
-      const balanceKeys = Object.keys(balances) as BalanceKey[];
-
-      const balancesForTargetWalletAddress = balanceKeys.reduce(
-        (output, balanceKey) => {
-          const balance = balances[balanceKey];
-
-          const [, , , balanceWalletAddreess] =
-            balanceKey.split(BALANCE_SEPARATOR);
-          if (balance && balanceWalletAddreess === address) {
-            output[balanceKey] = balance;
-          }
-
-          return output;
-        },
-        {} as BalanceState
-      );
-
-      return balancesForTargetWalletAddress;
-    },
-    getConnectedWalletsDetails: () => {
-      return memoizedConnectedWalletsWithNestedBalances(() => {
-        const connectedWallets = get().connectedWallets;
-        return connectedWallets.map((wallet) => {
-          const balances = get().getBalancesForWalletAddress(wallet.address);
-          const balancesKeys = Object.keys(balances) as BalanceKey[];
-
-          return {
-            ...wallet,
-            balances: balancesKeys.reduce((output, balanceKey) => {
-              const balance = balances[balanceKey];
-              const asset = extractAssetFromBalanceKey(balanceKey);
-
-              if (asset && asset.blockchain === wallet.chain && balance) {
-                const token = get().findToken(asset);
-
-                const amount = balance?.amount
-                  ? new BigNumber(balance.amount).shiftedBy(-balance.decimals)
-                  : ZERO;
-
-                output.push({
-                  chain: wallet.chain,
-                  symbol: asset.symbol,
-                  ticker: asset.symbol,
-                  address: asset.address,
-                  rawAmount: balance.amount,
-                  decimal: balance.decimals,
-                  amount: amount.toString(),
-                  isSupported: !!token,
-                  logo: token?.image || null,
-                  usdPrice: token?.usdPrice || null,
-                });
-              }
-
-              return output;
-            }, [] as DeprecatedTokenBalance[]),
-          };
-        });
-      }, get().lastUpdatedAt);
     },
   })
 );

@@ -9,6 +9,7 @@ import type { PropsWithChildren } from 'react';
 
 import { Provider } from '@rango-dev/wallets-react';
 import React, { createContext, useEffect, useMemo, useRef } from 'react';
+import { shallow } from 'zustand/shallow';
 
 import { eventEmitter } from '../../services/eventEmitter';
 import { AppStoreProvider, useAppStore } from '../../store/AppStore';
@@ -33,9 +34,13 @@ function Main(props: PropsWithChildren<PropTypes>) {
     fetch: fetchMeta,
     fetchStatus,
     clearConnectedWallet,
+    setBalances,
   } = useAppStore();
   const blockchains = useAppStore().blockchains();
   const config = useAppStore().config;
+  const connectedAccountsKey = useAppStore()
+    .connectedWallets.map((wallet) => `${wallet.chain}:${wallet.address}`)
+    .join(',');
 
   // From the store, like `useWalletList`, so the list never asks for a wallet the engine has already dropped.
   const providers = config.wallets;
@@ -45,6 +50,13 @@ function Main(props: PropsWithChildren<PropTypes>) {
     onConnectWalletHandler,
     onDisconnectWalletHandler,
   });
+
+  // A change in `balances` alone doesn't re-apply the whole config.
+  const { balances, ...configWithoutBalances } = props.config;
+  const configWithoutBalancesRef = useRef(configWithoutBalances);
+  if (!shallow(configWithoutBalancesRef.current, configWithoutBalances)) {
+    configWithoutBalancesRef.current = configWithoutBalances;
+  }
 
   useEffect(() => {
     void fetchMeta().catch(console.log);
@@ -59,7 +71,11 @@ function Main(props: PropsWithChildren<PropTypes>) {
         dappConfig: props.config,
       };
     }
-  }, [props.config, fetchStatus]);
+  }, [configWithoutBalancesRef.current, fetchStatus]);
+
+  useEffect(() => {
+    setBalances(balances);
+  }, [balances, connectedAccountsKey, fetchStatus]);
 
   // Connected wallets belong to the host's providers, so they're reset when they change.
   useEffect(() => {

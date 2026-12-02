@@ -23,7 +23,7 @@ import { getContainer } from '../../utils/common';
 import { numberToString } from '../../utils/numbers';
 import { getPriceImpact, getPriceImpactLevel } from '../../utils/quote';
 import { canComputePriceImpact } from '../../utils/swap';
-import { formatBalance, isFetchingBalance } from '../../utils/wallets';
+import { formatBalance } from '../../utils/wallets';
 
 import { Container, FromContainer } from './Inputs.styles';
 
@@ -43,7 +43,7 @@ export function Inputs(props: PropTypes) {
     selectedQuote,
   } = useQuoteStore()();
   const { swapMode } = useSwapMode();
-  const { connectedWallets, getBalanceFor } = useAppStore();
+  const { connectedWallets, _balancesLoading, getBalanceFor } = useAppStore();
   const fromTokenBalance = fromToken ? getBalanceFor(fromToken) : null;
   const fromTokenFormattedBalance =
     formatBalance(fromTokenBalance)?.amount ?? '0';
@@ -55,8 +55,7 @@ export function Inputs(props: PropTypes) {
     : ZERO;
 
   const fetchingBalance =
-    !!fromBlockchain &&
-    isFetchingBalance(connectedWallets, fromBlockchain.name);
+    !!fromBlockchain && !!_balancesLoading[fromBlockchain.name];
 
   const priceImpactInputCanNotBeComputed = !canComputePriceImpact(
     selectedQuote,

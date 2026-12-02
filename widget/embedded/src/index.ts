@@ -2,10 +2,13 @@ import type { WidgetProps } from './containers/Widget';
 import type { UseStatefulConnect } from './hooks/useStatefulConnect';
 import type { ConnectedWallet } from './store/slices/wallets';
 import type {
+  BalanceEventData,
+  BalancesRequestedEventPayload,
   BlockchainAndTokenConfig,
   QuoteEventData,
   Tokens,
   UiEventData,
+  WalletBalances,
   WalletInfoWithExtra,
   WidgetColors,
   WidgetColorsKeys,
@@ -81,6 +84,7 @@ import { useWalletList } from './hooks/useWalletList';
 import { useWidgetEvents } from './hooks/useWidgetEvents';
 import { widgetEventEmitter } from './services/eventEmitter';
 import {
+  BalanceEventTypes,
   WidgetEvents as MainEvents,
   QuoteEventTypes,
   UiEventTypes,
@@ -129,6 +133,9 @@ export type {
   WalletEventData,
   QuoteEventData,
   UiEventData,
+  BalanceEventData,
+  BalancesRequestedEventPayload,
+  WalletBalances,
   WalletInfoWithExtra,
   UseStatefulConnect,
 };
@@ -159,6 +166,7 @@ export {
   QuoteEventTypes,
   WalletEventTypes,
   UiEventTypes,
+  BalanceEventTypes,
   RouteEventType,
   StepEventType,
   StepExecutionEventStatus,

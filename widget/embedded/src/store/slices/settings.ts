@@ -198,10 +198,16 @@ export const createSettingsSlice: StateCreator<
     });
   },
   setCustomToken: (token) => {
-    void get().fetchCustomTokensBalances({
-      tokens: [token],
-      connectedWallets: get().connectedWallets,
-    });
+    get().requestBalances(
+      get().connectedWallets.filter(
+        (wallet) => wallet.chain === token.blockchain
+      ),
+      {
+        reason: 'customTokenAdded',
+        includeMainTokens: false,
+        customTokens: [token],
+      }
+    );
     set((state) => ({
       _customTokens: [token, ...state._customTokens],
     }));

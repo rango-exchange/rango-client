@@ -1,5 +1,6 @@
 import { eventEmitter } from '../services/eventEmitter';
 import {
+  type BalanceEventData,
   type ClickConnectWalletPayload,
   type QuoteEventData,
   type UiEventData,
@@ -38,4 +39,8 @@ export function emitPreventableEvent(
 
 export function emitQuoteEvent(event: QuoteEventData): void {
   eventEmitter.emit(WidgetEvents.QuoteEvent, event);
+}
+
+export function emitBalanceEvent(event: BalanceEventData): void {
+  eventEmitter.emit(WidgetEvents.BalanceEvent, event);
 }
