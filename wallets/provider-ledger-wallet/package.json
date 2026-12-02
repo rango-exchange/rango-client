@@ -22,7 +22,8 @@
     "lint": "eslint \"**/*.{ts,tsx}\""
   },
   "dependencies": {
-    "@ledgerhq/ledger-wallet-provider": "^1.4.2"
+    "@ledgerhq/ledger-wallet-provider": "^1.4.2",
+    "viem": "^2.56.8"
   },
   "devDependencies": {
     "@hub3js/core": "^0.64.0",

@@ -1,5 +1,11 @@
 import type { Context } from '@hub3js/core';
-import type { Chain, ChainId, EvmActions, EvmRpcUrls } from '@hub3js/evm';
+import type {
+  AllowanceParams,
+  Chain,
+  ChainId,
+  EvmActions,
+  EvmRpcUrls,
+} from '@hub3js/evm';
 
 import { NamespaceBuilder } from '@hub3js/core';
 import {
@@ -11,6 +17,7 @@ import {
 } from '@hub3js/evm';
 import * as commonBuilders from '@hub3js/std/builders';
 import { standardizeAndThrowError } from '@hub3js/std/operators';
+import { erc20Abi } from 'viem';
 
 import { WALLET_ID } from '../constants.js';
 import { getProvider } from '../ledgerProvider.js';
@@ -102,9 +109,23 @@ const getChainId = builders
   .action(actions.getChainId(getProvider))
   .build();
 
+// `readContract` is the public client's, see `LEDGER_PUBLIC_ACTIONS`.
 const getAllowance = builders
   .getAllowance()
-  .action(actions.getAllowance(getProvider))
+  .action(
+    async (
+      context: Context<EvmActions>,
+      params: AllowanceParams
+    ): Promise<string> => {
+      const allowance = (await context.action('readContract', {
+        address: params.token,
+        abi: erc20Abi,
+        functionName: 'allowance',
+        args: [params.owner, params.spender],
+      })) as bigint;
+      return allowance.toString();
+    }
+  )
   .build();
 
 /*
@@ -118,6 +139,11 @@ const getAllowance = builders
  * https://github.com/LedgerHQ/ledger-button-public/blob/cc33f953aa/packages/ledger-wallet-provider-evm/src/utils/supportedRpcMethods.ts
  * `eth_getTransactionReceipt` is added on their develop branch, so the receipt
  * actions can move here once it's released.
+ *
+ * `readContract` is left out and read from our RPC: the Ledger provider
+ * resolves the reads it forwards to its node with the whole JSON-RPC response
+ * instead of its `result` (seen in `@ledgerhq/ledger-wallet-provider` 1.4.2),
+ * which viem can't decode.
  */
 const LEDGER_PUBLIC_ACTIONS: ReadonlyArray<keyof EvmActions> = [
   'getBalance',
@@ -127,7 +153,6 @@ const LEDGER_PUBLIC_ACTIONS: ReadonlyArray<keyof EvmActions> = [
   'estimateGas',
   'estimateContractGas',
   'call',
-  'readContract',
   'simulateContract',
 ];
 
