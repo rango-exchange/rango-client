@@ -83,12 +83,17 @@ function Provider(props: PropsWithChildren<PropTypes>) {
       },
       context: context || {},
       isPaused: props.isPaused,
+      autoStart: false,
     });
   }, []);
 
   useLayoutEffect(() => {
     context.current = props.context;
   }, [props.context]);
+
+  useLayoutEffect(() => {
+    manager.start();
+  }, [manager]);
 
   // A layout effect, so the manager is already running when effects reacting to the same change (e.g. `useQueueManager`) run.
   useLayoutEffect(() => {

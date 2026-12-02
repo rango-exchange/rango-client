@@ -84,6 +84,7 @@ interface ManagerOptions {
   queuesDefs: QueueDef[];
   context?: ManagerContext;
   isPaused?: boolean;
+  autoStart?: boolean;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -108,6 +109,7 @@ class Manager {
   private persistor: Persistor;
   private context: ManagerContext;
   private isPaused = false;
+  private started = false;
   // The client won't get any update on pause, We are using a polling mode to fix this issue for now.
   private syncInterval: number | null = null;
 
@@ -160,11 +162,22 @@ class Manager {
 
     this.context = options.context || {};
     this.persistor = new Persistor();
+    this.isPaused = !!options.isPaused;
 
+    if (options.autoStart ?? true) {
+      this.start();
+    }
+  }
+
+  public start() {
+    if (this.started) {
+      return;
+    }
+    this.started = true;
     void this.sync();
 
-    if (options.isPaused) {
-      this.pause();
+    if (this.isPaused) {
+      this.startSyncPolling();
     }
   }
 
@@ -404,9 +417,10 @@ class Manager {
       return;
     }
     this.isPaused = true;
-    this.syncInterval = window.setInterval(() => {
-      void this.sync();
-    }, SYNC_POLLING_INTERVAL);
+
+    if (this.started) {
+      this.startSyncPolling();
+    }
   }
 
   /**
@@ -420,8 +434,17 @@ class Manager {
         clearInterval(this.syncInterval);
         this.syncInterval = null;
       }
-      void this.sync();
+
+      if (this.started) {
+        void this.sync();
+      }
     }
+  }
+
+  private startSyncPolling() {
+    this.syncInterval = window.setInterval(() => {
+      void this.sync();
+    }, SYNC_POLLING_INTERVAL);
   }
 
   private async sync() {
