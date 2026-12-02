@@ -2,10 +2,10 @@ import type { ExtendedModalWalletInfo } from '../utils/wallets';
 import type { WalletInfo } from '@rango-dev/ui';
 
 import { WalletState } from '@rango-dev/ui';
-import { useWallets } from '@rango-dev/wallets-react';
 import { useCallback, useEffect } from 'react';
 
 import { WALLET_IDS } from '../constants/wallets';
+import { useWallets } from '../libs/wallets-react';
 import { useAppStore } from '../store/AppStore';
 import { detectMobileScreens } from '../utils/common';
 import {

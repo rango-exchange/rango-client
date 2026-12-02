@@ -6,9 +6,9 @@ import {
   getRelatedWalletOrNull,
 } from '@rango-dev/queue-manager-rango-preset';
 import { WalletState } from '@rango-dev/ui';
-import { useWallets } from '@rango-dev/wallets-react';
 import React from 'react';
 
+import { useWallets } from '../../libs/wallets-react';
 import { getWalletConnectionStatus } from '../../utils/wallets';
 
 import { ConnectWalletContent } from './SwapDetailsModal.ConnectWallet';

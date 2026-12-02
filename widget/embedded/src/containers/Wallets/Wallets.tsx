@@ -4,13 +4,13 @@ import type {
   PropTypes,
   WidgetContextInterface,
 } from './Wallets.types';
-import type { EventHandler } from '@rango-dev/wallets-react';
+import type { EventHandler } from '../../libs/wallets-react';
 import type { PropsWithChildren } from 'react';
 
-import { Provider } from '@rango-dev/wallets-react';
 import React, { createContext, useEffect, useMemo, useRef } from 'react';
 import { shallow } from 'zustand/shallow';
 
+import { Provider } from '../../libs/wallets-react';
 import { eventEmitter } from '../../services/eventEmitter';
 import { AppStoreProvider, useAppStore } from '../../store/AppStore';
 import { useUiStore } from '../../store/ui';

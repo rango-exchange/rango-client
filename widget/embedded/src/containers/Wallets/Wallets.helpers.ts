@@ -1,7 +1,7 @@
 import type { OnUpdateState } from './Wallets.types';
-import type { EventHandler } from '@rango-dev/wallets-react';
+import type { EventHandler } from '../../libs/wallets-react';
 
-import { Events } from '@rango-dev/wallets-react';
+import { Events } from '../../libs/wallets-react';
 
 /*
  * propagate updates for Dapps using external wallets
