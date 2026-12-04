@@ -5474,10 +5474,16 @@
     idb "^7.1.1"
     uuid "^9.0.0"
 
-"@rango-dev/sdk@0.0.0-experimental-f4183031-20261130":
-  version "0.0.0-experimental-f4183031-20261130"
-  resolved "https://registry.yarnpkg.com/@rango-dev/sdk/-/sdk-0.0.0-experimental-f4183031-20261130.tgz#2cceb14f54893df537d5aaaf660a138969f4d199"
-  integrity sha512-UjzwuO3soqexBAiO4RU0v3NmuGzTodJdua0ymy3EmbFWnETutKdVUneyCSVFo//FK45UtxPDo8Geg81NGvWoxw==
+"@rango-dev/sdk-adapter-hub3@file:widget/embedded/.yalc/@rango-dev/sdk-adapter-hub3":
+  version "0.0.2-next.0"
+  dependencies:
+    rango-types "^0.6.0"
+
+"@rango-dev/sdk-wallet-port-error@file:widget/embedded/.yalc/@rango-dev/sdk-wallet-port-error":
+  version "0.0.0"
+
+"@rango-dev/sdk@file:widget/embedded/.yalc/@rango-dev/sdk":
+  version "0.0.1-next.2"
   dependencies:
     "@rango-dev/queue-manager-core" "0.0.0-experimental-5dd36df1-20261123"
     bignumber.js "^9.3.1"
