@@ -1,3 +1,4 @@
+import type { Context } from '@hub3js/core';
 import type { SolanaActions } from '@hub3js/solana';
 import type { CaipAccount } from '@hub3js/std/types';
 
@@ -13,7 +14,10 @@ import { getSolanaAccounts } from '../utils.js';
 
 const connect = builders
   .connect()
-  .action(async function (_context, options) {
+  .action(async function (
+    _context: Context<SolanaActions>,
+    options: Parameters<SolanaActions['connect']>[0]
+  ) {
     if (!options?.derivationPath) {
       throw new Hub3Error(
         'PROVIDER_UNEXPECTED',

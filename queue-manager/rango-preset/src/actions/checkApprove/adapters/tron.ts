@@ -4,7 +4,6 @@ import type {
   ApprovePrerequisite,
   ApproveTransactionStatus,
 } from '../types';
-import type { TrxRawData } from 'rango-sdk';
 import type { TronTransaction } from 'rango-types';
 import type { Result } from 'ts-results';
 
@@ -46,7 +45,7 @@ export const tronApproveAdapter: ApproveAdapter<'tron', TronTransaction> = {
         blockChain: prerequisite.blockChain,
         prerequisites: [],
         isApprovalTx: true,
-        raw_data: (builtTransaction.raw_data as TrxRawData) ?? null,
+        raw_data: builtTransaction.raw_data ?? null,
         raw_data_hex: builtTransaction.raw_data_hex ?? null,
         txID: builtTransaction.txID,
         visible: builtTransaction.visible ?? false,
@@ -72,7 +71,10 @@ export const tronApproveAdapter: ApproveAdapter<'tron', TronTransaction> = {
     namespace,
     executedTransactionHash
   ): Promise<ApproveTransactionStatus> => {
-    const info = await namespace.getTransactionInfo(executedTransactionHash);
+    // hub3 tron 1.x providers serve getUnconfirmedTransactionInfo, not getTransactionInfo.
+    const info = await namespace.getUnconfirmedTransactionInfo(
+      executedTransactionHash
+    );
     /*
      * TronWeb returns an empty object until the transaction is confirmed in a
      * (solidified) block, so a missing `blockNumber` means it is still pending.

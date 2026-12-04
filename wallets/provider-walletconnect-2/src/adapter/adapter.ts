@@ -1,16 +1,19 @@
 import type { WalletConnectNamespace } from '../types.js';
-import type {
-  AllowanceParams,
-  Chain,
-  EvmTransactionReceipt,
-} from '@hub3js/evm';
+import type { AllowanceParams, Chain } from '@hub3js/evm';
 import type { SessionTypes } from '@walletconnect/types';
 import type UniversalProvider from '@walletconnect/universal-provider';
 import type { BlockchainMeta } from 'rango-types';
 
 import { utils } from '@hub3js/evm';
 import { debug } from '@rango-dev/logging-core';
-import { JsonRpcProvider, toBeHex } from 'ethers';
+import { JsonRpcProvider } from 'ethers';
+import {
+  formatTransactionReceipt,
+  type GetTransactionReceiptParameters,
+  type RpcTransactionReceipt,
+  type TransactionReceipt,
+  TransactionReceiptNotFoundError,
+} from 'viem';
 
 import {
   ensureConnectedToChain as ensureConnectedToChainHelper,
@@ -147,21 +150,23 @@ export class WalletConnectAdapter {
     return BigInt(result === '0x' ? 0 : result).toString();
   }
 
-  /** Reads a transaction receipt from the active chain's node. */
+  /**
+   * Reads a transaction receipt from the active chain's node, shaped like viem's
+   * public action: it throws TransactionReceiptNotFoundError while pending.
+   */
   async getTransactionReceipt(
-    txHash: `0x${string}`
-  ): Promise<EvmTransactionReceipt | null> {
+    params: GetTransactionReceiptParameters
+  ): Promise<TransactionReceipt> {
     const provider = await this.#getRpcProvider();
-    const receipt = await provider.getTransactionReceipt(txHash);
+    const receipt: RpcTransactionReceipt | null = await provider.send(
+      'eth_getTransactionReceipt',
+      [params.hash]
+    );
     if (!receipt) {
-      return null;
+      throw new TransactionReceiptNotFoundError({ hash: params.hash });
     }
 
-    return {
-      status: receipt.status === 1 ? '0x1' : '0x0',
-      transactionHash: receipt.hash,
-      blockNumber: toBeHex(receipt.blockNumber),
-    };
+    return formatTransactionReceipt(receipt);
   }
 
   getSession(namespace: WalletConnectNamespace): SessionTypes.Struct | null {

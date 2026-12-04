@@ -3,6 +3,7 @@
     "module": "node16",
     "target": "es2022",
     "strict": true,
+    "skipLibCheck": true,
     "verbatimModuleSyntax": true,
     "declaration": true,
     "sourceMap": true,

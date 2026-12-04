@@ -28,18 +28,19 @@
     "@trezor/connect-web": "^9.5.0",
     "bitcoinjs-lib": "^6.1.8",
     "ethers": "^6.13.2",
-    "rango-types": "^0.6.0"
+    "rango-types": "^0.6.0",
+    "viem": "^2.56.8"
   },
   "devDependencies": {
     "@hub3js/bip122": "^0.4.0",
     "@hub3js/core": "^0.64.0",
-    "@hub3js/evm": "^0.8.0",
+    "@hub3js/evm": "^1.0.1",
     "@hub3js/std": "^0.6.0"
   },
   "peerDependencies": {
     "@hub3js/bip122": "^0.4.0",
     "@hub3js/core": "^0.64.0",
-    "@hub3js/evm": "^0.8.0",
+    "@hub3js/evm": "^1.0.1",
     "@hub3js/std": "^0.6.0"
   },
   "publishConfig": {

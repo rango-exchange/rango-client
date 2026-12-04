@@ -24,7 +24,15 @@ export default async function getSigners(
     signers.registerSigner(TxType.EVM, new DefaultEvmSigner(ethProvider));
   }
   if (!!tronProvider) {
-    signers.registerSigner(TxType.TRON, new DefaultTronSigner(tronProvider));
+    signers.registerSigner(
+      TxType.TRON,
+      new DefaultTronSigner(
+        // hub3 tron 1.x types trx.sign over its own Transaction; the signer only needs the injected TronWeb.
+        tronProvider as unknown as ConstructorParameters<
+          typeof DefaultTronSigner
+        >[0]
+      )
+    );
   }
   if (!!utxoProvider) {
     signers.registerSigner(TxType.TRANSFER, new BitgetUTXOSigner(utxoProvider));

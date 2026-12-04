@@ -14,9 +14,6 @@ import {
 } from 'rango-types';
 import { Ok } from 'ts-results';
 
-/** A receipt reporting a transaction that did not revert. */
-const RECEIPT_STATUS_SUCCESS = 1;
-
 export const evmApproveAdapter: ApproveAdapter<'evm', EvmTransaction> = {
   prerequisiteType: EVM_APPROVE_TYPE,
   namespaceKey: 'evm',
@@ -53,19 +50,20 @@ export const evmApproveAdapter: ApproveAdapter<'evm', EvmTransaction> = {
     namespace,
     executedTransactionHash
   ): Promise<ApproveTransactionStatus> => {
-    const receipt = await namespace.getTransactionReceipt(
-      executedTransactionHash as `0x${string}`
-    );
-    if (!receipt) {
-      return 'pending';
+    try {
+      const receipt = await namespace.getTransactionReceipt({
+        hash: executedTransactionHash as `0x${string}`,
+      });
+      return receipt.status === 'success' ? 'success' : 'failed';
+    } catch (error) {
+      // hub3 evm 1.x throws (viem's) TransactionReceiptNotFoundError while the transaction is pending.
+      if (
+        error instanceof Error &&
+        error.name === 'TransactionReceiptNotFoundError'
+      ) {
+        return 'pending';
+      }
+      throw error;
     }
-    /*
-     * The receipt status is a quantity, and wallets are not consistent about
-     * how they hand it over - `0x1`, `0x01` and `1` all occur - so it is
-     * compared as a number rather than as the exact string the spec suggests.
-     */
-    return Number(receipt.status) === RECEIPT_STATUS_SUCCESS
-      ? 'success'
-      : 'failed';
   },
 };

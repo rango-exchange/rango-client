@@ -1,15 +1,18 @@
 import type { Context } from '@hub3js/core';
-import type {
-  AllowanceParams,
-  EvmActions,
-  EvmTransactionReceipt,
-} from '@hub3js/evm';
+import type { AllowanceParams, EvmActions } from '@hub3js/evm';
 
 import { Hub3Error, NamespaceBuilder } from '@hub3js/core';
 import { builders, utils } from '@hub3js/evm';
 import * as commonBuilders from '@hub3js/std/builders';
 import { standardizeAndThrowError } from '@hub3js/std/operators';
-import { Contract, toBeHex } from 'ethers';
+import { Contract } from 'ethers';
+import {
+  formatTransactionReceipt,
+  type GetTransactionReceiptParameters,
+  type RpcTransactionReceipt,
+  type TransactionReceipt,
+  TransactionReceiptNotFoundError,
+} from 'viem';
 
 import { ETHEREUM_CHAIN_ID, WALLET_ID } from '../constants.js';
 import { initTrezor } from '../init.js';
@@ -91,19 +94,17 @@ const getTransactionReceipt = builders
   .action(
     async (
       _context: Context<EvmActions>,
-      transactionHash: `0x${string}`
-    ): Promise<EvmTransactionReceipt | null> => {
-      const receipt = await getEvmRpcProvider().getTransactionReceipt(
-        transactionHash
-      );
+      params: GetTransactionReceiptParameters
+    ): Promise<TransactionReceipt> => {
+      const receipt: RpcTransactionReceipt | null =
+        await getEvmRpcProvider().send('eth_getTransactionReceipt', [
+          params.hash,
+        ]);
+      // Mirrors viem's public action: a pending transaction has no receipt yet.
       if (!receipt) {
-        return null;
+        throw new TransactionReceiptNotFoundError({ hash: params.hash });
       }
-      return {
-        status: receipt.status === 1 ? '0x1' : '0x0',
-        transactionHash: receipt.hash,
-        blockNumber: toBeHex(receipt.blockNumber),
-      };
+      return formatTransactionReceipt(receipt);
     }
   )
   .build();

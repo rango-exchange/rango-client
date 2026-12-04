@@ -28,12 +28,12 @@
   },
   "devDependencies": {
     "@hub3js/core": "^0.64.0",
-    "@hub3js/evm": "^0.8.0",
+    "@hub3js/evm": "^1.0.1",
     "@hub3js/std": "^0.6.0"
   },
   "peerDependencies": {
     "@hub3js/core": "^0.64.0",
-    "@hub3js/evm": "^0.8.0",
+    "@hub3js/evm": "^1.0.1",
     "@hub3js/std": "^0.6.0"
   },
   "publishConfig": {

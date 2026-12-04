@@ -11,7 +11,15 @@ export default async function getSigners(
   const signers = new DefaultSignerFactory();
   const { DefaultTronSigner } = await import('@rango-dev/signer-tron');
   if (!!tronProvider) {
-    signers.registerSigner(TxType.TRON, new DefaultTronSigner(tronProvider));
+    signers.registerSigner(
+      TxType.TRON,
+      new DefaultTronSigner(
+        // hub3 tron 1.x types trx.sign over its own Transaction; the signer only needs the injected TronWeb.
+        tronProvider as unknown as ConstructorParameters<
+          typeof DefaultTronSigner
+        >[0]
+      )
+    );
   }
   return signers;
 }

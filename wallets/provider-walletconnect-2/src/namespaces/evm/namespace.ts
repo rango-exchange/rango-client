@@ -1,9 +1,6 @@
 import type { Context } from '@hub3js/core';
-import type {
-  AllowanceParams,
-  EvmActions,
-  EvmTransactionReceipt,
-} from '@hub3js/evm';
+import type { AllowanceParams, EvmActions } from '@hub3js/evm';
+import type { GetTransactionReceiptParameters, TransactionReceipt } from 'viem';
 
 import { getErrorMessage, Hub3Error, NamespaceBuilder } from '@hub3js/core';
 import { actions, builders, utils } from '@hub3js/evm';
@@ -131,9 +128,8 @@ const getTransactionReceipt = builders
   .action(
     async (
       _context: Context<EvmActions>,
-      txHash: `0x${string}`
-    ): Promise<EvmTransactionReceipt | null> =>
-      getAdapter().getTransactionReceipt(txHash)
+      params: GetTransactionReceiptParameters
+    ): Promise<TransactionReceipt> => getAdapter().getTransactionReceipt(params)
   )
   .build();
 

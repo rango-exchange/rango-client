@@ -5,6 +5,7 @@ import { type TronActions, utils } from '@hub3js/tron';
 import { actions, builders } from '@hub3js/tron';
 
 import { tronActions } from '../actions/tron.js';
+import { injectedTronWebReadActions } from '../actions/tronweb.js';
 import { tronBuilders } from '../builders/tron.js';
 import { TronOKRequestCode, WALLET_ID } from '../constants.js';
 import { tronBitget } from '../utils.js';
@@ -47,26 +48,21 @@ const canEagerConnect = builders
 
 const getAllowance = builders
   .getAllowance()
-  .action(actions.getAllowance(tronBitget))
+  .action(actions.getAllowance())
   .build();
 
 const buildApproveTransaction = builders
   .buildApproveTransaction()
-  .action(actions.buildApproveTransaction(tronBitget))
-  .build();
-
-const getTransactionInfo = builders
-  .getTransactionInfo()
-  .action(actions.getTransactionInfo(tronBitget))
+  .action(actions.buildApproveTransaction())
   .build();
 
 const tron = new NamespaceBuilder<TronActions>('Tron', WALLET_ID)
+  .action(injectedTronWebReadActions(tronBitget))
   .action(connect)
   .action(disconnect)
   .action(canEagerConnect)
   .action(getAllowance)
   .action(buildApproveTransaction)
-  .action(getTransactionInfo)
   .build();
 
 export { tron };
