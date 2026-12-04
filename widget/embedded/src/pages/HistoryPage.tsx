@@ -1,5 +1,6 @@
+import type { HistoryItem } from '@rango-dev/sdk';
+
 import { i18n } from '@lingui/core';
-import { useManager } from '@rango-dev/queue-manager-react';
 import {
   Button,
   darkTheme,
@@ -10,11 +11,7 @@ import {
   Tabs,
   Typography,
 } from '@rango-dev/ui';
-import {
-  type PendingSwap,
-  type PendingSwapStep,
-  TransactionStatus,
-} from 'rango-types';
+import { TransactionStatus } from 'rango-types';
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -25,11 +22,13 @@ import { HistoryGroupedList } from '../components/HistoryGroupedList';
 import { NotFoundContainer } from '../components/HistoryGroupedList/HistoryGroupedList.styles';
 import { Layout, PageContainer } from '../components/Layout';
 import { SearchInput } from '../components/SearchInput';
+import { useSwapHistory } from '../hooks/useSwapHistory';
 import { useSwapMode } from '../hooks/useSwapMode';
+import { sdk } from '../services/httpService';
 import { getContainer } from '../utils/common';
 import { groupSwapsByDate } from '../utils/date';
+import { getListStatus, getSwapsOf } from '../utils/historyItem';
 import { containsText } from '../utils/numbers';
-import { getPendingSwaps } from '../utils/queue';
 
 type SwapModeTab = 'all' | 'swap' | 'refuel';
 
@@ -60,26 +59,20 @@ const Description = styled('div', {
   },
 });
 
-const isStepContainsText = (steps: PendingSwapStep[], value: string) => {
-  if (!steps?.length) {
-    return false;
-  }
-  return steps.filter(
-    (step) =>
-      containsText(step.fromBlockchain, value) ||
-      containsText(step.toBlockchain, value) ||
-      containsText(step.toSymbol, value) ||
-      containsText(step.fromSymbol, value)
-  ).length;
-};
+const isStepContainsText = (item: HistoryItem, value: string) =>
+  getSwapsOf(item).some(
+    ({ from, to }) =>
+      containsText(from.blockchain, value) ||
+      containsText(to.blockchain, value) ||
+      containsText(to.symbol, value) ||
+      containsText(from.symbol, value)
+  );
 
 export function HistoryPage() {
   const navigate = useNavigate();
-  const { manager, state } = useManager();
-  const list: PendingSwap[] = getPendingSwaps(manager).map(({ swap }) => swap);
+  const { items: list, loading, refresh } = useSwapHistory();
   const [searchedFor, setSearchedFor] = useState<string>('');
   const [openFilterSelector, setOpenFilterSelector] = useState(false);
-  const loading = !state.loadedFromPersistor;
   const [filterBy, setFilterBy] = useState('');
   const [openClearModal, setOpenClearModal] = useState(false);
   const [swapModeActiveTab, setSwapModeActiveTab] =
@@ -123,13 +116,16 @@ export function HistoryPage() {
     }
 
     return list.filter((swap) => {
-      const { inputAmount, status, steps, requestId, mode } = swap;
+      const inputAmount = swap._storage.data.requestAmount;
+      const status = getListStatus(swap);
+      const requestId = swap._queue.id;
+      const mode = swap._storage.options.swapMode;
 
       const matchesSearch =
         !searchedFor ||
         containsText(inputAmount, searchedFor) ||
         containsText(status, searchedFor) ||
-        isStepContainsText(steps, searchedFor) ||
+        isStepContainsText(swap, searchedFor) ||
         containsText(requestId, searchedFor);
 
       const matchesFilter = !filterBy || filterBy === status;
@@ -156,7 +152,11 @@ export function HistoryPage() {
   const onCloseModal = () => setOpenClearModal(false);
   const onClear = async () => {
     try {
-      await manager?.clearQueue();
+      // The SDK has no clear, and its delete leaves Swaps that haven't ended, as the old clear did.
+      await Promise.all(
+        list.map(async ({ _queue }) => sdk().delete(_queue.id))
+      );
+      await refresh();
 
       setOpenClearModal(false);
     } catch (e) {
@@ -166,8 +166,8 @@ export function HistoryPage() {
   const isClearButtonDisabled = useMemo(() => {
     return !list.some(
       (swap) =>
-        swap.status === TransactionStatus.SUCCESS ||
-        swap.status === TransactionStatus.FAILED
+        getListStatus(swap) === TransactionStatus.SUCCESS ||
+        getListStatus(swap) === TransactionStatus.FAILED
     );
   }, [list]);
 

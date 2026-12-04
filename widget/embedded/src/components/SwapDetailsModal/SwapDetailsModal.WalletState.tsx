@@ -1,37 +1,26 @@
 import type { WalletStateContentProps } from './SwapDetailsModal.types';
 
-import {
-  getCurrentNamespaceOfOrNull,
-  getCurrentStep,
-  getRelatedWalletOrNull,
-} from '@rango-dev/queue-manager-rango-preset';
 import { WalletState } from '@rango-dev/ui';
 import { useWallets } from '@rango-dev/wallets-react';
 import React from 'react';
 
+import { getStepWallet } from '../../utils/historyItem';
 import { getWalletConnectionStatus } from '../../utils/wallets';
 
 import { ConnectWalletContent } from './SwapDetailsModal.ConnectWallet';
 import { InstallWalletContent } from './SwapDetailsModal.InstallWallet';
 
 export const WalletStateContent = (props: WalletStateContentProps) => {
-  const { swap, onClose } = props;
+  const { item, onClose } = props;
   const { state, getWalletInfo } = useWallets();
 
-  const currentStep = getCurrentStep(swap);
-  const currentStepWallet = currentStep
-    ? getRelatedWalletOrNull(swap, currentStep)
-    : null;
-
-  const walletType = currentStepWallet?.walletType;
+  const stepWallet = getStepWallet(item);
+  const walletType = stepWallet?.walletId;
   const walletState = walletType
     ? getWalletConnectionStatus(getWalletInfo(walletType), state(walletType))
     : null;
-  const currentNamespace = currentStep
-    ? getCurrentNamespaceOfOrNull(swap, currentStep)
-    : null;
 
-  if (!walletType) {
+  if (!stepWallet || !walletType) {
     return null;
   }
 
@@ -39,10 +28,11 @@ export const WalletStateContent = (props: WalletStateContentProps) => {
     return <InstallWalletContent walletType={walletType} />;
   }
 
+  // A HistoryItem carries no namespace; the wallet connects without one.
   return (
     <ConnectWalletContent
-      wallet={currentStepWallet}
-      namespace={currentNamespace}
+      wallet={{ walletType, address: stepWallet.address }}
+      namespace={null}
       onClose={onClose}
     />
   );

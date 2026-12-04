@@ -17,23 +17,11 @@ import type {
 } from './types';
 import type { WalletType } from '@hub3js/core';
 import type {
-  PendingSwapWithQueueID,
-  Route,
-  RouteExecutionEvents,
-  RouteFailedEvent,
-  RouteStartedEvent,
-  RouteSucceededEvent,
-  Step,
-  StepApprovalTxSucceededEvent,
-  StepCheckStatusEvent,
-  StepFailedEvent,
-  StepOutputRevealedEvent,
-  StepStartedEvent,
-  StepSucceededEvent,
-  StepTxExecutionBlockedEvent,
-  StepTxExecutionUpdatedEvent,
-} from '@rango-dev/queue-manager-rango-preset';
-import type { ExecutionEvents, RouteEvent, StepEvent } from '@rango-dev/sdk';
+  ExecutionEvents,
+  HistoryItem,
+  RouteEvent,
+  StepEvent,
+} from '@rango-dev/sdk';
 import type {
   EventHandler as HandleWalletsUpdate,
   ProviderInterface,
@@ -41,22 +29,13 @@ import type {
   WalletInfo,
   WalletState,
 } from '@rango-dev/wallets-react';
-import type { PendingSwap, PendingSwapStep } from 'rango-types';
 
 import { Networks, readAccountAddress } from '@rango-dev/internal-blockchains';
-import {
-  EventSeverity,
-  RouteEventType,
-  StepEventType,
-  StepExecutionBlockedEventStatus,
-  StepExecutionEventStatus,
-} from '@rango-dev/queue-manager-rango-preset';
 import {
   useWallets,
   Events as WalletEvents,
   WalletEventTypes,
 } from '@rango-dev/wallets-react';
-import { PendingSwapNetworkStatus } from 'rango-types';
 
 import {
   isOnDerivationPath,
@@ -114,19 +93,7 @@ export type {
   StepEvent,
   StepEventData,
   ExecutionEvents,
-  Route,
-  Step,
-  RouteStartedEvent,
-  RouteSucceededEvent,
-  RouteFailedEvent,
-  StepStartedEvent,
-  StepSucceededEvent,
-  StepFailedEvent,
-  StepTxExecutionUpdatedEvent,
-  StepTxExecutionBlockedEvent,
-  StepCheckStatusEvent,
-  StepApprovalTxSucceededEvent,
-  StepOutputRevealedEvent,
+  HistoryItem,
   HandleWalletsUpdate,
   ConnectedWallet,
   Tokens,
@@ -164,29 +131,12 @@ export {
   QuoteEventTypes,
   WalletEventTypes,
   UiEventTypes,
-  RouteEventType,
-  StepEventType,
-  StepExecutionEventStatus,
-  StepExecutionBlockedEventStatus,
   UI_ID,
   SUPPORTED_FONTS,
 };
 
 // Internal type exports for Rango
-export type {
-  WalletState,
-  WalletInfo,
-  PendingSwap,
-  PendingSwapWithQueueID,
-  PendingSwapStep,
-  RouteExecutionEvents,
-};
+export type { WalletState, WalletInfo };
 
 // Internal function and enum exports for Rango
-export {
-  readAccountAddress,
-  Networks,
-  WalletEvents,
-  PendingSwapNetworkStatus,
-  EventSeverity,
-};
+export { readAccountAddress, Networks, WalletEvents };

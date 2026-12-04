@@ -18,7 +18,7 @@ export function SwapDetailsModal(props: ModalPropTypes) {
     onClose,
     onDelete,
     onCancel,
-    swap,
+    item,
     message,
     handleSwitchNetwork,
   } = props;
@@ -29,7 +29,7 @@ export function SwapDetailsModal(props: ModalPropTypes) {
       onClose={onClose}
       container={getContainer()}>
       {state === 'connectWallet' && (
-        <WalletStateContent swap={swap} message={message} onClose={onClose} />
+        <WalletStateContent item={item} message={message} onClose={onClose} />
       )}
       {state === 'switchNetwork' && switchNetworkModalState && (
         <NetworkStateContent

@@ -1,6 +1,4 @@
 import { i18n } from '@lingui/core';
-import { cancelSwap } from '@rango-dev/queue-manager-rango-preset';
-import { useManager } from '@rango-dev/queue-manager-react';
 import { Alert } from '@rango-dev/ui';
 import React from 'react';
 import { useParams } from 'react-router-dom';
@@ -8,15 +6,14 @@ import { useParams } from 'react-router-dom';
 import { SwapDetails } from '../components/SwapDetails';
 import { SwapDetailsPlaceholder } from '../components/SwapDetails/SwapDetails.Placeholder';
 import { useNavigateBack } from '../hooks/useNavigateBack';
+import { useSwapHistory } from '../hooks/useSwapHistory';
+import { sdk } from '../services/httpService';
 import { useAppStore } from '../store/AppStore';
 import { UiEventTypes } from '../types';
 import { emitUiEvent } from '../utils/events';
-import { getPendingSwaps } from '../utils/queue';
 
 export function SwapDetailsPage() {
-  const { manager, state } = useManager();
-  const loading = !state.loadedFromPersistor;
-  const pendingSwaps = getPendingSwaps(manager);
+  const { items, loading } = useSwapHistory();
   const { requestId } = useParams<{ requestId: string }>();
   const navigateBack = useNavigateBack();
   const { fetchStatus: fetchMetaStatus } = useAppStore();
@@ -35,36 +32,27 @@ export function SwapDetailsPage() {
 
   const showSkeleton = loading || fetchMetaStatus === 'loading';
 
-  const selectedSwap = requestId
-    ? pendingSwaps.find(({ swap }) => swap.requestId === requestId)
-    : undefined;
+  const item = items.find(({ _queue }) => _queue.id === requestId);
 
   const onCancel = () => {
-    if (selectedSwap?.id) {
-      const swap = manager?.get(selectedSwap.id);
-      if (swap) {
-        emitUiEvent({
-          type: UiEventTypes.SWAP_CANCELLED,
-          payload: { routeId: requestId },
-        });
-        cancelSwap(swap);
-      }
-    }
+    emitUiEvent({
+      type: UiEventTypes.SWAP_CANCELLED,
+      payload: { routeId: requestId },
+    });
+    void sdk().cancel(requestId);
   };
 
+  // `delete` emits nothing; going back makes the history page read again.
   const onDelete = async () => {
-    if (selectedSwap?.id) {
-      try {
-        manager?.deleteQueue(selectedSwap.id);
-        navigateBack();
-      } catch (e) {
-        console.log(e);
-      }
+    try {
+      await sdk().delete(requestId);
+      navigateBack();
+    } catch (e) {
+      console.log(e);
     }
   };
-  const swap = selectedSwap?.swap;
 
-  if (!swap || showSkeleton) {
+  if (!item || showSkeleton) {
     return (
       <SwapDetailsPlaceholder
         requestId={requestId}
@@ -75,7 +63,7 @@ export function SwapDetailsPage() {
 
   return (
     <SwapDetails
-      swap={swap}
+      item={item}
       requestId={requestId}
       onCancel={onCancel}
       onDelete={onDelete}

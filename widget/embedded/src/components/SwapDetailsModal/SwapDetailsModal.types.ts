@@ -1,6 +1,6 @@
 import type { WalletType } from '@hub3js/core';
-import type { TargetNamespace } from '@rango-dev/queue-manager-rango-preset';
-import type { PendingSwap } from 'rango-types';
+import type { Namespace } from '@hub3js/namespaces';
+import type { HistoryItem } from '@rango-dev/sdk';
 
 export type ModalState =
   | 'connectWallet'
@@ -21,7 +21,7 @@ export interface ModalPropTypes {
   onDelete: () => void;
   state: ModalState;
   switchNetworkModalState: SwitchNetworkModalState | null;
-  swap: PendingSwap;
+  item: HistoryItem;
   message: string;
   handleSwitchNetwork: () => void;
 }
@@ -48,7 +48,7 @@ export interface CompleteModalPropTypes {
 }
 
 export interface WalletStateContentProps {
-  swap: PendingSwap;
+  item: HistoryItem;
   message: string;
   onClose: () => void;
 }
@@ -63,11 +63,15 @@ export interface InstallWalletContentProps {
   walletType: WalletType;
 }
 
+export interface TargetNamespace {
+  namespace: Namespace;
+  network: string;
+}
+
 export interface ConnectWalletContentProps {
   wallet: {
     walletType: WalletType;
     address: string;
-    derivationPath?: string;
   };
   namespace: TargetNamespace | null;
   onClose: () => void;

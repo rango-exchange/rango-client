@@ -9,18 +9,16 @@ import type {
 import type { Token } from 'rango-sdk';
 
 import { warn } from '@rango-dev/logging-core';
-import { calculatePendingSwap } from '@rango-dev/queue-manager-rango-preset';
 import { SdkError } from '@rango-dev/sdk';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
-import { useSwapQuoteStore } from '../../store/quote';
+import { useRefuelQuoteStore, useSwapQuoteStore } from '../../store/quote';
 import {
   createFakeSdk,
   createQuoteEntry,
   deepFreeze,
 } from '../../test-utils/fakeSdk';
 import {
-  BLOCKCHAINS,
   BNB,
   CONFIRM_RESPONSE,
   CONFIRM_WALLETS,
@@ -45,11 +43,24 @@ vi.mock('../../services/httpService', () => ({
   },
 }));
 
+const settings = vi.hoisted(
+  (): { customSlippage: number | null; swapMode: 'swap' | 'refuel' } => ({
+    customSlippage: null,
+    swapMode: 'swap',
+  })
+);
+
+vi.mock('../useSwapMode', () => ({
+  useSwapMode: () => ({ swapMode: settings.swapMode, isMultiMode: false }),
+}));
+
 vi.mock('../../store/AppStore', async (importOriginal) => {
   const { BLOCKCHAINS } = await import('../../test-utils/quoteMessageGoldens');
   const appStore = {
     slippage: 1,
-    customSlippage: null,
+    get customSlippage() {
+      return settings.customSlippage;
+    },
     getDisabledLiquiditySources: () => ['DEX A'],
     blockchains: () => BLOCKCHAINS,
     tokens: () => [{ blockchain: 'ETH', symbol: 'ETH' }],
@@ -73,6 +84,7 @@ const fakeSdk: FakeSdk & { confirm: ReturnType<typeof vi.fn<ConfirmFn>> } =
 fake.sdk = fakeSdk;
 
 const initialState = useSwapQuoteStore.getState();
+const initialRefuelState = useRefuelQuoteStore.getState();
 const NOW = 1_700_000_000_000;
 const ETH_ADDRESS = '0xAbC0000000000000000000000000000000000001';
 const BSC_ADDRESS = '0xdef0000000000000000000000000000000000002';
@@ -170,30 +182,31 @@ async function run(
   return { result, steps, selectedWallets };
 }
 
-function legacyPendingSwap(
-  legacy: LegacyResult,
-  validateBalanceOrFee: boolean
+function newSwap(
+  validated: boolean,
+  { slippage = '1', swapMode = 'swap' } = {}
 ) {
-  return calculatePendingSwap({
-    inputAmount: '1',
-    bestRoute: legacy,
-    wallets: {
-      ETH: { address: ETH_WALLET.address, walletType: 'metamask' },
-      BSC: { address: BSC_WALLET.address, walletType: 'metamask' },
+  return {
+    requestId: 'confirm',
+    options: {
+      transactionOptions: {
+        slippage,
+        validations: { balance: validated, fee: validated },
+      },
+      swapMode,
     },
-    settings: { slippage: '1', disabledSwappersGroups: ['DEX A'] },
-    validateBalanceOrFee,
-    meta: { blockchains: BLOCKCHAINS, tokens: TOKENS },
-    swapMode: 'swap',
-  });
+  };
 }
 
 beforeEach(() => {
+  settings.customSlippage = null;
+  settings.swapMode = 'swap';
   vi.useFakeTimers({ toFake: ['Date', 'setTimeout'], now: NOW });
   vi.mocked(warn).mockClear();
   fakeSdk.clear();
   fakeSdk.confirm.mockReset();
   useSwapQuoteStore.setState(initialState, true);
+  useRefuelQuoteStore.setState(initialRefuelState, true);
   store().setInputAmount('1');
   steps = [];
   const { setSelectedQuoteId, resetAlerts } = store();
@@ -254,7 +267,7 @@ describe('useConfirmSwap', () => {
     });
   });
 
-  test('builds the pending swap deep-equal to the legacy one and shows the confirmed quote', async () => {
+  test('returns the swap to start, with both validations on, and shows the confirmed quote', async () => {
     serve(confirmResult([OUTPUT_CHANGE]));
     const { data, metadata } = createQuoteEntry({ requestId: 'confirm' });
     fakeSdk.addQuotes('route-1', [
@@ -274,7 +287,7 @@ describe('useConfirmSwap', () => {
     const { result, steps } = await run();
 
     expect(result).toEqual({
-      swap: legacyPendingSwap(structuredClone(CONFIRM_RESPONSE.result!), true),
+      swap: newSwap(true),
       error: null,
       warnings: { quote: OUTPUT_CHANGE, balance: null },
     });
@@ -289,7 +302,7 @@ describe('useConfirmSwap', () => {
     expect(readView(useSwapQuoteStore.use.warning)).toBeNull();
   });
 
-  test('turns off the balance check on a balance message, with wallets sorted by required chain', async () => {
+  test('turns off the balance and fee validations on a balance message, with wallets sorted by required chain', async () => {
     serve(confirmResult([OUTPUT_CHANGE, ...BALANCE_WARNINGS]));
 
     const { result, selectedWallets } = await run();
@@ -305,13 +318,35 @@ describe('useConfirmSwap', () => {
         'Needs ≈ 0.003 BNB for network fee, but you have 0 BNB in your BNB Chain wallet.',
       ],
     });
-    expect(result.swap?.validateBalanceOrFee).toBe(false);
-    expect(result.swap).toEqual(
-      legacyPendingSwap(structuredClone(CONFIRM_RESPONSE.result!), false)
-    );
+    expect(result.swap).toEqual(newSwap(false));
   });
 
-  test('builds a pending swap with no steps from a zero-swap confirmed quote', async () => {
+  test('passes the custom slippage into the transaction options', async () => {
+    settings.customSlippage = 2.5;
+    serve(confirmResult([]));
+
+    const { result } = await run();
+
+    expect(result.swap).toEqual(newSwap(true, { slippage: '2.5' }));
+  });
+
+  test('passes the refuel swap mode through', async () => {
+    // Refuel reads its own quote store.
+    settings.swapMode = 'refuel';
+    useRefuelQuoteStore.getState().setInputAmount('1');
+    useRefuelQuoteStore.setState({
+      fromToken: TOKENS[0] as TokenData,
+      toToken: TOKENS[0] as TokenData,
+      selectedQuoteId: 'confirm',
+    });
+    serve(confirmResult([]));
+
+    const { result } = await run();
+
+    expect(result.swap).toEqual(newSwap(true, { swapMode: 'refuel' }));
+  });
+
+  test('returns the swap to start from a zero-swap confirmed quote', async () => {
     const legacy = structuredClone(CONFIRM_RESPONSE.result!);
     legacy.result!.swaps = [];
     legacy.result!.outputAmount = '';
@@ -324,10 +359,7 @@ describe('useConfirmSwap', () => {
       'ETH',
     ]);
     expect(result.error).toBeNull();
-    expect(result.swap?.steps).toEqual([]);
-    expect(result.swap).toEqual(
-      legacyPendingSwap(structuredClone(legacy), true)
-    );
+    expect(result.swap).toEqual(newSwap(true));
   });
 
   test('sends the same request id on a re-confirm', async () => {

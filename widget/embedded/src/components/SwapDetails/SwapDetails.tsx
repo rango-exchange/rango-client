@@ -4,11 +4,6 @@ import type { SwitchNetworkModalState } from '../SwapDetailsModal/SwapDetailsMod
 
 import { i18n } from '@lingui/core';
 import {
-  getCurrentNamespaceOfOrNull,
-  getCurrentStep,
-  getRelatedWalletOrNull,
-} from '@rango-dev/queue-manager-rango-preset';
-import {
   Button,
   Divider,
   QuoteCost,
@@ -17,7 +12,6 @@ import {
 } from '@rango-dev/ui';
 import { useWallets } from '@rango-dev/wallets-react';
 import BigNumber from 'bignumber.js';
-import { PendingSwapNetworkStatus } from 'rango-types';
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -31,29 +25,39 @@ import {
   USD_VALUE_MAX_DECIMALS,
   USD_VALUE_MIN_DECIMALS,
 } from '../../constants/routing';
+import { sdk } from '../../services/httpService';
 import { useAppStore } from '../../store/AppStore';
 import { useNotificationStore } from '../../store/notification';
 import { useQuoteStore } from '../../store/quote';
 import { UiEventTypes } from '../../types';
 import { getContainer } from '../../utils/common';
-import { tryRefineError } from '../../utils/errors';
 import { emitUiEvent } from '../../utils/events';
+import {
+  getOutputAmount,
+  getStepWallet,
+  getSwapDateOf,
+  getSwapsOf,
+} from '../../utils/historyItem';
+import {
+  getDiagnosisUrlOf,
+  getLastConvertedTokenOf,
+  isSwapEnded,
+} from '../../utils/historyItemSteps';
 import {
   numberToString,
   roundedSecondsToString,
   totalArrivalTime,
 } from '../../utils/numbers';
 import {
-  createRetryQuote,
+  createRetryQuoteOf,
   getPriceImpact,
   getPriceImpactLevel,
 } from '../../utils/quote';
 import {
-  getLastConvertedTokenInFailedSwap,
-  getSwapMessages,
-  shouldRetrySwap,
+  getSwapMessagesOf,
+  getUsdFeeOfStep,
+  shouldRetrySwapOf,
 } from '../../utils/swap';
-import { getSwapDate } from '../../utils/time';
 import { getConciseAddress } from '../../utils/wallets';
 import { SuffixContainer } from '../HeaderButtons/HeaderButtons.styles';
 import { Layout } from '../Layout';
@@ -75,33 +79,32 @@ import {
   titleStepsStyles,
 } from './SwapDetails.styles';
 
-const SUCCESS_SWITCH_NETWORK_MODAL_CLOSE_DELAY = 3000;
-
 export function SwapDetails(props: SwapDetailsProps) {
-  const { swap, requestId, onDelete, onCancel } = props;
-  const { canSwitchNetworkTo, connect, getWalletInfo } = useWallets();
+  const { item, requestId, onDelete, onCancel } = props;
   const blockchains = useAppStore().blockchains();
   const swappers = useAppStore().swappers();
   const { findToken } = useAppStore();
   const retry = useQuoteStore().use.retry();
   const navigate = useNavigate();
+  const { canSwitchNetworkTo, getWalletInfo } = useWallets();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalState, setModalState] = useState<ModalState>(null);
-  const [switchNetworkModalState, setSwitchNetworkModalState] =
-    useState<SwitchNetworkModalState | null>(null);
   const [showCompletedModal, setShowCompletedModal] = useState<
     'success' | 'failed' | null
   >(null);
 
-  const modalStateRef = useRef(modalState);
-  const switchNetworkModalStateRef = useRef(switchNetworkModalState);
-
   const getNotifications = useNotificationStore.use.getNotifications();
   const removeNotification = useNotificationStore.use.removeNotification();
   const notifications = getNotifications();
-  const currentStep = getCurrentStep(swap);
-  const currentStepNetworkStatus = currentStep?.networkStatus;
+  const status = item._queue.status;
+  const ended = isSwapEnded(item);
+  const completedStatus =
+    status === 'SUCCESS'
+      ? 'success'
+      : status === 'FAILED' || status === 'CANCELED'
+      ? 'failed'
+      : null;
 
   const handleChangeModalState = (state: ModalState) => {
     setIsModalOpen(true);
@@ -112,137 +115,95 @@ export function SwapDetails(props: SwapDetailsProps) {
     setIsModalOpen(false);
   };
 
-  const handleShowSwitchNetworkLoading = () => {
-    setSwitchNetworkModalState({
-      type: 'loading',
-      title: i18n.t('Change Network'),
-      description: `We’re switching the connected network to ${currentStepNamespace?.network}. Please check your wallet.`,
-    });
-  };
-  const handleShowSwitchNetworkSucceeded = () => {
-    setSwitchNetworkModalState({
-      type: 'success',
-      title: i18n.t('Network Changed'),
-      description: 'The network has been successfully changed.',
-    });
-  };
-  const handleShowSwitchNetworkFailed = (error?: Error) => {
-    setSwitchNetworkModalState({
-      type: 'error',
-      title: i18n.t('Network Switch Failed'),
-      description: error?.message || stepMessage.detailedMessage.content,
-    });
-  };
+  const lastConvertedTokenInFailedSwap = getLastConvertedTokenOf(item);
 
-  const lastConvertedTokenInFailedSwap =
-    getLastConvertedTokenInFailedSwap(swap);
+  const swapDate = getSwapDateOf(item);
+  const shouldRetry = shouldRetrySwapOf(item);
 
-  const currentStepNamespace = currentStep
-    ? getCurrentNamespaceOfOrNull(swap, currentStep)
-    : null;
-  const currentStepWallet = currentStep
-    ? getRelatedWalletOrNull(swap, currentStep)
-    : null;
+  const blocked = item._queue.blocked;
+  const blockReason = blocked?.reason ?? null;
+  const stepWallet = getStepWallet(item);
 
-  const swapDate = getSwapDate(swap);
-  const shouldRetry = shouldRetrySwap(swap);
-
-  const checkIsMobileWallet = (walletType: string): boolean =>
-    !!getWalletInfo(walletType)?.mobileWallet;
-
-  const stepIsBlockedForSwitchNetwork =
-    !!currentStepNetworkStatus &&
-    [
-      PendingSwapNetworkStatus.WaitingForNetworkChange,
-      PendingSwapNetworkStatus.NetworkChangeFailed,
-    ].includes(currentStepNetworkStatus);
-  const isMobileWallet =
-    !!currentStepWallet?.walletType &&
-    checkIsMobileWallet(currentStepWallet.walletType);
-  const canSwitchNetworkToRequiredNetwork =
-    !!currentStepWallet &&
-    !!currentStepNamespace &&
-    canSwitchNetworkTo(
-      currentStepWallet.walletType,
-      currentStepNamespace.network,
-      currentStepNamespace
-    );
-
-  const switchNetworkIsAvailable =
-    !!currentStepNamespace &&
-    stepIsBlockedForSwitchNetwork &&
-    (isMobileWallet || canSwitchNetworkToRequiredNetwork);
-
-  const handleSwitchNetwork = () => {
-    if (switchNetworkIsAvailable) {
-      handleShowSwitchNetworkLoading();
-      connect(currentStepWallet.walletType, [
-        {
-          namespace: currentStepNamespace.namespace,
-          network: currentStepNamespace.network,
-        },
-      ])
-        .then(() => {
-          handleShowSwitchNetworkSucceeded();
-        })
-        .catch((error: unknown) => {
-          handleShowSwitchNetworkFailed(
-            tryRefineError(error) ?? (error as Error)
-          );
-        });
+  /*
+   * The SDK blocks on a network mismatch only after a switch it tried has failed.
+   * As before, the switch modal is only for a mobile wallet or a wallet that can switch to the network (EVM only).
+   */
+  const canSwitchNetwork = (): boolean => {
+    if (blocked?.reason !== 'NETWORK_MISMATCH' || !stepWallet) {
+      return false;
+    }
+    if (getWalletInfo(stepWallet.walletId)?.mobileWallet) {
+      return true;
+    }
+    const network = blocked.metadata.blockchain;
+    try {
+      return canSwitchNetworkTo(stepWallet.walletId, network, {
+        namespace: 'EVM',
+        network,
+      });
+    } catch {
+      return false;
     }
   };
+  const switchNetworkIsAvailable = canSwitchNetwork();
 
-  const handleSwitchNetworkClick = () => {
-    handleChangeModalState('switchNetwork');
-    handleSwitchNetwork();
+  // `execute` on a blocked swap makes the SDK try the switch again; it blocks again if the switch fails.
+  const handleSwitchNetwork = () => {
+    handleCloseModal();
+    sdk()
+      .execute(requestId)
+      .catch((error: unknown) => console.error(error));
   };
 
-  const stepMessage = getSwapMessages(swap, currentStep, getWalletInfo);
+  const stepMessage = getSwapMessagesOf(item, getWalletInfo);
+  const switchNetworkModalState: SwitchNetworkModalState = {
+    type: 'error',
+    title: i18n.t('Network Switch Failed'),
+    description: stepMessage.shortMessage,
+  };
   const steps = getSteps({
-    swap,
+    item,
     switchNetworkIsAvailable,
-    handleSwitchNetworkClick,
-    showNetworkModal: currentStepNetworkStatus,
+    handleSwitchNetworkClick: handleSwitchNetwork,
+    blockReason,
     setNetworkModal: handleChangeModalState,
     message: stepMessage,
     blockchains: blockchains,
     swappers,
   });
+  const swaps = getSwapsOf(item);
   const numberOfSteps = steps.length;
-  const [firstStep, lastStep] = [swap.steps[0], swap.steps[numberOfSteps - 1]];
-  const outputAmount =
-    lastStep?.outputAmount || lastStep?.expectedOutputAmountHumanReadable;
+  const [firstSwap, lastSwap] = [swaps[0], swaps[numberOfSteps - 1]];
+  const inputAmount = item._storage.data.requestAmount;
+  const outputAmount = getOutputAmount(item) || undefined;
 
-  const totalFee = swap.steps.reduce(
-    (totalFee, steps) => totalFee + parseFloat(steps.feeInUsd || ''),
+  const totalFee = swaps.reduce(
+    (totalFee, swap) => totalFee + getUsdFeeOfStep(swap, findToken).toNumber(),
     0
   );
 
-  const diagnosisUrl = swap.steps.find(
-    (step) => step.diagnosisUrl
-  )?.diagnosisUrl;
+  const diagnosisUrl = getDiagnosisUrlOf(item);
 
   const outputUsdValue = numberToString(
-    parseFloat(outputAmount || '0') * (lastStep?.toUsdPrice || 0),
+    parseFloat(outputAmount || '0') * (lastSwap?.to.usdPrice || 0),
     USD_VALUE_MIN_DECIMALS,
     USD_VALUE_MAX_DECIMALS
   );
 
   const inputUsdValue = numberToString(
-    parseFloat(swap.inputAmount) * (firstStep?.fromUsdPrice || 0),
+    parseFloat(inputAmount) * (firstSwap?.from.usdPrice || 0),
     USD_VALUE_MIN_DECIMALS,
     USD_VALUE_MAX_DECIMALS
   );
 
   const realOutputUsdValue = outputAmount
     ? new BigNumber(outputAmount)
-        .multipliedBy(lastStep.toUsdPrice || 0)
+        .multipliedBy(lastSwap?.to.usdPrice || 0)
         .toString()
     : '';
 
-  const realInputUsdValue = new BigNumber(swap.inputAmount)
-    .multipliedBy(firstStep?.fromUsdPrice || 0)
+  const realInputUsdValue = new BigNumber(inputAmount)
+    .multipliedBy(firstSwap?.from.usdPrice || 0)
     .toString();
 
   const percentageChange = getPriceImpact(inputUsdValue, outputUsdValue);
@@ -251,7 +212,7 @@ export function SwapDetails(props: SwapDetailsProps) {
     stepMessage.detailedMessage.content || stepMessage.shortMessage;
 
   const completeModalDesc =
-    swap.status === 'success' ? (
+    status === 'SUCCESS' ? (
       i18n.t({
         id: 'You have received {amount} {token} in {conciseAddress} wallet on {chain} chain.',
         values: {
@@ -262,8 +223,10 @@ export function SwapDetails(props: SwapDetailsProps) {
           ),
           token: steps[numberOfSteps - 1]?.to.token.displayName,
           conciseAddress: getConciseAddress(
-            swap.wallets[steps[numberOfSteps - 1]?.to.chain.displayName || '']
-              ?.address || ''
+            (lastSwap &&
+              item._storage.data.selectedWallets[lastSwap.to.blockchain]
+                ?.address) ||
+              ''
           ),
           chain: steps[numberOfSteps - 1]?.to.chain.displayName,
         },
@@ -301,90 +264,39 @@ export function SwapDetails(props: SwapDetailsProps) {
 
   useEffect(() => {
     const existNotification = notifications.find(
-      (n) => n.requestId === swap.requestId
+      (n) => n.requestId === requestId
     );
     if (existNotification) {
-      if (swap.status === 'success' || swap.status === 'failed') {
-        setShowCompletedModal(swap.status);
-        removeNotification(swap.requestId);
+      if (completedStatus) {
+        setShowCompletedModal(completedStatus);
+        removeNotification(requestId);
         handleCloseModal();
       } else if (showCompletedModal) {
         setShowCompletedModal(null);
       }
     }
-  }, [swap.status, swap.requestId]);
+  }, [status, requestId]);
 
   useEffect(() => {
     if (switchNetworkIsAvailable) {
       handleChangeModalState('switchNetwork');
-      if (
-        currentStepNetworkStatus ===
-        PendingSwapNetworkStatus.WaitingForNetworkChange
-      ) {
-        handleShowSwitchNetworkLoading();
-        return;
-      }
-      if (
-        currentStepNetworkStatus ===
-        PendingSwapNetworkStatus.NetworkChangeFailed
-      ) {
-        handleShowSwitchNetworkFailed();
-        return;
-      }
       return;
     }
-
-    if (
-      currentStepNetworkStatus ===
-      PendingSwapNetworkStatus.WaitingForConnectingWallet
-    ) {
+    if (blockReason === 'NOT_CONNECTED' || blockReason === 'ACCOUNT_MISMATCH') {
       handleChangeModalState('connectWallet');
       return;
     }
-
-    if (currentStepNetworkStatus === PendingSwapNetworkStatus.NetworkChanged) {
-      handleChangeModalState('switchNetwork');
-      handleShowSwitchNetworkSucceeded();
-      return;
-    }
-
-    if (modalState && ['connectWallet', 'switchNetwork'].includes(modalState)) {
+    if (modalState === 'connectWallet' || modalState === 'switchNetwork') {
       handleCloseModal();
     }
-  }, [currentStepNetworkStatus]);
-
-  useEffect(() => {
-    modalStateRef.current = modalState;
-    switchNetworkModalStateRef.current = switchNetworkModalState;
-
-    // Close switch network success modal with a delay
-    if (
-      modalState === 'switchNetwork' &&
-      switchNetworkModalState?.type === 'success'
-    ) {
-      const timeout = setTimeout(() => {
-        if (
-          modalStateRef.current === 'switchNetwork' &&
-          switchNetworkModalStateRef.current?.type === 'success'
-        ) {
-          handleCloseModal();
-        }
-      }, SUCCESS_SWITCH_NETWORK_MODAL_CLOSE_DELAY);
-
-      return () => clearTimeout(timeout);
-    }
-    return;
-  }, [modalState, switchNetworkModalState]);
+  }, [blockReason]);
 
   return (
     <Layout
       header={{
         title: i18n.t('Swap Details'),
-        onCancel:
-          swap.status === 'running'
-            ? () => handleChangeModalState('cancel')
-            : undefined,
-        suffix: swap.status !== 'running' && (
+        onCancel: !ended ? () => handleChangeModalState('cancel') : undefined,
+        suffix: ended && (
           <SuffixContainer>
             <Button
               id="widget-swap-details-delete-btn"
@@ -411,9 +323,13 @@ export function SwapDetails(props: SwapDetailsProps) {
             onClick={() => {
               emitUiEvent({
                 type: UiEventTypes.SWAP_RETRIED,
-                payload: { routeId: swap.requestId },
+                payload: { routeId: requestId },
               });
-              const swapInput = createRetryQuote(swap, blockchains, findToken);
+              const swapInput = createRetryQuoteOf(
+                item,
+                blockchains,
+                findToken
+              );
               retry(swapInput);
               setTimeout(() => {
                 const home = '../../';
@@ -426,7 +342,7 @@ export function SwapDetails(props: SwapDetailsProps) {
       }>
       <Container compact ref={containerRef}>
         <RequestIdRow requestId={requestId} />
-        <SwapDateRow date={swapDate} isFinished={!!swap.finishTime} />
+        <SwapDateRow date={swapDate} isFinished={!!item._storage.finishedAt} />
 
         <div className={outputStyles()}>
           <QuoteCost
@@ -435,20 +351,20 @@ export function SwapDetails(props: SwapDetailsProps) {
               GAS_FEE_MIN_DECIMALS,
               GAS_FEE_MAX_DECIMALS
             )}
-            time={roundedSecondsToString(totalArrivalTime(swap.steps))}
+            time={roundedSecondsToString(totalArrivalTime(swaps))}
             steps={numberOfSteps}
           />
           <QuoteSummary
             from={{
               price: {
                 value: numberToString(
-                  swap.inputAmount,
+                  inputAmount,
                   TOKEN_AMOUNT_MIN_DECIMALS,
                   TOKEN_AMOUNT_MAX_DECIMALS
                 ),
                 usdValue: inputUsdValue,
                 realUsdValue: realInputUsdValue,
-                realValue: swap.inputAmount,
+                realValue: inputAmount,
               },
               token: {
                 displayName: steps[0]?.from.token.displayName || '',
@@ -498,7 +414,7 @@ export function SwapDetails(props: SwapDetailsProps) {
         <StepsList>
           {steps.map((step, index) => {
             const key = index;
-            const state = swap.steps[index] && getStepState(swap.steps[index]);
+            const state = getStepState(item, index);
             const isFocused =
               state === 'error' ||
               state === 'in-progress' ||
@@ -530,14 +446,14 @@ export function SwapDetails(props: SwapDetailsProps) {
         onCancel={onCancel}
         onDelete={onDelete}
         message={stepMessage.detailedMessage.content}
-        swap={swap}
-        handleSwitchNetwork={handleSwitchNetworkClick}
+        item={item}
+        handleSwitchNetwork={handleSwitchNetwork}
       />
       <SwapDetailsCompleteModal
         open={!!showCompletedModal}
         diagnosisUrl={diagnosisUrl}
         onClose={() => setShowCompletedModal(null)}
-        status={swap.status === 'success' ? 'success' : 'failed'}
+        status={status === 'SUCCESS' ? 'success' : 'failed'}
         priceValue={numberToString(
           outputAmount,
           TOKEN_AMOUNT_MIN_DECIMALS,

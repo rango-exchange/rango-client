@@ -2,8 +2,9 @@ import type { QuoteSdkWarning } from '../types';
 import type { AnySdkError, QuoteResult } from '@rango-dev/sdk';
 import type { PropsWithChildren, ReactNode } from 'react';
 
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import React from 'react';
+import { Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { useSwapQuoteStore } from '../store/quote';
@@ -44,11 +45,6 @@ vi.mock('@rango-dev/ui', async (importOriginal) => ({
   ...(await import('../test-utils/uiStubs')),
 }));
 
-// The queue manager needs its provider.
-vi.mock('@rango-dev/queue-manager-react', () => ({
-  useManager: () => ({ manager: undefined }),
-}));
-
 // The wallet list needs the wallet providers.
 vi.mock('../components/ConfirmWalletsModal/WalletList', () => ({
   WalletList: () => null,
@@ -80,6 +76,7 @@ const initialUiState = useUiStore.getState();
 
 beforeEach(() => {
   fakeSdk.clear();
+  fakeSdk.execute.mockClear();
   confirm.mockReset();
   useSwapQuoteStore.setState(initialQuoteState, true);
   useUiStore.setState({ ...initialUiState, isActiveTab: true }, true);
@@ -97,11 +94,18 @@ function renderConfirm(quoteWalletsConfirmed: boolean) {
   store.setInputAmount('1');
   store.setQuotesResult(ROUTE, 'a');
 
-  renderWithStores(<ConfirmSwapPage />, {
-    config: { customDestination: false },
-    connectedWallets: [ETH_WALLET],
-    customSlippage: 1,
-  } as Parameters<typeof renderWithStores>[1]);
+  // The page leaves the tree once it navigates away, as in the app.
+  renderWithStores(
+    <Routes>
+      <Route path="/" element={<ConfirmSwapPage />} />
+      <Route path="/swaps/:requestId" element={null} />
+    </Routes>,
+    {
+      config: { customDestination: false },
+      connectedWallets: [ETH_WALLET],
+      customSlippage: 1,
+    } as Parameters<typeof renderWithStores>[1]
+  );
 }
 
 function failConfirm(error: AnySdkError) {
@@ -199,5 +203,68 @@ describe('a confirm with a warning', () => {
       )
     );
     expect(getStep()?.dataset.state).toBeUndefined();
+  });
+});
+
+describe('starting the swap', () => {
+  function confirmQuote() {
+    confirm.mockImplementation(async () => {
+      const result = createConfirmResult(QUOTE);
+      fakeSdk.addConfirmed(result);
+      return result;
+    });
+  }
+
+  async function renderConfirmed() {
+    confirmQuote();
+    renderConfirm(true);
+    await waitFor(() => expect(confirm).toHaveBeenCalled());
+    // Lets the page store the confirm result.
+    await act(async () => undefined);
+  }
+
+  const getStartButton = () =>
+    byId('widget-confirm-swap-start-btn') as HTMLButtonElement;
+  const getLocation = () => screen.getByTestId('location').textContent;
+
+  test('starts the swap with execute, then opens its details', async () => {
+    let finishExecute = () => {};
+    fakeSdk.execute.mockImplementationOnce(
+      async () =>
+        new Promise<undefined>((resolve) => {
+          finishExecute = () => resolve(undefined);
+        })
+    );
+    await renderConfirmed();
+
+    fireEvent.click(getStartButton());
+
+    await waitFor(() =>
+      expect(fakeSdk.execute).toHaveBeenCalledWith('a', {
+        transactionOptions: {
+          slippage: '1',
+          validations: { balance: true, fee: true },
+        },
+        swapMode: 'swap',
+      })
+    );
+    expect(getLocation()).toBe('/');
+
+    await act(async () => finishExecute());
+
+    await waitFor(() => expect(getLocation()).toBe('/swaps/a'));
+    expect(fakeSdk.execute).toHaveBeenCalledTimes(1);
+  });
+
+  test('keeps the start button disabled in an inactive tab', async () => {
+    useUiStore.setState({ isActiveTab: false });
+    await renderConfirmed();
+
+    expect(getStartButton().disabled).toBe(true);
+    fireEvent.click(getStartButton());
+
+    await act(async () => undefined);
+    expect(fakeSdk.execute).not.toHaveBeenCalled();
+    expect(getLocation()).toBe('/');
   });
 });

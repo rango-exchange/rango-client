@@ -1,7 +1,7 @@
 import type { RetryQuote } from '../store/quote';
 import type { FindToken } from '../store/slices/data';
 import type { QuoteSdkWarning, SelectedQuote } from '../types';
-import type { QuoteEntry } from '@rango-dev/sdk';
+import type { HistoryItem, QuoteEntry } from '@rango-dev/sdk';
 import type { PriceImpactWarningLevel, Step } from '@rango-dev/ui';
 import type BigNumber from 'bignumber.js';
 import type {
@@ -12,14 +12,13 @@ import type {
   RouteTag,
   SwapResult,
 } from 'rango-sdk';
-import type { PendingSwap } from 'rango-types';
-
-import { getLastSuccessfulStep } from '@rango-dev/queue-manager-rango-preset';
 
 import { HIGH_PRIORITY_TAGS } from '../constants/quote';
 import { HIGHT_PRICE_IMPACT, LOW_PRICE_IMPACT } from '../constants/routing';
 
 import { areEqual } from './common';
+import { getCurrentStepIndex, getSwapsOf } from './historyItem';
+import { getStepOutputAmountOf } from './historyItemSteps';
 import { createTokenHash, findBlockchain } from './meta';
 import { getPercentageChange } from './swap';
 
@@ -103,16 +102,22 @@ export function findCommonTokens<T extends Asset[], R extends Asset[]>(
   return listB.filter((token) => set.has(createTokenHash(token))) as R;
 }
 
-export function createRetryQuote(
-  pendingSwap: PendingSwap,
+/**
+ * The quote to try a `HistoryItem` again with: from the last succeeded step's output, or from the start, to the
+ * same destination.
+ */
+export function createRetryQuoteOf(
+  item: HistoryItem,
   blockchains: BlockchainMeta[],
   findToken: FindToken
 ): RetryQuote {
-  const firstStep = pendingSwap.steps[0];
-  const lastStep = pendingSwap.steps[pendingSwap.steps.length - 1];
-  const lastSuccessfulStep = getLastSuccessfulStep(pendingSwap.steps);
+  const swaps = getSwapsOf(item);
+  const firstSwap = swaps[0];
+  const lastSwap = swaps[swaps.length - 1];
+  const lastSucceededIndex = getCurrentStepIndex(item) - 1;
+  const lastSucceededSwap = swaps[lastSucceededIndex];
 
-  if (!lastStep || !firstStep) {
+  if (!firstSwap || !lastSwap) {
     return {
       fromBlockchain: null,
       fromToken: undefined,
@@ -122,36 +127,22 @@ export function createRetryQuote(
     };
   }
 
-  const toToken = {
-    blockchain: lastStep.toBlockchain,
-    symbol: lastStep.toSymbol,
-    address: lastStep.toSymbolAddress,
-  };
-
-  const fromBlockchainMeta = findBlockchain(
-    lastSuccessfulStep
-      ? lastSuccessfulStep.toBlockchain
-      : firstStep.fromBlockchain,
-    blockchains
-  );
-  const toBlockchainMeta = findBlockchain(lastStep.toBlockchain, blockchains);
-  const fromTokenMeta = findToken(
-    lastSuccessfulStep
-      ? {
-          blockchain: fromBlockchainMeta?.name ?? '',
-          symbol: lastSuccessfulStep.toSymbol,
-          address: lastSuccessfulStep.toSymbolAddress,
-        }
-      : {
-          blockchain: fromBlockchainMeta?.name ?? '',
-          symbol: firstStep.fromSymbol,
-          address: firstStep.fromSymbolAddress,
-        }
-  );
-  const toTokenMeta = findToken(toToken);
-  const inputAmount = lastSuccessfulStep
-    ? lastSuccessfulStep.outputAmount ?? ''
-    : pendingSwap.inputAmount;
+  const fromAsset = lastSucceededSwap ? lastSucceededSwap.to : firstSwap.from;
+  const fromBlockchainMeta = findBlockchain(fromAsset.blockchain, blockchains);
+  const toBlockchainMeta = findBlockchain(lastSwap.to.blockchain, blockchains);
+  const fromTokenMeta = findToken({
+    blockchain: fromBlockchainMeta?.name ?? '',
+    symbol: fromAsset.symbol,
+    address: fromAsset.address,
+  });
+  const toTokenMeta = findToken({
+    blockchain: lastSwap.to.blockchain,
+    symbol: lastSwap.to.symbol,
+    address: lastSwap.to.address,
+  });
+  const inputAmount = lastSucceededSwap
+    ? getStepOutputAmountOf(item, lastSucceededIndex) ?? ''
+    : item._storage.data.requestAmount;
 
   return {
     fromBlockchain: fromBlockchainMeta,

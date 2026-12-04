@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, test } from 'vitest';
 
+import { createHistoryItem } from '../test-utils/fakeSdk';
+
 import { useNotificationStore } from './notification';
 
 const OLD_NOTIFICATION = {
@@ -26,7 +28,7 @@ function persist(version: number) {
 
 beforeEach(() => {
   localStorage.clear();
-  useNotificationStore.setState({ notifications: [] });
+  useNotificationStore.setState({ notifications: [], isSynced: false });
 });
 
 describe('persisted notifications', () => {
@@ -49,5 +51,25 @@ describe('persisted notifications', () => {
     expect(useNotificationStore.getState().notifications).toEqual([
       OLD_NOTIFICATION,
     ]);
+  });
+});
+
+describe('syncing with swap history', () => {
+  test('keeps the notifications whose swap is in swap history and drops the rest', () => {
+    const kept = { ...OLD_NOTIFICATION, requestId: 'in-history' };
+    const dropped = { ...OLD_NOTIFICATION, requestId: 'not-in-history' };
+    useNotificationStore.setState({
+      notifications: [kept, dropped] as never,
+    });
+
+    useNotificationStore
+      .getState()
+      .syncNotifications([
+        createHistoryItem({ requestId: 'in-history' }),
+        createHistoryItem({ requestId: 'other-swap' }),
+      ]);
+
+    expect(useNotificationStore.getState().notifications).toEqual([kept]);
+    expect(useNotificationStore.getState().isSynced).toBe(true);
   });
 });

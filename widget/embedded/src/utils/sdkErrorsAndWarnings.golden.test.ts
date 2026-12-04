@@ -26,6 +26,14 @@ import {
 } from '../test-utils/quoteMessageGoldens';
 import { stubSdkTransport } from '../test-utils/sdkTransport';
 
+/*
+ * Quote messages need no wallets.
+ * The real `getWallet` pulls in every hub3 adapter and `configs` pulls in the wallet utils (UI, ethers);
+ * loading those graphs after `vi.resetModules()` times out under the full parallel run.
+ */
+vi.mock('../services/sdkWallets', () => ({ getWallet: vi.fn() }));
+vi.mock('./wallets', () => ({ areTokensEqual: vi.fn() }));
+
 const golden = JSON.parse(
   fs.readFileSync(
     path.join(__dirname, '../test-utils/quoteMessageGoldens.legacy.json'),

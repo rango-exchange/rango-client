@@ -1,9 +1,14 @@
 import type { ConfirmSwapWarnings, Wallet } from '../../types';
-import type { AnySdkError } from '@rango-dev/sdk';
-import type { PendingSwap } from 'rango-types';
+import type { AnySdkError, ExecutionOptions } from '@rango-dev/sdk';
+
+/** What `execute()` needs to start the Swap of a confirmed quote. */
+export type NewSwap = {
+  requestId: string;
+  options: ExecutionOptions;
+};
 
 export type ConfirmSwapFetchResult = {
-  swap: PendingSwap | null;
+  swap: NewSwap | null;
   error: AnySdkError | null;
   warnings: ConfirmSwapWarnings | null;
 };

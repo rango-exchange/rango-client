@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-magic-numbers */
 /*
  * Parity net for quote errors and warnings, which moved from widget shapes to raw SDK values.
- * Every expected value is user-visible text, an event, a store write, a log tag or a pending swap.
+ * Every expected value is user-visible text, an event, a store write, a log tag or the swap to start.
  * Only `legacy` below turns today's raw values into the expected shapes; a migration swaps its bodies and keeps every expectation.
  */
 import type { TokenData } from '../components/TokenList/TokenList.types';
@@ -16,7 +16,6 @@ import type {
 import type { Token } from 'rango-sdk';
 
 import { warn } from '@rango-dev/logging-core';
-import { calculatePendingSwap } from '@rango-dev/queue-manager-rango-preset';
 import { SdkError } from '@rango-dev/sdk';
 import BigNumber from 'bignumber.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -31,7 +30,6 @@ import {
   deepFreeze,
 } from '../test-utils/fakeSdk';
 import {
-  BLOCKCHAINS,
   CONFIRM_RESPONSE,
   CONFIRM_WALLETS,
   ETH,
@@ -706,7 +704,6 @@ describe('useSwapInput parity', () => {
 });
 
 describe('useConfirmSwap parity', () => {
-  type LegacyResult = NonNullable<typeof CONFIRM_RESPONSE.result>;
   const TOKENS = [{ blockchain: 'ETH', symbol: 'ETH' }] as unknown as Token[];
   const fakeSdk = Object.assign(createFakeSdk(), {
     confirm: vi.fn<() => Promise<QuoteResult>>(),
@@ -732,22 +729,18 @@ describe('useConfirmSwap parity', () => {
     });
   }
 
-  function legacyPendingSwap(legacyResult: LegacyResult) {
-    return calculatePendingSwap({
-      inputAmount: '1',
-      bestRoute: legacyResult,
-      wallets: {
-        ETH: { address: ETH_WALLET.address, walletType: 'metamask' },
-        BSC: { address: BSC_WALLET.address, walletType: 'metamask' },
+  const NEW_SWAP = {
+    requestId: 'confirm',
+    options: {
+      transactionOptions: {
+        slippage: '1',
+        validations: { balance: true, fee: true },
       },
-      settings: { slippage: '1', disabledSwappersGroups: ['DEX A'] },
-      validateBalanceOrFee: true,
-      meta: { blockchains: BLOCKCHAINS, tokens: TOKENS },
       swapMode: 'swap',
-    });
-  }
+    },
+  };
 
-  // The pending swap stamps its creation time; a retryable error is retried after a delay.
+  // A retryable error is retried after a delay.
   beforeEach(() => {
     vi.useFakeTimers({
       toFake: ['Date', 'setTimeout'],
@@ -821,7 +814,7 @@ describe('useConfirmSwap parity', () => {
   );
 
   it.each(WARNING_NAMES)(
-    'returns the %s quote warning with the legacy pending swap',
+    'returns the %s quote warning with the swap to start',
     async (name) => {
       const { result, steps } = await run(async () =>
         confirmResult([WARNINGS[name]])
@@ -832,9 +825,7 @@ describe('useConfirmSwap parity', () => {
         warningOutcome(legacy.storedWarning(result.warnings?.quote))
       ).toEqual(WARNING_FIELDS[name]);
       expect(result.warnings?.balance).toBeNull();
-      expect(result.swap).toEqual(
-        legacyPendingSwap(structuredClone(CONFIRM_RESPONSE.result!))
-      );
+      expect(result.swap).toEqual(NEW_SWAP);
       expect(steps).toEqual([
         ['setSelectedQuoteId', 'confirm'],
         ['resetAlerts'],

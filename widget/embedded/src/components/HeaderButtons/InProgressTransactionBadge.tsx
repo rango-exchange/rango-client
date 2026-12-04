@@ -1,18 +1,15 @@
-import type { PendingSwap } from 'rango-types';
-
-import { useManager } from '@rango-dev/queue-manager-react';
 import { InProgressIcon } from '@rango-dev/ui';
 import React from 'react';
 
-import { getPendingSwaps } from '../../utils/queue';
+import { useSwapHistory } from '../../hooks/useSwapHistory';
+import { hasRunningSwap } from '../../utils/historyItem';
 
 import { InProgressTransactionBadgeContainer } from './HeaderButtons.styles';
 
 const InProgressTransactionBadge = () => {
-  const { manager } = useManager();
-  const list: PendingSwap[] = getPendingSwaps(manager).map(({ swap }) => swap);
+  const { items } = useSwapHistory();
 
-  if (!list.find((swap) => swap.status === 'running')) {
+  if (!hasRunningSwap(items)) {
     return null;
   }
 

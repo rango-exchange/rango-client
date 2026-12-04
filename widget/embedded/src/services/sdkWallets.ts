@@ -13,6 +13,8 @@ import { hub3TronAdapter } from '@rango-dev/sdk-adapter-hub3/tron';
 import { hub3XrplAdapter } from '@rango-dev/sdk-adapter-hub3/xrpl';
 import { useWallets } from '@rango-dev/wallets-react';
 
+import { sdk } from './httpService';
+
 // wallets-react's providers are reachable only through React context, so a hook copies `hubProvider` here.
 let hubProvider: ((type: WalletType) => Provider) | undefined;
 
@@ -40,3 +42,16 @@ const adapters: {
 
 export const getWallet: GetWallet = ({ namespace, blockchain, walletId }) =>
   adapters[namespace](hubProvider!(walletId), blockchain);
+
+/*
+ * The SDK doesn't unblock BLOCKED Swaps on its own: execute each one again, after a load and when a wallet connects or disconnects.
+ * No tab check, because `execute` on a stored Swap does nothing while the SDK is paused.
+ */
+export async function unblockSwaps() {
+  const swapHistory = await sdk().history.getAll();
+  await Promise.all(
+    swapHistory
+      .filter(({ _queue }) => _queue.status === 'BLOCKED')
+      .map(async ({ _queue }) => sdk().execute(_queue.id))
+  );
+}

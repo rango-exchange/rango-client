@@ -1,9 +1,9 @@
 import type { WidgetInfoContextInterface } from './WidgetInfo.types';
 
-import { useManager } from '@rango-dev/queue-manager-react';
 import React, { createContext, useContext } from 'react';
 
 import { useLanguage } from '../../hooks/useLanguage';
+import { useSwapHistory } from '../../hooks/useSwapHistory';
 import { useUpdateQuoteInputs } from '../../hooks/useUpdateQuoteInputs/useUpdateQuoteInputs';
 import { useAppStore } from '../../store/AppStore';
 import { useNotificationStore } from '../../store/notification';
@@ -18,7 +18,7 @@ export const WidgetInfoContext = createContext<
 >(undefined);
 
 export function WidgetInfo(props: React.PropsWithChildren) {
-  const { manager } = useManager();
+  const { items: swapHistory } = useSwapHistory();
   const isActiveTab = useUiStore.use.isActiveTab();
   const retrySwap = useQuoteStore().use.retry();
   const {
@@ -28,7 +28,7 @@ export function WidgetInfo(props: React.PropsWithChildren) {
     fetchBalances: refetch,
   } = useAppStore();
 
-  const history = new WidgetHistory(manager, { retrySwap, findToken });
+  const history = new WidgetHistory(swapHistory, { retrySwap, findToken });
   const { fetchingWallets: isLoading } = useAppStore();
   const totalBalance = calculateWalletUsdValue(getBalances());
   const blockchains = useAppStore().blockchains();

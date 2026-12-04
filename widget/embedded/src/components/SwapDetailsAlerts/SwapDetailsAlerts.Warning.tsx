@@ -2,7 +2,6 @@ import type { WaningAlertsProps } from './SwapDetailsAlerts.types';
 
 import { i18n } from '@lingui/core';
 import { Alert, Button } from '@rango-dev/ui';
-import { PendingSwapNetworkStatus } from 'rango-types';
 import React from 'react';
 
 export function WarningAlert(props: WaningAlertsProps) {
@@ -11,7 +10,7 @@ export function WarningAlert(props: WaningAlertsProps) {
     handleSwitchNetworkClick,
     setNetworkModal,
     message,
-    showNetworkModal,
+    blockReason,
   } = props;
   if (!!switchNetworkIsAvailable) {
     return (
@@ -24,19 +23,15 @@ export function WarningAlert(props: WaningAlertsProps) {
             id="widget-swap-details-warning-alert-change-network-btn"
             size="xxsmall"
             type="warning"
-            onClick={() => {
-              setNetworkModal('switchNetwork');
-              handleSwitchNetworkClick();
-            }}>
+            // Tries the network switch again; the failure modal opens again if it fails.
+            onClick={handleSwitchNetworkClick}>
             {i18n.t('Change')}
           </Button>
         }
       />
     );
   }
-  if (
-    showNetworkModal === PendingSwapNetworkStatus.WaitingForConnectingWallet
-  ) {
+  if (blockReason === 'NOT_CONNECTED' || blockReason === 'ACCOUNT_MISMATCH') {
     return (
       <Alert
         type="warning"

@@ -1,10 +1,3 @@
-import type { SwapSavedSettings } from 'rango-types';
-
-export type PendingSwapSettings = Omit<
-  SwapSavedSettings,
-  'disabledSwappersIds'
->;
-
 export type SwapButtonState = {
   disabled: boolean;
   title: string;

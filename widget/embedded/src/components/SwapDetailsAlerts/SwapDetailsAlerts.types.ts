@@ -1,31 +1,27 @@
-import type { getSwapMessages } from '../../utils/swap';
+import type { SwapMessages } from '../../utils/swap';
 import type { ModalState } from '../SwapDetailsModal';
-import type { SwapperMeta } from 'rango-sdk';
-import type {
-  BlockchainMeta,
-  PendingSwap,
-  PendingSwapNetworkStatus,
-  PendingSwapStep,
-} from 'rango-types';
+import type { BlockReason, HistoryItem } from '@rango-dev/sdk';
+import type { BlockchainMeta, SwapperMeta } from 'rango-sdk';
 
 export interface SwapAlertsProps extends WaningAlertsProps {
-  step: PendingSwapStep;
-  hasAlreadyProceededToSign?: boolean;
+  item: HistoryItem;
+  /** The 0-based index of the step the alerts are for. */
+  index: number;
 }
 
 export interface WaningAlertsProps extends FailedAlertsProps {
   switchNetworkIsAvailable: boolean;
   handleSwitchNetworkClick: () => void;
-  showNetworkModal: PendingSwapNetworkStatus | null | undefined;
+  blockReason: BlockReason['reason'] | null;
   setNetworkModal: (network: ModalState) => void;
 }
 
 export interface FailedAlertsProps {
-  message: ReturnType<typeof getSwapMessages>;
+  message: SwapMessages;
 }
 
 export type GetStep = {
-  swap: PendingSwap;
+  item: HistoryItem;
   blockchains: BlockchainMeta[];
   swappers: SwapperMeta[];
-} & Omit<SwapAlertsProps, 'step' | 'hasAlreadyProceededToSign'>;
+} & Omit<SwapAlertsProps, 'item' | 'index'>;

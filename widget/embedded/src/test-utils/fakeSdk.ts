@@ -1,5 +1,6 @@
 import type {
   AnySdkError,
+  ExecutionOptions,
   ExecutionTransaction,
   HistoryItem,
   QuoteEntry,
@@ -11,6 +12,7 @@ import type {
 import type { SwapResult } from 'rango-sdk';
 
 import { SdkError } from '@rango-dev/sdk';
+import { vi } from 'vitest';
 
 import { withOutputAmount } from './quoteMessageGoldens';
 
@@ -42,14 +44,23 @@ function cloneEntry({ data, metadata }: QuoteEntry): QuoteEntry {
   };
 }
 
+const ENDED_STATUSES: HistoryItem['_queue']['status'][] = [
+  'SUCCESS',
+  'FAILED',
+  'CANCELED',
+];
+
 /*
  * A stand-in for the shared `sdk()` client, for `vi.mock` of the http service.
  * As in the real client, `quotes` with one argument is a cache read that returns new objects and throws on a miss.
  * Any other call goes to `fetchQuotes`, which a test replaces with a mock.
+ * The Swap history is an in-memory list that `addHistoryItems` seeds; `history.getAll` returns copies of it.
+ * `execute`, `pause` and `resume` only record their calls. `cancel` ends a Swap CANCELED and `delete` removes an ended one.
  */
 export function createFakeSdk() {
   const routes = new Map<string, QuoteEntry[]>();
   const confirmed = new Map<string, QuoteResult>();
+  let historyItems: HistoryItem[] = [];
 
   // A confirm replaces the quote and drops its error; `originalData` stays the first fetch's.
   function toCurrentEntry(entry: QuoteEntry): QuoteEntry {
@@ -105,9 +116,43 @@ export function createFakeSdk() {
     addConfirmed(result: QuoteResult) {
       confirmed.set(result.metadata.requestId, deepFreeze(result));
     },
+    addHistoryItems(...items: HistoryItem[]) {
+      historyItems.push(...structuredClone(items));
+    },
+    history: {
+      get: vi.fn(async (requestId: string) => {
+        const item = historyItems.find(({ _queue }) => _queue.id === requestId);
+        return item && structuredClone(item);
+      }),
+      getAll: vi.fn(async () => structuredClone(historyItems)),
+    },
+    execute: vi.fn(
+      async (_requestId: string, _options?: ExecutionOptions) => undefined
+    ),
+    cancel: vi.fn(async (requestId: string) => {
+      const item = historyItems.find(({ _queue }) => _queue.id === requestId);
+      if (item && !ENDED_STATUSES.includes(item._queue.status)) {
+        item._queue = { ...item._queue, status: 'CANCELED', blocked: null };
+        item._storage.failure = {
+          reasonCode: 'USER_CANCEL',
+          message: 'Swap canceled by user.',
+          detail: null,
+        };
+        item._storage.finishedAt = Date.now();
+      }
+    }),
+    delete: vi.fn(async (requestId: string) => {
+      historyItems = historyItems.filter(
+        ({ _queue }) =>
+          _queue.id !== requestId || !ENDED_STATUSES.includes(_queue.status)
+      );
+    }),
+    pause: vi.fn(async () => undefined),
+    resume: vi.fn(async () => undefined),
     clear() {
       routes.clear();
       confirmed.clear();
+      historyItems = [];
     },
   };
   return client;
@@ -174,13 +219,24 @@ type TransactionParams = {
   type: ExecutionTransaction['data']['type'];
   status?: ExecutionTransaction['execution']['status'];
   outputAmount?: string;
+  explorerUrl?: { url: string; description: string | null }[];
+  diagnosisUrl?: string;
 };
 
 /** A stored transaction entry: a step's main `tx` or one of its prerequisites, with only what a test reads. */
 export function createTransaction(
   params: TransactionParams
 ): ExecutionTransaction {
-  const { step, type, status = 'not_started', outputAmount } = params;
+  const {
+    step,
+    type,
+    status = 'not_started',
+    outputAmount,
+    explorerUrl,
+    diagnosisUrl,
+  } = params;
+  const hasCheckResult =
+    outputAmount !== undefined || !!explorerUrl || !!diagnosisUrl;
   return {
     data: { type, value: {} } as ExecutionTransaction['data'],
     step,
@@ -188,10 +244,13 @@ export function createTransaction(
       status,
       result: {
         walletResult: null,
-        checkResult:
-          outputAmount === undefined
-            ? null
-            : { outputAmount, explorerUrl: [], diagnosisUrl: null },
+        checkResult: hasCheckResult
+          ? {
+              outputAmount: outputAmount ?? null,
+              explorerUrl: explorerUrl ?? [],
+              diagnosisUrl: diagnosisUrl ?? null,
+            }
+          : null,
       },
     },
   };
@@ -201,7 +260,11 @@ type HistoryItemParams = QuoteParams & {
   selectedWallets?: SelectedWallets;
   transactions?: HistoryItem['_storage']['transactions'];
   status?: HistoryItem['_queue']['status'];
+  blocked?: HistoryItem['_queue']['blocked'];
   createdAt?: number;
+  finishedSwapSteps?: number;
+  failure?: HistoryItem['_storage']['failure'];
+  finishedAt?: number | null;
 };
 
 /** A stored execution as `history` and the events return it, its confirmed quote built like `createQuoteEntry`'s. */
@@ -214,6 +277,7 @@ export function createHistoryItem(params: HistoryItemParams): HistoryItem {
   };
   const route = {
     requestId: params.requestId,
+    requestAmount,
     resultType: 'OK',
     result: { requestAmount, outputAmount, swaps, resultType: 'OK' },
     validationStatus: null,
@@ -233,15 +297,15 @@ export function createHistoryItem(params: HistoryItemParams): HistoryItem {
         swapMode: 'swap',
       },
       transactions: params.transactions ?? {},
-      finishedSwapSteps: 0,
-      failure: null,
-      finishedAt: null,
+      finishedSwapSteps: params.finishedSwapSteps ?? 0,
+      failure: params.failure ?? null,
+      finishedAt: params.finishedAt ?? null,
     },
     _queue: {
       id: params.requestId,
       createdAt: params.createdAt ?? 0,
       status: params.status ?? 'RUNNING',
-      blocked: null,
+      blocked: params.blocked ?? null,
     },
   };
 }

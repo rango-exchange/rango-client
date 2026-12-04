@@ -5,6 +5,14 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { stubSdkTransport } from '../test-utils/sdkTransport';
 
+/*
+ * These tests only check the client's transport config, so they need no wallets.
+ * The real `getWallet` pulls in every hub3 adapter and `configs` pulls in the wallet utils (UI, ethers);
+ * loading those graphs after `vi.resetModules()` times out under the full parallel run.
+ */
+vi.mock('./sdkWallets', () => ({ getWallet: vi.fn() }));
+vi.mock('../utils/wallets', () => ({ areTokensEqual: vi.fn() }));
+
 const ETH: Asset = { blockchain: 'ETH', symbol: 'ETH', address: null };
 const USDT: Asset = {
   blockchain: 'ETH',

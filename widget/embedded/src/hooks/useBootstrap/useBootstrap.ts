@@ -1,20 +1,14 @@
-import type { WalletType } from '../..';
-import type { LastConnectedWallet } from '@rango-dev/queue-manager-rango-preset';
+import { useContext, useEffect } from 'react';
 
-import { useQueueManager } from '@rango-dev/queue-manager-rango-preset';
-import { isEvmBlockchain } from 'rango-sdk';
-import { useContext, useEffect, useState } from 'react';
-
-import { useWallets } from '../..';
 import { WidgetContext } from '../../containers/Wallets';
 import { globalFont } from '../../globalStyles';
-import { useAppStore } from '../../store/AppStore';
+import { unblockSwaps } from '../../services/sdkWallets';
 import { useNotificationStore } from '../../store/notification';
 import {
   unsubscribeRefuelQuoteStore,
   unsubscribeSwapQuoteStore,
 } from '../../store/quote';
-import { tabManager, useUiStore } from '../../store/ui';
+import { tabManager } from '../../store/ui';
 import { useForceAutoConnect } from '../useForceAutoConnect';
 import { useSubscribeToWidgetEvents } from '../useSubscribeToWidgetEvents';
 import { useSyncNotifications } from '../useSyncNotifications';
@@ -24,32 +18,11 @@ export function useBootstrap() {
   globalFont();
   useSubscribeToWidgetEvents();
   useSyncNotifications();
-  const blockchains = useAppStore().blockchains();
-  const { canSwitchNetworkTo } = useWallets();
-  const [lastConnectedWallet, setLastConnectedWallet] =
-    useState<LastConnectedWallet | null>(null);
-  const [disconnectedWallet, setDisconnectedWallet] = useState<WalletType>();
   const widgetContext = useContext(WidgetContext);
-
-  const evmChains = blockchains.filter(isEvmBlockchain);
 
   // Unsubscribe QuoteStore listeners
   useEffect(() => () => unsubscribeSwapQuoteStore(), []);
   useEffect(() => () => unsubscribeRefuelQuoteStore(), []);
-
-  const isActiveTab = useUiStore.use.isActiveTab();
-
-  // At the moment, we only detect the disconnection of EVM wallets.
-  useQueueManager({
-    isActive: isActiveTab,
-    lastConnectedWallet,
-    clearDisconnectedWallet: () => {
-      setDisconnectedWallet(undefined);
-    },
-    disconnectedWallet: disconnectedWallet,
-    evmChains,
-    canSwitchNetworkTo,
-  });
 
   useEffect(() => {
     tabManager.init();
@@ -60,44 +33,17 @@ export function useBootstrap() {
 
     /**
      * Add handlers to the widget context for connecting and disconnecting wallets.
-     * We pass these handlers to the wallet provider to keep track of the last connected and last disconnected wallets.
-     * The 'queue-manager' uses these details to spot any changes in the connection status of the required wallet during the swap process.
+     * A wallet connecting, changing network or disconnecting can unblock a BLOCKED Swap, so each one executes the blocked Swaps again.
      *
      * with this approch anyone who use the widget context can override these handlers and causes some bugs happens.
      * it the future we should add a safer soloution like considering array of handlers .
      * https://github.com/rango-exchange/rango-client/pull/630/files#r1518846728
      */
-    widgetContext.onConnectWallet((walletFromEvent) => {
-      /*
-       * If no wallet was previously connected or the wallet type has changed,
-       * replace the last connected wallet with the new one from the event.
-       * Otherwise, merge updated `network` and `accounts` information from the new wallet
-       * into the existing last connected wallet without replacing the entire object.
-       */
-      setLastConnectedWallet((lastConnectedWallet) => {
-        if (
-          !lastConnectedWallet ||
-          lastConnectedWallet.walletType !== walletFromEvent.walletType
-        ) {
-          return walletFromEvent;
-        }
-        const lastConnectedWalletClone = { ...lastConnectedWallet };
-        if (walletFromEvent.network) {
-          lastConnectedWalletClone.network = walletFromEvent.network;
-        }
-        if (walletFromEvent.accounts) {
-          lastConnectedWalletClone.accounts = walletFromEvent.accounts;
-        }
-        return lastConnectedWalletClone;
-      });
+    widgetContext.onConnectWallet(() => {
+      void unblockSwaps();
     });
-    widgetContext.onDisconnectWallet((walletType) => {
-      setDisconnectedWallet(walletType);
-      setLastConnectedWallet((lastConnectedWallet) =>
-        walletType === lastConnectedWallet?.walletType
-          ? null
-          : lastConnectedWallet
-      );
+    widgetContext.onDisconnectWallet(() => {
+      void unblockSwaps();
     });
 
     return tabManager.destroy;

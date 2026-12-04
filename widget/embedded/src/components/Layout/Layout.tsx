@@ -1,8 +1,6 @@
 import type { PropTypes } from './Layout.types';
-import type { PendingSwap } from 'rango-types';
 import type { PropsWithChildren } from 'react';
 
-import { useManager } from '@rango-dev/queue-manager-react';
 import { BottomLogo, Divider, Header } from '@rango-dev/ui';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
@@ -10,11 +8,12 @@ import { WIDGET_UI_ID } from '../../constants';
 import { useIframe } from '../../hooks/useIframe';
 import { isAppLoadedIntoIframe } from '../../hooks/useIframe/useIframe.helpers';
 import { useNavigateBack } from '../../hooks/useNavigateBack';
+import { useSwapHistory } from '../../hooks/useSwapHistory';
 import { useTheme } from '../../hooks/useTheme';
 import { useAppStore } from '../../store/AppStore';
 import { tabManager, useUiStore } from '../../store/ui';
 import { getContainer } from '../../utils/common';
-import { getPendingSwaps } from '../../utils/queue';
+import { hasRunningSwap } from '../../utils/historyItem';
 import { isFeatureHidden } from '../../utils/settings';
 import { ActivateTabAlert } from '../common/ActivateTabAlert';
 import { ActivateTabModal } from '../common/ActivateTabModal';
@@ -63,14 +62,10 @@ function Layout(props: PropsWithChildren<PropTypes>) {
     setShowCompactTokenSelector,
   } = useUiStore();
   const navigateBack = useNavigateBack();
-  const { manager } = useManager();
-  const pendingSwaps: PendingSwap[] = getPendingSwaps(manager).map(
-    ({ swap }) => swap
-  );
-  const hasRunningSwap = pendingSwaps.some((swap) => swap.status === 'running');
+  const { items: swapHistory } = useSwapHistory();
 
   const onActivateTab = () =>
-    activateCurrentTab(tabManager.forceClaim, hasRunningSwap);
+    activateCurrentTab(tabManager.forceClaim, hasRunningSwap(swapHistory));
 
   const onConnectWallet = () => {
     header.onWallet?.();

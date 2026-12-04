@@ -81,7 +81,6 @@ export const ConnectWalletContent = (props: ConnectWalletContentProps) => {
               {
                 namespace: namespace?.namespace,
                 network: undefined,
-                derivationPath: currentStepWallet.derivationPath,
               },
             ]
           : undefined

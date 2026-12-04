@@ -8,3 +8,7 @@ export const swapButtonTitles = () => {
     ethWarning: i18n.t('The route goes through Ethereum. Continue?'),
   };
 };
+
+/** The swap messages' detail for a swap the user canceled (a `USER_CANCEL` failure). */
+export const SWAP_CANCEL_WARNING =
+  "Warning: If you've already signed and sent a transaction, it won't be affected, but next swap steps will not be executed.";

@@ -1,17 +1,10 @@
 import type { Meta, RetryQuote } from '../../store/quote';
 import type { FindToken } from '../../store/slices/data';
-import type { Manager } from '@rango-dev/queue-manager-core';
-import type { PendingSwap } from 'rango-types/lib';
+import type { HistoryItem } from '@rango-dev/sdk';
 
-import {
-  cancelSwap,
-  getCurrentNamespaceOfOrNull,
-  getCurrentStep,
-  getRelatedWalletOrNull,
-} from '@rango-dev/queue-manager-rango-preset';
-
-import { getPendingSwaps } from '../../utils/queue';
-import { createRetryQuote } from '../../utils/quote';
+import { sdk } from '../../services/httpService';
+import { getCurrentSwap, getStepWallet } from '../../utils/historyItem';
+import { createRetryQuoteOf } from '../../utils/quote';
 
 interface WidgetHistoryActions {
   retrySwap: (retryQuote: RetryQuote) => void;
@@ -19,33 +12,36 @@ interface WidgetHistoryActions {
 }
 
 export class WidgetHistory {
-  private manager: Manager | undefined;
+  private items: HistoryItem[];
   private actions: WidgetHistoryActions;
 
-  constructor(manager: Manager | undefined, actions: WidgetHistoryActions) {
-    this.manager = manager;
+  constructor(items: HistoryItem[], actions: WidgetHistoryActions) {
+    this.items = items;
     this.actions = actions;
   }
 
-  public getAllSwaps() {
-    return getPendingSwaps(this.manager);
+  /** Swap history, newest first. */
+  public getAllSwaps(): HistoryItem[] {
+    return this.items;
   }
 
-  public getCurrentStep(swap: PendingSwap) {
-    return this.getCurrentStepInfo(swap).step;
+  /** The confirmed quote's swap for the current step, or `null` once every step finished. */
+  public getCurrentStep(item: HistoryItem) {
+    return getCurrentSwap(item);
   }
 
-  public getCurrentStepWallet(swap: PendingSwap) {
-    return this.getCurrentStepInfo(swap).wallet;
+  public getCurrentStepWallet(item: HistoryItem) {
+    return getStepWallet(item);
   }
 
-  public getCurrentStepNetwork(swap: PendingSwap) {
-    return this.getCurrentStepInfo(swap).network;
+  /** The current swap's source blockchain. */
+  public getCurrentStepNetwork(item: HistoryItem) {
+    return getCurrentSwap(item)?.from.blockchain ?? null;
   }
 
-  public retry(swap: PendingSwap, meta: Meta) {
-    const retryQuote = createRetryQuote(
-      swap,
+  public retry(item: HistoryItem, meta: Meta) {
+    const retryQuote = createRetryQuoteOf(
+      item,
       meta.blockchains,
       this.actions.findToken
     );
@@ -53,21 +49,7 @@ export class WidgetHistory {
     return this.actions.retrySwap(retryQuote);
   }
 
-  public cancel(id: string) {
-    const queue = this.manager?.get(id);
-    if (queue) {
-      cancelSwap(queue);
-    }
-  }
-
-  private getCurrentStepInfo(swap: PendingSwap) {
-    const currentStep = getCurrentStep(swap);
-    return {
-      step: currentStep,
-      wallet: currentStep ? getRelatedWalletOrNull(swap, currentStep) : null,
-      network: currentStep
-        ? getCurrentNamespaceOfOrNull(swap, currentStep)?.network
-        : null,
-    };
+  public async cancel(id: string) {
+    await sdk().cancel(id);
   }
 }

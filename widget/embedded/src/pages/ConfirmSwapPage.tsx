@@ -4,7 +4,6 @@ import type {
 } from '../hooks/useConfirmSwap/useConfirmSwap.types';
 
 import { i18n } from '@lingui/core';
-import { useManager } from '@rango-dev/queue-manager-react';
 import {
   Alert,
   Button,
@@ -25,6 +24,7 @@ import { QuoteWarningsAndErrors } from '../components/QuoteWarningsAndErrors';
 import { navigationRoutes } from '../constants/navigationRoutes';
 import { QuoteInfo } from '../containers/QuoteInfo';
 import { useConfirmSwap } from '../hooks/useConfirmSwap';
+import { sdk } from '../services/httpService';
 import { useAppStore } from '../store/AppStore';
 import { useQuoteStore } from '../store/quote';
 import { useUiStore } from '../store/ui';
@@ -82,7 +82,6 @@ export function ConfirmSwapPage() {
   const { isActiveTab } = useUiStore();
   const disabledLiquiditySources = useAppStore().getDisabledLiquiditySources();
   const prevDisabledLiquiditySources = useRef(disabledLiquiditySources);
-  const { manager } = useManager();
   const {
     fetch: confirmSwap,
     loading: fetchingConfirmationQuote,
@@ -109,13 +108,11 @@ export function ConfirmSwapPage() {
   const addNewSwap = async () => {
     if (confirmSwapResult.swap && quoteWalletsConfirmed) {
       try {
-        await manager?.create(
-          'swap',
-          { swapDetails: confirmSwapResult.swap },
-          { id: confirmSwapResult.swap.requestId }
-        );
+        const { requestId, options } = confirmSwapResult.swap;
+        // The same client that ran confirm, so the confirmed quote is in its cache.
+        await sdk().execute(requestId, options);
 
-        const swap_url = `../${navigationRoutes.swaps}/${confirmSwapResult.swap.requestId}`;
+        const swap_url = `../${navigationRoutes.swaps}/${requestId}`;
         navigate(swap_url, {
           replace: true,
         });

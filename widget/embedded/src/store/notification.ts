@@ -1,6 +1,6 @@
 import type { StepEventData } from '../types';
 import type { Notification } from '../types/notification';
-import type { PendingSwapWithQueueID } from '@rango-dev/queue-manager-rango-preset';
+import type { HistoryItem } from '@rango-dev/sdk';
 
 import { create } from 'zustand';
 import { persist, subscribeWithSelector } from 'zustand/middleware';
@@ -15,7 +15,7 @@ export interface NotificationState {
   setNotification: (data: StepEventData) => void;
   removeNotification: (requestId: Notification['requestId']) => void;
   getNotifications: () => Notification[];
-  syncNotifications: (swaps: PendingSwapWithQueueID[]) => void;
+  syncNotifications: (items: HistoryItem[]) => void;
   clearNotifications: () => void;
 }
 
@@ -84,14 +84,15 @@ export const useNotificationStore = createSelectors(
               })
             : [];
         },
-        syncNotifications: (swaps) => {
+        syncNotifications: (items) => {
           const { isSynced, notifications } = get();
 
           if (!isSynced) {
             const nextNotifications: Notification[] = [];
             notifications.forEach((notification) => {
-              const swapExist = swaps.some(
-                (swap) => swap.swap.requestId === notification.requestId
+              // A Swap's queue id is its confirmed quote's request id.
+              const swapExist = items.some(
+                ({ _queue }) => _queue.id === notification.requestId
               );
               if (swapExist) {
                 nextNotifications.push(notification);
