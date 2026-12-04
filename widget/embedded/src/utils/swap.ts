@@ -8,7 +8,7 @@ import type {
   Wallet,
 } from '../types';
 import type { WalletType } from '@hub3js/core';
-import type { AnySdkError } from '@rango-dev/sdk';
+import type { AnySdkError, RouteEvent, StepEvent } from '@rango-dev/sdk';
 import type { ExtendedWalletInfo } from '@rango-dev/wallets-react';
 import type {
   BestRouteRequest,
@@ -20,12 +20,7 @@ import type {
 import type { PendingSwap, PendingSwapStep } from 'rango-types';
 
 import { i18n } from '@lingui/core';
-import {
-  getRelatedWalletOrNull,
-  type RouteEvent,
-  RouteEventType,
-  type StepEvent,
-} from '@rango-dev/queue-manager-rango-preset';
+import { getRelatedWalletOrNull } from '@rango-dev/queue-manager-rango-preset';
 import BigNumber from 'bignumber.js';
 import { PendingSwapNetworkStatus } from 'rango-types';
 
@@ -464,8 +459,5 @@ export function isTokensIdentical(tokenA: Token, tokenB: Token) {
 }
 
 export function isSwapFinished(event: RouteEvent | StepEvent) {
-  return (
-    event.type === RouteEventType.FAILED ||
-    event.type === RouteEventType.SUCCEEDED
-  );
+  return event.type === 'failed' || event.type === 'succeeded';
 }

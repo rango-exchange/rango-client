@@ -1,26 +1,24 @@
-import {
-  type Route,
-  type RouteEvent,
-  type Step,
-  type StepEvent,
-} from '@rango-dev/queue-manager-rango-preset';
+import type { StepEvent } from '@rango-dev/sdk';
+import type { Asset } from 'rango-types';
+
+type NotificationAsset = Pick<Asset, 'blockchain' | 'symbol' | 'address'>;
 
 type NotificationRoute = {
   creationTime: number;
-  from: {
-    blockchain: Step['fromBlockchain'];
-    symbol: Step['fromSymbol'];
-    address: Step['fromSymbolAddress'];
-  };
-  to: {
-    blockchain: Step['toBlockchain'];
-    symbol: Step['toSymbol'];
-    address: Step['toSymbolAddress'];
-  };
+  from: NotificationAsset;
+  to: NotificationAsset;
 };
 
-export type Notification = Pick<Route, 'requestId'> & {
-  event: RouteEvent | StepEvent;
+export type NotificationSeverity = 'error' | 'success' | 'warning' | 'info';
+
+export type NotificationMessage = {
+  message: string;
+  messageSeverity: NotificationSeverity;
+};
+
+export type Notification = {
+  requestId: string;
+  event: StepEvent & NotificationMessage;
   creationTime: number;
   route: NotificationRoute;
 };

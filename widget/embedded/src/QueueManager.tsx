@@ -15,7 +15,6 @@ import { useWallets } from '@rango-dev/wallets-react';
 import { isEvmBlockchain } from 'rango-types';
 import React, { useMemo } from 'react';
 
-import { eventEmitter } from './services/eventEmitter';
 import { useSdkWallets } from './services/sdkWallets';
 import { useAppStore } from './store/AppStore';
 import { useUiStore } from './store/ui';
@@ -38,8 +37,9 @@ function QueueManager(props: PropsWithChildren<{ apiKey?: string }>) {
     return makeQueueDefinition({
       API_KEY: props.apiKey || getConfig('API_KEY'),
       BASE_URL: getConfig('BASE_URL'),
+      // The SDK emits the swap events now; the old engine's shapes no longer reach the widget emitter.
       emitter: {
-        emit: eventEmitter.emit,
+        emit: () => undefined,
       },
     });
   }, [props.apiKey]);

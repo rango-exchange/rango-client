@@ -1,11 +1,7 @@
 import type { SelectedQuote } from './quote';
-import type {
-  RouteEventData,
-  StepEventData,
-} from '@rango-dev/queue-manager-rango-preset';
+import type { ExecutionEvents } from '@rango-dev/sdk';
 import type { WalletEventData } from '@rango-dev/wallets-react';
 
-import { WidgetEvents as QueueManagerEvents } from '@rango-dev/queue-manager-rango-preset';
 import { WalletEventChannel } from '@rango-dev/wallets-react';
 
 type EventData<
@@ -221,17 +217,19 @@ export type UiEventData =
   | EventData<UiEventTypes.SWAP_CANCELLED, SwapCancelledEventPayload>;
 
 export enum WidgetEvents {
-  RouteEvent = QueueManagerEvents.RouteEvent,
-  StepEvent = QueueManagerEvents.StepEvent,
+  RouteEvent = 'routeEvent',
+  StepEvent = 'stepEvent',
   QuoteEvent = 'quoteEvent',
   // `isolatedModules` rejects a bare const reference in an enum initializer (TS18055).
   WalletEvent = `${WalletEventChannel}`,
   UiEvent = 'uiEvent',
 }
 
-export type Events = {
-  [WidgetEvents.RouteEvent]: RouteEventData;
-  [WidgetEvents.StepEvent]: StepEventData;
+export type RouteEventData = ExecutionEvents['routeEvent'];
+export type StepEventData = ExecutionEvents['stepEvent'];
+
+// The SDK emits its execution events on this emitter itself.
+export type Events = ExecutionEvents & {
   [WidgetEvents.QuoteEvent]: QuoteEventData;
   [WidgetEvents.WalletEvent]: WalletEventData;
   [WidgetEvents.UiEvent]: UiEventData;
@@ -239,12 +237,13 @@ export type Events = {
 
 declare type EventHandler<T = unknown> = (event: T) => void;
 
+// Hosts also get the SDK's `changed` (a `HistoryItem`) and `loaded` events.
 export type WidgetEventEmitter = {
-  on<Key extends WidgetEvents>(
+  on<Key extends keyof Events>(
     type: Key,
     handler: EventHandler<Events[Key]>
   ): void;
-  off<Key extends WidgetEvents>(
+  off<Key extends keyof Events>(
     type: Key,
     handler?: EventHandler<Events[Key]>
   ): void;

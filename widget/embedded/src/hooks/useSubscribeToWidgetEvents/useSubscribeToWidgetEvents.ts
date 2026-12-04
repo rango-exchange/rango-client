@@ -1,18 +1,13 @@
-import type { ConnectedWallet, RouteEventData, StepEventData } from '../..';
+import type { ConnectedWallet } from '../..';
+import type { StepEventData } from '../../types';
 import type { Asset } from 'rango-types';
 
-import {
-  isApprovalTX,
-  RouteEventType,
-  StepEventType,
-  StepExecutionEventStatus,
-  WidgetEvents,
-} from '@rango-dev/queue-manager-rango-preset';
 import { useEffect } from 'react';
 
 import { eventEmitter } from '../../services/eventEmitter';
 import { useAppStore } from '../../store/AppStore';
 import { useNotificationStore } from '../../store/notification';
+import { WidgetEvents } from '../../types';
 
 export function useSubscribeToWidgetEvents() {
   const setNotification = useNotificationStore.use.setNotification();
@@ -24,57 +19,57 @@ export function useSubscribeToWidgetEvents() {
 
   useEffect(() => {
     const handleStepEvent = (widgetEvent: StepEventData) => {
-      const { event, step, route } = widgetEvent;
+      const { event, step, transactionId, view } = widgetEvent;
+      const confirmedQuote = view._storage.data;
+      const swap = confirmedQuote.result.swaps[step - 1];
+      const transaction = transactionId
+        ? view._storage.transactions[transactionId]
+        : undefined;
 
       /**
        * Determine if we should refetch balances:
-       * - When a transaction is sent (TX_SENT) and it's not an approval transaction.
+       * - When a transaction is sent and it's not a prerequisite (an approval or a trustline).
        * - When a step succeeds.
        */
       const shouldRefetchBalance =
-        (event.type === StepEventType.TX_EXECUTION &&
-          event.status === StepExecutionEventStatus.TX_SENT &&
-          !isApprovalTX(step)) ||
-        event.type === StepEventType.SUCCEEDED;
+        (event.type === 'tx_execution' &&
+          event.status === 'tx_sent' &&
+          transaction?.data.type !== 'prerequisite') ||
+        event.type === 'succeeded';
 
-      if (shouldRefetchBalance) {
+      if (swap && shouldRefetchBalance) {
+        const fromBlockchain = swap.from.blockchain;
+        const toBlockchain = swap.to.blockchain;
         const fetchBalanceAccounts: ConnectedWallet[] = [];
 
         /**
-         * Identify the wallet corresponding to the `from` blockchain and match it with a connected wallet.
-         * If found, add it to the balance fetch list.
+         * Find the connected wallet the confirmed quote selected for a blockchain:
+         * the same wallet ID, address and chain.
          */
-        const fromWallet = route.wallets[step?.fromBlockchain];
-        if (fromWallet) {
-          const fromAccount = connectedWallets.find(
+        const findSelectedAccount = (blockchain: string) => {
+          const selectedWallet = confirmedQuote.selectedWallets[blockchain];
+          if (!selectedWallet) {
+            return undefined;
+          }
+          return connectedWallets.find(
             (connectedWallet) =>
               connectedWallet.address?.toLocaleLowerCase() ===
-                fromWallet.address?.toLocaleLowerCase() &&
-              connectedWallet.walletType === fromWallet.walletType &&
-              connectedWallet.chain === step?.fromBlockchain
+                selectedWallet.address?.toLocaleLowerCase() &&
+              connectedWallet.walletType === selectedWallet.walletId &&
+              connectedWallet.chain === blockchain
           );
-          if (fromAccount) {
-            fetchBalanceAccounts.push(fromAccount);
-          }
+        };
+
+        const fromAccount = findSelectedAccount(fromBlockchain);
+        if (fromAccount) {
+          fetchBalanceAccounts.push(fromAccount);
         }
 
-        /**
-         * If the transaction is cross-chain (`fromBlockchain !== toBlockchain`),
-         * find and add the `to` blockchain wallet to the balance fetch list.
-         */
-        if (step?.fromBlockchain !== step?.toBlockchain) {
-          const toWallet = route.wallets[step?.toBlockchain];
-          if (toWallet) {
-            const toAccount = connectedWallets.find(
-              (connectedWallet) =>
-                connectedWallet.address?.toLocaleLowerCase() ===
-                  toWallet.address?.toLocaleLowerCase() &&
-                connectedWallet.walletType === toWallet.walletType &&
-                connectedWallet.chain === step?.toBlockchain
-            );
-            if (toAccount) {
-              fetchBalanceAccounts.push(toAccount);
-            }
+        // For a cross-chain swap, refresh the `to` blockchain's wallet too.
+        if (fromBlockchain !== toBlockchain) {
+          const toAccount = findSelectedAccount(toBlockchain);
+          if (toAccount) {
+            fetchBalanceAccounts.push(toAccount);
           }
         }
 
@@ -82,14 +77,14 @@ export function useSubscribeToWidgetEvents() {
           const customTokens = getCustomTokens();
           const stepAssets: Asset[] = [
             {
-              blockchain: step.fromBlockchain,
-              address: step.fromSymbolAddress,
-              symbol: step.fromSymbol,
+              blockchain: fromBlockchain,
+              address: swap.from.address,
+              symbol: swap.from.symbol,
             },
             {
-              blockchain: step.toBlockchain,
-              address: step.toSymbolAddress,
-              symbol: step.toSymbol,
+              blockchain: toBlockchain,
+              address: swap.to.address,
+              symbol: swap.to.symbol,
             },
           ];
           const selectedCustomTokens = stepAssets.filter((asset) =>
@@ -110,25 +105,9 @@ export function useSubscribeToWidgetEvents() {
         }
       }
 
-      setNotification(event, route);
+      setNotification(widgetEvent);
     };
     eventEmitter.on(WidgetEvents.StepEvent, handleStepEvent);
     return () => eventEmitter.off(WidgetEvents.StepEvent, handleStepEvent);
   }, [eventEmitter, connectedWallets]);
-
-  useEffect(() => {
-    const handleRouteEvent = (widgetEvent: RouteEventData) => {
-      const { event, route } = widgetEvent;
-
-      if (
-        event.type === RouteEventType.FAILED ||
-        event.type === RouteEventType.SUCCEEDED
-      ) {
-        setNotification(event, route);
-      }
-    };
-    eventEmitter.on(WidgetEvents.RouteEvent, handleRouteEvent);
-
-    return () => eventEmitter.off(WidgetEvents.RouteEvent, handleRouteEvent);
-  }, [eventEmitter]);
 }

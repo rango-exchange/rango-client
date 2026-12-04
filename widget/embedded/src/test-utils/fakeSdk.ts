@@ -1,8 +1,12 @@
 import type {
   AnySdkError,
+  ExecutionTransaction,
+  HistoryItem,
   QuoteEntry,
   QuoteResult,
   QuotesResult,
+  Route,
+  SelectedWallets,
 } from '@rango-dev/sdk';
 import type { SwapResult } from 'rango-sdk';
 
@@ -162,5 +166,82 @@ export function createConfirmResult(params: QuoteParams): QuoteResult {
   return {
     data,
     metadata: { requestId: metadata.requestId, traceId: null, warnings: [] },
+  };
+}
+
+type TransactionParams = {
+  step: number;
+  type: ExecutionTransaction['data']['type'];
+  status?: ExecutionTransaction['execution']['status'];
+  outputAmount?: string;
+};
+
+/** A stored transaction entry: a step's main `tx` or one of its prerequisites, with only what a test reads. */
+export function createTransaction(
+  params: TransactionParams
+): ExecutionTransaction {
+  const { step, type, status = 'not_started', outputAmount } = params;
+  return {
+    data: { type, value: {} } as ExecutionTransaction['data'],
+    step,
+    execution: {
+      status,
+      result: {
+        walletResult: null,
+        checkResult:
+          outputAmount === undefined
+            ? null
+            : { outputAmount, explorerUrl: [], diagnosisUrl: null },
+      },
+    },
+  };
+}
+
+type HistoryItemParams = QuoteParams & {
+  selectedWallets?: SelectedWallets;
+  transactions?: HistoryItem['_storage']['transactions'];
+  status?: HistoryItem['_queue']['status'];
+  createdAt?: number;
+};
+
+/** A stored execution as `history` and the events return it, its confirmed quote built like `createQuoteEntry`'s. */
+export function createHistoryItem(params: HistoryItemParams): HistoryItem {
+  const { data } = createQuoteEntry(params);
+  const { requestAmount, swaps, outputAmount } = data as unknown as {
+    requestAmount: string;
+    swaps: SwapResult[];
+    outputAmount: string | null;
+  };
+  const route = {
+    requestId: params.requestId,
+    resultType: 'OK',
+    result: { requestAmount, outputAmount, swaps, resultType: 'OK' },
+    validationStatus: null,
+    walletNotSupportingFromBlockchain: false,
+    missingBlockchains: [],
+    selectedWallets: params.selectedWallets ?? {},
+    slippage: '1',
+  } as unknown as Route;
+  return {
+    _storage: {
+      data: route,
+      options: {
+        transactionOptions: {
+          slippage: '1',
+          validations: { balance: true, fee: true },
+        },
+        swapMode: 'swap',
+      },
+      transactions: params.transactions ?? {},
+      finishedSwapSteps: 0,
+      failure: null,
+      finishedAt: null,
+    },
+    _queue: {
+      id: params.requestId,
+      createdAt: params.createdAt ?? 0,
+      status: params.status ?? 'RUNNING',
+      blocked: null,
+    },
   };
 }

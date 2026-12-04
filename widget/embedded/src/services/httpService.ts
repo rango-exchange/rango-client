@@ -3,6 +3,7 @@ import { RangoClient } from 'rango-sdk';
 
 import { getConfig } from '../utils/configs';
 
+import { eventEmitter } from './eventEmitter';
 import { getWallet } from './sdkWallets';
 
 let rango: RangoClient | undefined = undefined;
@@ -21,7 +22,7 @@ export const sdk = () => {
     sdkClient = new SdkClient({
       apiKey: getConfig('API_KEY'),
       baseUrl: getConfig('BASE_URL') || undefined,
-      execution: { getWallet, pauseOnStart: true },
+      execution: { getWallet, emitter: eventEmitter, pauseOnStart: true },
     });
   }
   return sdkClient;

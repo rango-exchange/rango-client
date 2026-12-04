@@ -1,20 +1,18 @@
+import type { StepEventData } from '../types';
 import type { Notification } from '../types/notification';
+import type { PendingSwapWithQueueID } from '@rango-dev/queue-manager-rango-preset';
 
-import {
-  type PendingSwapWithQueueID,
-  type Route,
-  type RouteEvent,
-  type StepEvent,
-} from '@rango-dev/queue-manager-rango-preset';
 import { create } from 'zustand';
 import { persist, subscribeWithSelector } from 'zustand/middleware';
+
+import { getStepEventMessage } from '../utils/notifications';
 
 import createSelectors from './selectors';
 
 export interface NotificationState {
   isSynced: boolean;
   notifications: Notification[];
-  setNotification: (event: RouteEvent | StepEvent, route: Route) => void;
+  setNotification: (data: StepEventData) => void;
   removeNotification: (requestId: Notification['requestId']) => void;
   getNotifications: () => Notification[];
   syncNotifications: (swaps: PendingSwapWithQueueID[]) => void;
@@ -27,33 +25,35 @@ export const useNotificationStore = createSelectors(
       subscribeWithSelector((set, get) => ({
         isSynced: false,
         notifications: [],
-        setNotification: (event, route) => {
-          const fromStep = route.steps[0];
-          const toStep = route.steps[route.steps.length - 1];
-          if (!fromStep || !toStep) {
+        setNotification: (data) => {
+          const { view } = data;
+          const { requestId, result } = view._storage.data;
+          const fromSwap = result.swaps[0];
+          const toSwap = result.swaps[result.swaps.length - 1];
+          if (!fromSwap || !toSwap) {
             return;
           }
           const notification: Notification = {
-            event,
+            event: { ...data.event, ...getStepEventMessage(data) },
             creationTime: Date.now(),
-            requestId: route.requestId,
+            requestId,
             route: {
-              creationTime: parseInt(route.creationTime),
+              creationTime: view._queue.createdAt,
               from: {
-                blockchain: fromStep.fromBlockchain,
-                address: fromStep.fromSymbolAddress,
-                symbol: fromStep.fromSymbol,
+                blockchain: fromSwap.from.blockchain,
+                address: fromSwap.from.address,
+                symbol: fromSwap.from.symbol,
               },
               to: {
-                blockchain: toStep.toBlockchain,
-                address: toStep.toSymbolAddress,
-                symbol: toStep.toSymbol,
+                blockchain: toSwap.to.blockchain,
+                address: toSwap.to.address,
+                symbol: toSwap.to.symbol,
               },
             },
           };
 
           const excludedList = get().notifications.filter(
-            (notificationItem) => notificationItem.requestId !== route.requestId
+            (notificationItem) => notificationItem.requestId !== requestId
           );
 
           set(() => ({
@@ -108,26 +108,11 @@ export const useNotificationStore = createSelectors(
         name: 'notification',
         skipHydration: true,
         partialize: ({ isSynced, ...otherProps }) => otherProps,
-        version: 1,
+        version: 2,
         migrate: (persistedState, version) => {
-          if (version === 0) {
-            /**
-             * Eliminate the persistence of read notifications,
-             * and remove the "read" flag from other notifications to align with the current modifications in the notification store structure.
-             */
-            const oldNotifications = (
-              persistedState as {
-                notifications: (Notification & { read: boolean })[];
-              }
-            ).notifications;
-
-            (persistedState as NotificationState).notifications =
-              oldNotifications
-                .filter(
-                  (notification: Notification & { read: boolean }) =>
-                    !notification.read
-                )
-                .map(({ read, ...otherProps }) => otherProps);
+          // TODO(review): v1 held queue-manager `PendingSwap` events and v2 holds SDK events; old ones are dropped rather than mapped. Check this.
+          if (version < 2) {
+            return { notifications: [] } as unknown as NotificationState;
           }
 
           return persistedState as NotificationState;

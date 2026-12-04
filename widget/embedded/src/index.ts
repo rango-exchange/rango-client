@@ -4,6 +4,8 @@ import type { ConnectedWallet } from './store/slices/wallets';
 import type {
   BlockchainAndTokenConfig,
   QuoteEventData,
+  RouteEventData,
+  StepEventData,
   Tokens,
   UiEventData,
   WalletInfoWithExtra,
@@ -17,8 +19,6 @@ import type { WalletType } from '@hub3js/core';
 import type {
   PendingSwapWithQueueID,
   Route,
-  RouteEvent,
-  RouteEventData,
   RouteExecutionEvents,
   RouteFailedEvent,
   RouteStartedEvent,
@@ -26,8 +26,6 @@ import type {
   Step,
   StepApprovalTxSucceededEvent,
   StepCheckStatusEvent,
-  StepEvent,
-  StepEventData,
   StepFailedEvent,
   StepOutputRevealedEvent,
   StepStartedEvent,
@@ -35,6 +33,7 @@ import type {
   StepTxExecutionBlockedEvent,
   StepTxExecutionUpdatedEvent,
 } from '@rango-dev/queue-manager-rango-preset';
+import type { ExecutionEvents, RouteEvent, StepEvent } from '@rango-dev/sdk';
 import type {
   EventHandler as HandleWalletsUpdate,
   ProviderInterface,
@@ -114,6 +113,7 @@ export type {
   RouteEventData,
   StepEvent,
   StepEventData,
+  ExecutionEvents,
   Route,
   Step,
   RouteStartedEvent,
