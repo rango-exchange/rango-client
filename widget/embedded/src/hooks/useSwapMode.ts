@@ -1,7 +1,9 @@
 import { createContext, useContext } from 'react';
 
+export type SwapMode = 'swap' | 'refuel';
+
 type SwapModeContextType = {
-  swapMode: 'swap' | 'refuel';
+  swapMode: SwapMode;
   isMultiMode: boolean;
 };
 
@@ -11,7 +13,7 @@ export const SwapModeContext = createContext<SwapModeContextType>({
 });
 
 export function useSwapMode(): {
-  swapMode: 'swap' | 'refuel';
+  swapMode: SwapMode;
   isMultiMode: boolean;
 } {
   const { swapMode, isMultiMode } = useContext(SwapModeContext);

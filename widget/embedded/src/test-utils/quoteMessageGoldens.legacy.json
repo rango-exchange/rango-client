@@ -1,0 +1,509 @@
+{
+  "quotes": {
+    "highValueLoss": [
+      {
+        "requestId": "hvl-high",
+        "error": null,
+        "warning": {
+          "type": 0,
+          "inputUsdValue": "3000",
+          "outputUsdValue": "2000",
+          "priceImpact": -33.333333333333336,
+          "totalFee": "6",
+          "warningLevel": "high"
+        }
+      },
+      {
+        "requestId": "hvl-low",
+        "error": null,
+        "warning": {
+          "type": 0,
+          "inputUsdValue": "3000",
+          "outputUsdValue": "2800",
+          "priceImpact": -6.666666666666667,
+          "totalFee": "6",
+          "warningLevel": "low"
+        }
+      }
+    ],
+    "unknownPrice": [
+      {
+        "requestId": "no-price",
+        "error": null,
+        "warning": {
+          "type": 1
+        }
+      }
+    ],
+    "insufficientSlippage": [
+      {
+        "requestId": "slippage-low",
+        "error": null,
+        "warning": {
+          "type": 2,
+          "recommendedSlippages": {
+            "0": "3",
+            "2": "2"
+          },
+          "minRequiredSlippage": "3"
+        }
+      }
+    ],
+    "highSlippage": [
+      {
+        "requestId": "slippage-high",
+        "error": null,
+        "warning": {
+          "type": 3,
+          "slippage": "10"
+        }
+      }
+    ],
+    "unknownSlippage": [
+      {
+        "requestId": "slippage-unknown",
+        "error": {
+          "type": 4,
+          "recommendedSlippages": {
+            "1": "4",
+            "2": "6"
+          },
+          "minRequiredSlippage": "6"
+        },
+        "warning": {
+          "type": 2,
+          "recommendedSlippages": {
+            "1": "4",
+            "2": "6"
+          },
+          "minRequiredSlippage": "6"
+        }
+      }
+    ],
+    "bridgeLimits": [
+      {
+        "requestId": "min-inclusive",
+        "error": {
+          "type": 3,
+          "swap": {
+            "swapperId": "swapper",
+            "swapperLogo": "",
+            "swapperType": "BRIDGE",
+            "from": {
+              "blockchain": "ETH",
+              "symbol": "ETH",
+              "address": null,
+              "logo": "",
+              "blockchainLogo": "",
+              "decimals": 18,
+              "usdPrice": 3000
+            },
+            "to": {
+              "blockchain": "ETH",
+              "symbol": "USDT",
+              "address": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+              "logo": "",
+              "blockchainLogo": "",
+              "decimals": 18,
+              "usdPrice": 1
+            },
+            "fromAmount": "1",
+            "fromAmountPrecision": null,
+            "fromAmountMinValue": "1.5",
+            "fromAmountMaxValue": null,
+            "fromAmountRestrictionType": "INCLUSIVE",
+            "toAmount": "1",
+            "fee": [
+              {
+                "asset": {
+                  "blockchain": "ETH",
+                  "symbol": "ETH",
+                  "address": null
+                },
+                "expenseType": "FROM_SOURCE_WALLET",
+                "amount": "0.002",
+                "name": "Network Fee",
+                "meta": null,
+                "price": 2500
+              }
+            ],
+            "estimatedTimeInSeconds": 60,
+            "swapChainType": "INTER_CHAIN",
+            "routes": null,
+            "recommendedSlippage": null,
+            "warnings": [],
+            "timeStatSeconds": null,
+            "includesDestinationTx": false,
+            "maxRequiredSign": 1,
+            "isWrapped": false
+          },
+          "recommendation": "Bridge Limit Error: Please increase your amount.",
+          "fromAmountRangeError": "Required: >= 1.5 ETH"
+        },
+        "warning": null
+      },
+      {
+        "requestId": "min-exclusive",
+        "error": {
+          "type": 3,
+          "swap": {
+            "swapperId": "swapper",
+            "swapperLogo": "",
+            "swapperType": "BRIDGE",
+            "from": {
+              "blockchain": "ETH",
+              "symbol": "ETH",
+              "address": null,
+              "logo": "",
+              "blockchainLogo": "",
+              "decimals": 18,
+              "usdPrice": 3000
+            },
+            "to": {
+              "blockchain": "ETH",
+              "symbol": "USDT",
+              "address": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+              "logo": "",
+              "blockchainLogo": "",
+              "decimals": 18,
+              "usdPrice": 1
+            },
+            "fromAmount": "1",
+            "fromAmountPrecision": null,
+            "fromAmountMinValue": "1",
+            "fromAmountMaxValue": null,
+            "fromAmountRestrictionType": "EXCLUSIVE",
+            "toAmount": "1",
+            "fee": [
+              {
+                "asset": {
+                  "blockchain": "ETH",
+                  "symbol": "ETH",
+                  "address": null
+                },
+                "expenseType": "FROM_SOURCE_WALLET",
+                "amount": "0.002",
+                "name": "Network Fee",
+                "meta": null,
+                "price": 2500
+              }
+            ],
+            "estimatedTimeInSeconds": 60,
+            "swapChainType": "INTER_CHAIN",
+            "routes": null,
+            "recommendedSlippage": null,
+            "warnings": [],
+            "timeStatSeconds": null,
+            "includesDestinationTx": false,
+            "maxRequiredSign": 1,
+            "isWrapped": false
+          },
+          "recommendation": "Bridge Limit Error: Please increase your amount.",
+          "fromAmountRangeError": "Required: > 1 ETH"
+        },
+        "warning": null
+      },
+      {
+        "requestId": "max-inclusive",
+        "error": {
+          "type": 3,
+          "swap": {
+            "swapperId": "swapper",
+            "swapperLogo": "",
+            "swapperType": "BRIDGE",
+            "from": {
+              "blockchain": "ETH",
+              "symbol": "ETH",
+              "address": null,
+              "logo": "",
+              "blockchainLogo": "",
+              "decimals": 18,
+              "usdPrice": 3000
+            },
+            "to": {
+              "blockchain": "ETH",
+              "symbol": "USDT",
+              "address": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+              "logo": "",
+              "blockchainLogo": "",
+              "decimals": 18,
+              "usdPrice": 1
+            },
+            "fromAmount": "1",
+            "fromAmountPrecision": null,
+            "fromAmountMinValue": null,
+            "fromAmountMaxValue": "0.123456789",
+            "fromAmountRestrictionType": "INCLUSIVE",
+            "toAmount": "1",
+            "fee": [
+              {
+                "asset": {
+                  "blockchain": "ETH",
+                  "symbol": "ETH",
+                  "address": null
+                },
+                "expenseType": "FROM_SOURCE_WALLET",
+                "amount": "0.002",
+                "name": "Network Fee",
+                "meta": null,
+                "price": 2500
+              }
+            ],
+            "estimatedTimeInSeconds": 60,
+            "swapChainType": "INTER_CHAIN",
+            "routes": null,
+            "recommendedSlippage": null,
+            "warnings": [],
+            "timeStatSeconds": null,
+            "includesDestinationTx": false,
+            "maxRequiredSign": 1,
+            "isWrapped": false
+          },
+          "recommendation": "Bridge Limit Error: Please decrease your amount.",
+          "fromAmountRangeError": "Required: <= 0.123456 ETH"
+        },
+        "warning": null
+      },
+      {
+        "requestId": "max-exclusive",
+        "error": {
+          "type": 3,
+          "swap": {
+            "swapperId": "swapper",
+            "swapperLogo": "",
+            "swapperType": "BRIDGE",
+            "from": {
+              "blockchain": "ETH",
+              "symbol": "ETH",
+              "address": null,
+              "logo": "",
+              "blockchainLogo": "",
+              "decimals": 18,
+              "usdPrice": 3000
+            },
+            "to": {
+              "blockchain": "ETH",
+              "symbol": "USDT",
+              "address": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+              "logo": "",
+              "blockchainLogo": "",
+              "decimals": 18,
+              "usdPrice": 1
+            },
+            "fromAmount": "1",
+            "fromAmountPrecision": null,
+            "fromAmountMinValue": null,
+            "fromAmountMaxValue": "1",
+            "fromAmountRestrictionType": "EXCLUSIVE",
+            "toAmount": "1",
+            "fee": [
+              {
+                "asset": {
+                  "blockchain": "ETH",
+                  "symbol": "ETH",
+                  "address": null
+                },
+                "expenseType": "FROM_SOURCE_WALLET",
+                "amount": "0.002",
+                "name": "Network Fee",
+                "meta": null,
+                "price": 2500
+              }
+            ],
+            "estimatedTimeInSeconds": 60,
+            "swapChainType": "INTER_CHAIN",
+            "routes": null,
+            "recommendedSlippage": null,
+            "warnings": [],
+            "timeStatSeconds": null,
+            "includesDestinationTx": false,
+            "maxRequiredSign": 1,
+            "isWrapped": false
+          },
+          "recommendation": "Bridge Limit Error: Please decrease your amount.",
+          "fromAmountRangeError": "Required: < 1 ETH"
+        },
+        "warning": null
+      }
+    ],
+    "zeroSwap": [
+      {
+        "requestId": "zero-swap",
+        "error": null,
+        "warning": {
+          "type": 1
+        }
+      },
+      {
+        "requestId": "ok",
+        "error": null,
+        "warning": null
+      }
+    ],
+    "allErrored": [
+      {
+        "requestId": "over-max",
+        "error": {
+          "type": 3,
+          "swap": {
+            "swapperId": "swapper",
+            "swapperLogo": "",
+            "swapperType": "BRIDGE",
+            "from": {
+              "blockchain": "ETH",
+              "symbol": "ETH",
+              "address": null,
+              "logo": "",
+              "blockchainLogo": "",
+              "decimals": 18,
+              "usdPrice": 3000
+            },
+            "to": {
+              "blockchain": "ETH",
+              "symbol": "USDT",
+              "address": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+              "logo": "",
+              "blockchainLogo": "",
+              "decimals": 18,
+              "usdPrice": 1
+            },
+            "fromAmount": "1",
+            "fromAmountPrecision": null,
+            "fromAmountMinValue": null,
+            "fromAmountMaxValue": "0.5",
+            "fromAmountRestrictionType": "INCLUSIVE",
+            "toAmount": "1",
+            "fee": [
+              {
+                "asset": {
+                  "blockchain": "ETH",
+                  "symbol": "ETH",
+                  "address": null
+                },
+                "expenseType": "FROM_SOURCE_WALLET",
+                "amount": "0.002",
+                "name": "Network Fee",
+                "meta": null,
+                "price": 2500
+              }
+            ],
+            "estimatedTimeInSeconds": 60,
+            "swapChainType": "INTER_CHAIN",
+            "routes": null,
+            "recommendedSlippage": null,
+            "warnings": [],
+            "timeStatSeconds": null,
+            "includesDestinationTx": false,
+            "maxRequiredSign": 1,
+            "isWrapped": false
+          },
+          "recommendation": "Bridge Limit Error: Please decrease your amount.",
+          "fromAmountRangeError": "Required: <= 0.5 ETH"
+        },
+        "warning": null
+      },
+      {
+        "requestId": "under-min",
+        "error": {
+          "type": 3,
+          "swap": {
+            "swapperId": "swapper",
+            "swapperLogo": "",
+            "swapperType": "BRIDGE",
+            "from": {
+              "blockchain": "ETH",
+              "symbol": "ETH",
+              "address": null,
+              "logo": "",
+              "blockchainLogo": "",
+              "decimals": 18,
+              "usdPrice": 3000
+            },
+            "to": {
+              "blockchain": "ETH",
+              "symbol": "USDT",
+              "address": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+              "logo": "",
+              "blockchainLogo": "",
+              "decimals": 18,
+              "usdPrice": 1
+            },
+            "fromAmount": "1",
+            "fromAmountPrecision": null,
+            "fromAmountMinValue": "2",
+            "fromAmountMaxValue": null,
+            "fromAmountRestrictionType": "INCLUSIVE",
+            "toAmount": "1",
+            "fee": [
+              {
+                "asset": {
+                  "blockchain": "ETH",
+                  "symbol": "ETH",
+                  "address": null
+                },
+                "expenseType": "FROM_SOURCE_WALLET",
+                "amount": "0.002",
+                "name": "Network Fee",
+                "meta": null,
+                "price": 2500
+              }
+            ],
+            "estimatedTimeInSeconds": 60,
+            "swapChainType": "INTER_CHAIN",
+            "routes": null,
+            "recommendedSlippage": null,
+            "warnings": [],
+            "timeStatSeconds": null,
+            "includesDestinationTx": false,
+            "maxRequiredSign": 1,
+            "isWrapped": false
+          },
+          "recommendation": "Bridge Limit Error: Please increase your amount.",
+          "fromAmountRangeError": "Required: >= 2 ETH"
+        },
+        "warning": null
+      }
+    ],
+    "sameId": [
+      {
+        "requestId": "duplicate",
+        "error": null,
+        "warning": {
+          "type": 0,
+          "inputUsdValue": "3000",
+          "outputUsdValue": "2000",
+          "priceImpact": -33.333333333333336,
+          "totalFee": "6",
+          "warningLevel": "high"
+        }
+      },
+      {
+        "requestId": "duplicate",
+        "error": null,
+        "warning": null
+      }
+    ]
+  },
+  "noResult": {
+    "type": 0,
+    "diagnosisMessage": "No route found for this amount."
+  },
+  "bodyError": {
+    "type": 0,
+    "diagnosisMessage": "The server could not route this request."
+  },
+  "confirm": {
+    "quote": {
+      "type": 4,
+      "usdValueChange": "-120",
+      "percentageChange": "-4"
+    },
+    "balance": {
+      "messages": [
+        "Needs ≈ 1.012 ETH for input and network fee, but you have 0.5 ETH in your Ethereum wallet.",
+        "Needs ≈ 25 USDT for swap, but you have 1.23456789 USDT in your Ethereum wallet.",
+        "Needs ≈ 0.003 BNB for network fee, but you have 0 BNB in your BNB Chain wallet."
+      ]
+    }
+  }
+}
