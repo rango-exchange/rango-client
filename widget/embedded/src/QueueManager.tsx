@@ -16,6 +16,7 @@ import { isEvmBlockchain } from 'rango-types';
 import React, { useMemo } from 'react';
 
 import { eventEmitter } from './services/eventEmitter';
+import { useSdkWallets } from './services/sdkWallets';
 import { useAppStore } from './store/AppStore';
 import { useUiStore } from './store/ui';
 import { getConfig } from './utils/configs';
@@ -23,6 +24,7 @@ import { tryRefineError } from './utils/errors';
 import { walletAndSupportedChainsNames } from './utils/wallets';
 
 function QueueManager(props: PropsWithChildren<{ apiKey?: string }>) {
+  useSdkWallets();
   const {
     getSigners,
     state,
