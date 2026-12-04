@@ -7,12 +7,10 @@ export const VERCEL_TOKEN = process.env.VERCEL_TOKEN;
 export const ENABLE_PREVIEW_DEPLOY = process.env.ENABLE_PREVIEW_DEPLOY;
 export const WIDGET_APP_PACKAGE_NAME = `${scope}/widget-app`;
 export const PLAYGROUND_PACKAGE_NAME = `${scope}/widget-playground`;
-const QUEUE_MANAGER_PACKAGE_NAME = `${scope}/queue-manager-demo`;
 const IFRAME_PACKAGE_NAME = `${scope}/widget-iframe`;
 export const EXCLUDED_PACKAGES = [IFRAME_PACKAGE_NAME];
 
 export const VERCEL_PACKAGES = {
-  [QUEUE_MANAGER_PACKAGE_NAME]: getEnvWithFallback('VERCEL_PROJECT_Q'),
   [PLAYGROUND_PACKAGE_NAME]: getEnvWithFallback('VERCEL_PROJECT_WIDGET_CONFIG'),
   [WIDGET_APP_PACKAGE_NAME]: getEnvWithFallback('VERCEL_PROJECT_WIDGET_APP'),
 };

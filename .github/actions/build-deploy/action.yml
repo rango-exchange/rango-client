@@ -19,9 +19,6 @@ inputs:
   VERCEL_PROJECT_WIDGET_APP:
     required: true
     type: string      
-  VERCEL_PROJECT_Q: 
-    required: true
-    type: string    
   ENABLE_PREVIEW_DEPLOY:
     type: boolean
     default: false  
@@ -61,6 +58,5 @@ runs:
         VERCEL_TOKEN: ${{ inputs.VERCEL_TOKEN }}
         VERCEL_PROJECT_WIDGET_CONFIG: ${{ inputs.VERCEL_PROJECT_WIDGET_CONFIG }}
         VERCEL_PROJECT_WIDGET_APP: ${{ inputs.VERCEL_PROJECT_WIDGET_APP }}
-        VERCEL_PROJECT_Q: ${{ inputs.VERCEL_PROJECT_Q }}
         ENABLE_PREVIEW_DEPLOY: ${{ inputs.ENABLE_PREVIEW_DEPLOY }}
 
