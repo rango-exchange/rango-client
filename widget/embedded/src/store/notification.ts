@@ -1,18 +1,21 @@
-import type { StepEventData } from '../types';
+import type { RouteEventData, StepEventData } from '../types';
 import type { Notification } from '../types/notification';
 import type { HistoryItem } from '@rango-dev/sdk';
 
 import { create } from 'zustand';
 import { persist, subscribeWithSelector } from 'zustand/middleware';
 
-import { getStepEventMessage } from '../utils/notifications';
+import {
+  getRouteEventMessage,
+  getStepEventMessage,
+} from '../utils/notifications';
 
 import createSelectors from './selectors';
 
 export interface NotificationState {
   isSynced: boolean;
   notifications: Notification[];
-  setNotification: (data: StepEventData) => void;
+  setNotification: (data: StepEventData | RouteEventData) => void;
   removeNotification: (requestId: Notification['requestId']) => void;
   getNotifications: () => Notification[];
   syncNotifications: (items: HistoryItem[]) => void;
@@ -34,7 +37,12 @@ export const useNotificationStore = createSelectors(
             return;
           }
           const notification: Notification = {
-            event: { ...data.event, ...getStepEventMessage(data) },
+            event: {
+              ...data.event,
+              ...('step' in data
+                ? getStepEventMessage(data)
+                : getRouteEventMessage(data)),
+            },
             creationTime: Date.now(),
             requestId,
             route: {

@@ -1,5 +1,5 @@
 import type { ConnectedWallet } from '../..';
-import type { StepEventData } from '../../types';
+import type { RouteEventData, StepEventData } from '../../types';
 import type { Asset } from 'rango-types';
 
 import { useEffect } from 'react';
@@ -110,4 +110,15 @@ export function useSubscribeToWidgetEvents() {
     eventEmitter.on(WidgetEvents.StepEvent, handleStepEvent);
     return () => eventEmitter.off(WidgetEvents.StepEvent, handleStepEvent);
   }, [eventEmitter, connectedWallets]);
+
+  useEffect(() => {
+    const handleRouteEvent = (widgetEvent: RouteEventData) => {
+      const { type } = widgetEvent.event;
+      if (type === 'failed' || type === 'succeeded') {
+        setNotification(widgetEvent);
+      }
+    };
+    eventEmitter.on(WidgetEvents.RouteEvent, handleRouteEvent);
+    return () => eventEmitter.off(WidgetEvents.RouteEvent, handleRouteEvent);
+  }, [eventEmitter]);
 }

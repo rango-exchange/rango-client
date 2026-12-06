@@ -1,7 +1,61 @@
-import type { StepEventData } from '../types';
+import type { RouteEventData, StepEventData } from '../types';
 import type { NotificationMessage } from '../types/notification';
+import type { ExecutionFailure } from '@rango-dev/sdk';
 
 import { i18n } from '@lingui/core';
+
+function getFailedMessage(
+  failure: ExecutionFailure | null
+): NotificationMessage {
+  return {
+    message: i18n.t({
+      id: 'Swap failed: {reason}',
+      values: {
+        reason:
+          failure?.detail ?? failure?.message ?? i18n.t('Reason is unknown'),
+      },
+    }),
+    messageSeverity: 'error',
+  };
+}
+
+/**
+ * The notification text of a swap's end (the SDK's `routeEvent`): what the
+ * swap's last step delivered when it succeeds, or why it failed.
+ */
+export function getRouteEventMessage(
+  data: RouteEventData
+): NotificationMessage {
+  const { event, view } = data;
+  const { data: route, transactions, failure } = view._storage;
+  const { swaps } = route.result;
+  const lastSwap = swaps[swaps.length - 1];
+
+  switch (event.type) {
+    case 'started':
+      return {
+        message: i18n.t('Swap process started'),
+        messageSeverity: 'success',
+      };
+    case 'succeeded': {
+      const outputAmount =
+        transactions[`s${swaps.length}`]?.execution.result.checkResult
+          ?.outputAmount ?? '';
+      const toAsset = lastSwap
+        ? `${lastSwap.to.blockchain}.${lastSwap.to.symbol}`
+        : '';
+      return {
+        message: i18n.t({
+          id: 'You received {outputAmount} {toAsset}, hooray!',
+          values: { outputAmount, toAsset },
+        }),
+        messageSeverity: 'success',
+      };
+    }
+    case 'failed':
+      return getFailedMessage(failure);
+  }
+}
 
 /** The notification text of an SDK step event, as the old swap engine worded it. */
 export function getStepEventMessage(data: StepEventData): NotificationMessage {
@@ -32,18 +86,7 @@ export function getStepEventMessage(data: StepEventData): NotificationMessage {
       };
     }
     case 'failed':
-      return {
-        message: i18n.t({
-          id: 'Swap failed: {reason}',
-          values: {
-            reason:
-              failure?.detail ??
-              failure?.message ??
-              i18n.t('Reason is unknown'),
-          },
-        }),
-        messageSeverity: 'error',
-      };
+      return getFailedMessage(failure);
     case 'tx_execution':
       if (event.status === 'create_tx') {
         return {

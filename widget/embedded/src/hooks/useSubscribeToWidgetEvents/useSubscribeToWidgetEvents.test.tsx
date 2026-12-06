@@ -1,5 +1,10 @@
 import type { ConnectedWallet } from '../../store/slices/wallets';
-import type { ExecutionEvents, StepEvent } from '@rango-dev/sdk';
+import type {
+  ExecutionEvents,
+  HistoryItem,
+  RouteEvent,
+  StepEvent,
+} from '@rango-dev/sdk';
 
 import { act } from '@testing-library/react';
 import React from 'react';
@@ -8,7 +13,7 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { eventEmitter } from '../../services/eventEmitter';
 import { useNotificationStore } from '../../store/notification';
 import { createHistoryItem, createTransaction } from '../../test-utils/fakeSdk';
-import { BNB, ETH, swap } from '../../test-utils/quoteMessageGoldens';
+import { BNB, ETH, swap, USDT } from '../../test-utils/quoteMessageGoldens';
 import { renderWithStores } from '../../test-utils/renderWithStores';
 import { WidgetEvents } from '../../types';
 
@@ -167,5 +172,109 @@ describe('notifications from step events', () => {
         },
       },
     ]);
+  });
+});
+
+describe('notifications from route events', () => {
+  // A two-step swap: ETH to BNB, then BNB to USDT.
+  const TWO_STEP_VIEW = createHistoryItem({
+    requestId: REQUEST_ID,
+    swaps: [swap({ from: ETH, to: BNB }), swap({ from: BNB, to: USDT })],
+    transactions: {
+      s1: createTransaction({ step: 1, type: 'tx', outputAmount: '0.5' }),
+      s2: createTransaction({ step: 2, type: 'tx', outputAmount: '42' }),
+    },
+    createdAt: CREATED_AT,
+  });
+
+  function emitRouteEvent(event: RouteEvent, view: HistoryItem) {
+    const payload: ExecutionEvents['routeEvent'] = { event, view };
+    act(() => eventEmitter.emit(WidgetEvents.RouteEvent, payload));
+  }
+
+  function emitTwoStepStepEvent(event: StepEvent, step: number) {
+    const payload: ExecutionEvents['stepEvent'] = {
+      event,
+      step,
+      transactionId: `s${step}`,
+      view: TWO_STEP_VIEW,
+    };
+    act(() => eventEmitter.emit(WidgetEvents.StepEvent, payload));
+  }
+
+  test('stores the last step output when the swap succeeds', () => {
+    renderSubscriber();
+
+    emitRouteEvent({ type: 'succeeded' }, TWO_STEP_VIEW);
+
+    const { notifications } = useNotificationStore.getState();
+    expect(notifications).toHaveLength(1);
+    expect(notifications[0]).toMatchObject({
+      requestId: REQUEST_ID,
+      event: {
+        type: 'succeeded',
+        message: 'You received 42 ETH.USDT, hooray!',
+        messageSeverity: 'success',
+      },
+      route: {
+        creationTime: CREATED_AT,
+        from: { blockchain: 'ETH', symbol: 'ETH' },
+        to: { blockchain: 'ETH', symbol: 'USDT' },
+      },
+    });
+  });
+
+  test('the swap success replaces the step successes', () => {
+    renderSubscriber();
+
+    emitTwoStepStepEvent({ type: 'succeeded' }, 1);
+    emitTwoStepStepEvent({ type: 'succeeded' }, 2);
+    emitRouteEvent({ type: 'succeeded' }, TWO_STEP_VIEW);
+
+    expect(useNotificationStore.getState().notifications).toMatchObject([
+      {
+        requestId: REQUEST_ID,
+        event: {
+          type: 'succeeded',
+          message: 'You received 42 ETH.USDT, hooray!',
+          messageSeverity: 'success',
+        },
+      },
+    ]);
+  });
+
+  test('stores the failure reason when the swap fails', () => {
+    renderSubscriber();
+
+    const failedView = createHistoryItem({
+      requestId: REQUEST_ID,
+      swaps: [swap({ from: ETH, to: BNB }), swap({ from: BNB, to: USDT })],
+      failure: {
+        reasonCode: 'TX_FAIL',
+        message: 'Transaction failed in blockchain',
+        detail: 'Bridge refunded the funds',
+      },
+      createdAt: CREATED_AT,
+    });
+    emitRouteEvent({ type: 'failed' }, failedView);
+
+    expect(useNotificationStore.getState().notifications).toMatchObject([
+      {
+        requestId: REQUEST_ID,
+        event: {
+          type: 'failed',
+          message: 'Swap failed: Bridge refunded the funds',
+          messageSeverity: 'error',
+        },
+      },
+    ]);
+  });
+
+  test('stores nothing when the swap starts', () => {
+    renderSubscriber();
+
+    emitRouteEvent({ type: 'started' }, TWO_STEP_VIEW);
+
+    expect(useNotificationStore.getState().notifications).toEqual([]);
   });
 });

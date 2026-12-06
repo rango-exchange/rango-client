@@ -1,4 +1,4 @@
-import type { StepEvent } from '@rango-dev/sdk';
+import type { RouteEvent, StepEvent } from '@rango-dev/sdk';
 import type { Asset } from 'rango-types';
 
 type NotificationAsset = Pick<Asset, 'blockchain' | 'symbol' | 'address'>;
@@ -18,7 +18,7 @@ export type NotificationMessage = {
 
 export type Notification = {
   requestId: string;
-  event: StepEvent & NotificationMessage;
+  event: (RouteEvent | StepEvent) & NotificationMessage;
   creationTime: number;
   route: NotificationRoute;
 };
