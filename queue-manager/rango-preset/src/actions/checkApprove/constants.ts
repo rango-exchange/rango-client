@@ -22,4 +22,4 @@ export const INTERVAL_BETWEEN_ALLOWANCE_CONFIRMATIONS = 3_000;
  * failure. A user who lowered the amount in their wallet is a real failure and
  * has to be told, but only once waiting can no longer explain the shortfall.
  */
-export const TIMEOUT_FOR_ALLOWANCE_CONFIRMATIONS = 30_000;
+export const TIMEOUT_FOR_ALLOWANCE_CONFIRMATIONS = 600_000;
