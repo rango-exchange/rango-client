@@ -19,6 +19,13 @@ export type TaskPayload = Record<string, unknown>;
 
 export type QueueType = Queue;
 
+export interface Persistor {
+  add(id: string, data: unknown): Promise<void>;
+  update(id: string, data: unknown): Promise<void>;
+  delete(id: string): Promise<void>;
+  getAll(): Promise<unknown[]>;
+}
+
 export interface PersistedQueue {
   id: QueueID;
   createdAt: number;

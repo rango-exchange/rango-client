@@ -1,9 +1,13 @@
 import type { QueueEventHandlers, TaskEvent, TaskId } from './queue';
-import type { QueueStorage, TaskPayload } from './types';
+import type {
+  PersistedQueue,
+  Persistor,
+  QueueStorage,
+  TaskPayload,
+} from './types';
 
 import { v4 as uuidv4 } from 'uuid';
 
-import Persistor from './persistor';
 import Queue from './queue';
 import { Status, SYNC_POLLING_INTERVAL } from './types';
 
@@ -120,6 +124,7 @@ interface ManagerOptions {
   queuesDefs: AnyQueueDef[];
   context?: ManagerContext;
   isPaused?: boolean;
+  persistor: Persistor;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -195,7 +200,7 @@ class Manager {
     });
 
     this.context = options.context || {};
-    this.persistor = new Persistor();
+    this.persistor = options.persistor;
 
     void this.sync();
 
@@ -263,7 +268,7 @@ class Manager {
        * Persist initial queue
        * Note: we need to first insert the queue, and then it can be updated by internal events.
        */
-      await this.persistor.insertQueue({
+      await this.persistor.add(queue_id, {
         id: queue_id,
         createdAt,
         name: createdQueue.name,
@@ -317,7 +322,7 @@ class Manager {
   }
 
   public async deleteQueue(queue_id: QueueID) {
-    await this.persistor.deleteQueue(queue_id);
+    await this.persistor.delete(queue_id);
     this.queues.delete(queue_id);
   }
 
@@ -465,7 +470,7 @@ class Manager {
   private async sync() {
     try {
       // Reading queues from storage
-      const queues = await this.persistor.getAll();
+      const queues = (await this.persistor.getAll()) as PersistedQueue[];
 
       // Reset queues, if anything is exist in memory.
       this.queues = new Map();
@@ -682,7 +687,10 @@ class Manager {
       const status = queue.status;
       const state = queue.list.state;
       const tasks = queue.list.tasks;
-      void this.persistor.updateQueue(queue_id, {
+      void this.persistor.update(queue_id, {
+        id: queue_id,
+        createdAt: queue.createdAt,
+        name: queue.name,
         status,
         state,
         tasks,
