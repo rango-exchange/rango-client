@@ -51,12 +51,20 @@ import { Networks } from './networks.js';
  */
 export type CaipChainId = `${string}:${string}`;
 
+/**
+ * The `eip155` reference Hyperliquid (HyperCore) converts to: meta's chainId 1337, NOT
+ * a real EVM chain id (HyperEVM is 999). It exists so providers listing their EVM chains
+ * explicitly can opt into Hyperliquid; see the `HYPERLIQUID` resolver below.
+ */
+export const CAIP_HYPERLIQUID_CHAIN_ID = '1337';
+
 /** Pair a namespace with a reference here, not at call sites — that's where ids get crossed. */
 export const CAIP_CHAINS = {
   BITCOIN: `${CAIP_UTXO_NAMESPACE}:${CAIP_BITCOIN_CHAIN_ID}`,
   BITCOINCASH: `${CAIP_UTXO_NAMESPACE}:${CAIP_BITCOINCASH_CHAIN_ID}`,
   DOGECOIN: `${CAIP_UTXO_NAMESPACE}:${CAIP_DOGECOIN_CHAIN_ID}`,
   ETHEREUM: `${CAIP_EVM_NAMESPACE}:${CAIP_ETHEREUM_CHAIN_ID}`,
+  HYPERLIQUID: `${CAIP_EVM_NAMESPACE}:${CAIP_HYPERLIQUID_CHAIN_ID}`,
   LITECOIN: `${CAIP_UTXO_NAMESPACE}:${CAIP_LITECOIN_CHAIN_ID}`,
   SOLANA: `${CAIP_SOLANA_NAMESPACE}:${CAIP_SOLANA_CHAIN_ID}`,
   STARKNET: `${CAIP_STARKNET_NAMESPACE}:${CAIP_STARKNET_CHAIN_ID}`,
@@ -92,8 +100,7 @@ const CAIP_BY_TRANSFER_BLOCKCHAIN_NAME: Record<string, CaipChainId> = {
 
 /**
  * `eip155` references are decimal but meta reports EVM chainIds as hex ('0xa86a'), and
- * Hyperliquid reports a bare decimal ('1337') — so the prefix picks the radix, not the
- * chain family.
+ * may report a bare decimal ('137') — so the prefix picks the radix.
  */
 function toNumericCaip(
   namespace: string,
@@ -143,14 +150,14 @@ const CAIP_BY_TRANSACTION_TYPE: Record<TransactionType, CaipResolver> = {
     toNumericCaip(CAIP_EVM_NAMESPACE, blockchainMeta.chainId),
 
   /*
-   * `eip155` so the wallets claiming the whole EVM family keep supporting Hyperliquid,
-   * as they did when they listed it by name. The reference is meta's 1337, NOT
-   * HyperEVM's real 999 — safe only because an `eip155` reference is never turned back
-   * into a chain id. Give Hyperliquid its own namespace before deriving a network
-   * switch or RPC target from this.
+   * Fixed, like the ids above, so it always equals the `CAIP_HYPERLIQUID_CHAIN_ID`
+   * providers list, whatever meta reports. `eip155` so the wallets claiming the whole
+   * EVM family keep supporting Hyperliquid, as they did when they listed it by name.
+   * The reference 1337 is NOT HyperEVM's real 999 — safe only because an `eip155`
+   * reference is never turned back into a chain id. Give Hyperliquid its own namespace
+   * before deriving a network switch or RPC target from this.
    */
-  [TransactionType.HYPERLIQUID]: (blockchainMeta) =>
-    toNumericCaip(CAIP_EVM_NAMESPACE, blockchainMeta.chainId),
+  [TransactionType.HYPERLIQUID]: CAIP_CHAINS.HYPERLIQUID,
 
   [TransactionType.TRANSFER]: (blockchainMeta) =>
     CAIP_BY_TRANSFER_BLOCKCHAIN_NAME[blockchainMeta.name] ?? null,
