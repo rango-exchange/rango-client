@@ -5,6 +5,7 @@ import React, { useRef } from 'react';
 import { Route, Routes, useSearchParams } from 'react-router-dom';
 
 import {
+  RPC_URLS,
   TON_CONNECT_MANIFEST_URL,
   TREZOR_MANIFEST,
   WC_PROJECT_ID,
@@ -45,6 +46,7 @@ export function App() {
           dAppIdentifier: process.env.REACT_APP_LEDGER_WALLET_IDENTIFIER || '',
           apiKey: process.env.REACT_APP_LEDGER_WALLET_API_KEY || '',
         },
+        rpcUrls: RPC_URLS,
       };
     }
     if (!!config) {
