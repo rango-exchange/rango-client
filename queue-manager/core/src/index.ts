@@ -1,4 +1,4 @@
 export * from './manager';
-export { default as Persistor, DB_NAME } from './persistor';
+export type { Persistor } from './types';
 export * from './types';
 export type { QueueContext } from './queue';
