@@ -63,6 +63,7 @@ export {
   getLastSuccessfulStep,
 } from './helpers';
 export { useMigration, useQueueManager } from './hooks';
+export { IndexedDBPersistor, DB_NAME } from './persistor';
 
 export function makeQueueDefinition(configs: Configs): SwapQueueDef {
   initConfig(configs);

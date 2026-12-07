@@ -2,6 +2,7 @@ import type { ManagerContext, ManagerState } from './types';
 import type {
   ManagerContext as Context,
   Events,
+  Persistor,
   QueueDef,
 } from '@rango-dev/queue-manager-core';
 import type { PropsWithChildren } from 'react';
@@ -32,6 +33,7 @@ interface PropTypes {
   context: Context;
   onPersistedDataLoaded?: Events['onPersistedDataLoaded'];
   isPaused?: boolean;
+  persistor: Persistor;
 }
 
 function Provider(props: PropsWithChildren<PropTypes>) {
@@ -83,6 +85,7 @@ function Provider(props: PropsWithChildren<PropTypes>) {
       },
       context: context || {},
       isPaused: props.isPaused,
+      persistor: props.persistor,
     });
   }, []);
 

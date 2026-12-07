@@ -5,7 +5,10 @@ import type {
   TargetNamespace,
 } from '@rango-dev/queue-manager-rango-preset';
 
-import { makeQueueDefinition } from '@rango-dev/queue-manager-rango-preset';
+import {
+  IndexedDBPersistor,
+  makeQueueDefinition,
+} from '@rango-dev/queue-manager-rango-preset';
 import { Provider as ManagerProvider } from '@rango-dev/queue-manager-react';
 import { useWallets } from '@rango-dev/wallets-react';
 import React, { useMemo } from 'react';
@@ -62,8 +65,13 @@ export function App(props: PropTypes) {
     });
   }, []);
 
+  const persistor = useMemo(() => new IndexedDBPersistor(), []);
+
   return (
-    <ManagerProvider queuesDefs={[swapQueueDef]} context={queueContext}>
+    <ManagerProvider
+      queuesDefs={[swapQueueDef]}
+      context={queueContext}
+      persistor={persistor}>
       <Wallets />
       <h2>Flows</h2>
       <FlowsList connectedWallets={props.connectedWallets} />
