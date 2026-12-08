@@ -123,6 +123,40 @@ export function isRequestFailedError(error: AnySdkError): boolean {
   }
 }
 
+type ClientHttpError = Extract<
+  AnySdkError,
+  {
+    type:
+      | 'BAD_REQUEST'
+      | 'UNAUTHORIZED'
+      | 'FORBIDDEN'
+      | 'NOT_FOUND'
+      | 'TOO_MANY_REQUESTS';
+  }
+>;
+
+export function isClientHttpError(
+  error: AnySdkError
+): error is ClientHttpError {
+  switch (error.type) {
+    case 'BAD_REQUEST':
+    case 'UNAUTHORIZED':
+    case 'FORBIDDEN':
+    case 'NOT_FOUND':
+    case 'TOO_MANY_REQUESTS':
+      return true;
+    case 'REQUEST_FAILED':
+    case 'SERVER_ERROR':
+    case 'NO_RESULT':
+    case 'BRIDGE_LIMIT':
+    case 'UNKNOWN_SLIPPAGE':
+    case 'INVALID_INPUT':
+    case 'REQUEST_CANCELED':
+    case 'CLIENT_PAUSED':
+      return false;
+  }
+}
+
 export function getQuoteErrorMessage(error: AnySdkError): string {
   switch (error.type) {
     case 'NO_RESULT':
@@ -135,6 +169,7 @@ export function getQuoteErrorMessage(error: AnySdkError): string {
     case 'FORBIDDEN':
     case 'NOT_FOUND':
     case 'TOO_MANY_REQUESTS':
+      return error.message;
     case 'SERVER_ERROR':
       return errorMessages().genericServerError;
     case 'INVALID_INPUT':

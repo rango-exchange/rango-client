@@ -5,7 +5,7 @@ import { i18n } from '@lingui/core';
 
 import { errorMessages } from '../../constants/errors';
 import {
-  getQuoteErrorMessage,
+  isClientHttpError,
   isRequestFailedError,
 } from '../../utils/sdkErrorsAndWarnings';
 
@@ -18,11 +18,11 @@ export function makeInfo(
   toggleAllLiquiditySources: (shouldReset: boolean) => void,
   refetchQuote: () => void
 ): Info {
-  if (error && isRequestFailedError(error)) {
+  if (error && isRequestFailedError(error) && !isClientHttpError(error)) {
     return {
       alert: {
         type: 'warning',
-        text: getQuoteErrorMessage(error),
+        text: errorMessages().genericServerError,
         action: {
           onClick: refetchQuote,
           title: i18n.t('Retry'),
@@ -41,6 +41,15 @@ export function makeInfo(
         },
       },
       description: errorMessages().liquiditySourcesError.description,
+    };
+  } else if (error && isClientHttpError(error)) {
+    return {
+      alert: {
+        type: 'error',
+        text: error.message,
+        action: null,
+      },
+      description: '',
     };
   } else if (error?.type === 'NO_RESULT' && error.metadata?.diagnosisMessage) {
     return {
