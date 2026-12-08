@@ -45,8 +45,9 @@ export function WidgetProvider(props: PropsWithChildren<PropTypes>) {
     initConfig({
       API_KEY: config?.apiKey || getApiKeyFromEnvOrThrow(),
       BASE_URL: config?.apiUrl || DEFAULT_BASE_URL,
+      APP_MODE: config?.__UNSTABLE_OR_INTERNAL__?.appMode,
     });
-  }, [config.apiKey, config.apiUrl]);
+  }, [config.apiKey, config.apiUrl, config.__UNSTABLE_OR_INTERNAL__?.appMode]);
 
   useEffect(() => {
     if (props.config?.signers?.customSolanaRPC) {

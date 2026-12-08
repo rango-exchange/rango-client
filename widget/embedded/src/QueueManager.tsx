@@ -36,6 +36,7 @@ function QueueManager(props: PropsWithChildren<{ apiKey?: string }>) {
     return makeQueueDefinition({
       API_KEY: props.apiKey || getConfig('API_KEY'),
       BASE_URL: getConfig('BASE_URL'),
+      APP_MODE: getConfig('APP_MODE') || undefined,
       emitter: {
         emit: eventEmitter.emit,
       },
