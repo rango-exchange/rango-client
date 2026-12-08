@@ -173,7 +173,12 @@ export function quoteErrorLogTags(error: AnySdkError): QuoteErrorLogTags {
     case 'NOT_FOUND':
     case 'TOO_MANY_REQUESTS':
     case 'SERVER_ERROR':
-      return { type: 'REQUEST_FAILED', sdkType: error.type };
+      return {
+        type: 'REQUEST_FAILED',
+        sdkType: error.type,
+        message: error.message,
+        httpStatus: httpStatus(error),
+      };
     case 'INVALID_INPUT':
       return { type: 'INVALID_INPUT' };
     case 'NO_RESULT':
@@ -344,7 +349,6 @@ export function isRetryableError(e: unknown): boolean {
   }
 }
 
-// The one deliberate read of an SdkError's cause: the HTTP status, for `ROUTE_FETCH_FAILED.errorCode`.
 export function httpStatus(e: unknown): number | undefined {
   if (
     !(e instanceof SdkError) ||
