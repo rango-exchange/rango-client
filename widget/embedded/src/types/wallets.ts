@@ -27,3 +27,16 @@ export type TokensBalance = {
 };
 
 export type WalletInfoWithExtra = WalletInfo;
+
+export type WalletBalances = {
+  loading: boolean;
+  balances: {
+    address: string;
+    blockchain: string;
+    tokenAddress: string | null;
+    symbol: string;
+    amount: string;
+    decimals: number;
+    usdPrice: number;
+  }[];
+};

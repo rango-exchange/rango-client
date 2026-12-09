@@ -18,12 +18,13 @@ import {
 } from '../../constants/routing';
 import { useSwapMode } from '../../hooks/useSwapMode';
 import { useAppStore } from '../../store/AppStore';
+import { useBalancesStore, useGetBalanceFor } from '../../store/balances';
 import { useQuoteStore } from '../../store/quote';
 import { getContainer } from '../../utils/common';
 import { numberToString } from '../../utils/numbers';
 import { getPriceImpact, getPriceImpactLevel } from '../../utils/quote';
 import { canComputePriceImpact } from '../../utils/swap';
-import { formatBalance, isFetchingBalance } from '../../utils/wallets';
+import { formatBalance } from '../../utils/wallets';
 
 import { Container, FromContainer } from './Inputs.styles';
 
@@ -43,7 +44,10 @@ export function Inputs(props: PropTypes) {
     selectedQuote,
   } = useQuoteStore()();
   const { swapMode } = useSwapMode();
-  const { connectedWallets, getBalanceFor } = useAppStore();
+  const { connectedWallets } = useAppStore();
+  const getBalanceFor = useGetBalanceFor();
+  const fetchingWallets = useBalancesStore.use.loading();
+  const balancesProvided = useBalancesStore.use.provided();
   const fromTokenBalance = fromToken ? getBalanceFor(fromToken) : null;
   const fromTokenFormattedBalance =
     formatBalance(fromTokenBalance)?.amount ?? '0';
@@ -54,9 +58,7 @@ export function Inputs(props: PropTypes) {
       )
     : ZERO;
 
-  const fetchingBalance =
-    !!fromBlockchain &&
-    isFetchingBalance(connectedWallets, fromBlockchain.name);
+  const fetchingBalance = !!fromBlockchain && fetchingWallets;
 
   const priceImpactInputCanNotBeComputed = !canComputePriceImpact(
     selectedQuote,
@@ -84,7 +86,7 @@ export function Inputs(props: PropTypes) {
           mode="From"
           onInputChange={setInputAmount}
           onInputBlur={sanitizeInputAmount}
-          balance={fromTokenFormattedBalance}
+          balance={balancesProvided ? fromTokenFormattedBalance : undefined}
           chain={{
             displayName: fromBlockchain?.displayName || '',
             image: fromBlockchain?.logo,

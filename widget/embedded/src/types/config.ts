@@ -1,3 +1,4 @@
+import type { WalletBalances } from './wallets';
 import type { Provider } from '@hub3js/core';
 import type { Language, theme } from '@rango-dev/ui';
 import type { Asset } from 'rango-sdk';
@@ -193,6 +194,8 @@ export type Routing = Partial<
  * strings that specifies the liquidity sources allowed dexes and bridges for the routing
  * @property {Provider[]} wallets - The hub `Provider`s (from `@hub3js/core`) the widget should support.
  * The host app creates them (e.g. with `@rango-dev/provider-all`); the widget connects and uses them.
+ * @property {WalletBalances[]} balances - Wallets' balances, fetched by the host on `WidgetEvents.BalanceEvent`.
+ * Pass a new array only when they change.
  * @property {boolean} multiWallets - The `multiWallets` property is a boolean value that indicates
  * whether the widget should allow the user to select multiple wallets for the transaction.
  * @property {boolean} customDestination - A boolean value indicating whether the user can input a custom
@@ -240,6 +243,7 @@ export type WidgetConfig = {
   to?: BlockchainAndTokenConfig;
   liquiditySources?: string[];
   wallets: Provider[];
+  balances?: WalletBalances;
   multiWallets?: boolean;
   customDestination?: boolean;
   defaultCustomDestinations?: { [blockchain: string]: string };
