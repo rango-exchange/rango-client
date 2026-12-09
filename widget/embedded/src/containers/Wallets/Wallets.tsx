@@ -13,6 +13,7 @@ import { shallow } from 'zustand/shallow';
 
 import { eventEmitter } from '../../services/eventEmitter';
 import { AppStoreProvider, useAppStore } from '../../store/AppStore';
+import { useBalancesStore } from '../../store/balances';
 import { useUiStore } from '../../store/ui';
 
 import { useUpdates } from './useUpdates';
@@ -34,12 +35,13 @@ function Main(props: PropsWithChildren<PropTypes>) {
     fetch: fetchMeta,
     fetchStatus,
     clearConnectedWallet,
-    setBalances,
   } = useAppStore();
+  const setBalances = useBalancesStore.use.setBalances();
   const blockchains = useAppStore().blockchains();
   const config = useAppStore().config;
-  const connectedAccountsKey = useAppStore()
-    .connectedWallets.map((wallet) => `${wallet.chain}:${wallet.address}`)
+  const connectedWallets = useAppStore().connectedWallets;
+  const connectedAccountsKey = connectedWallets
+    .map((wallet) => `${wallet.chain}:${wallet.address}`)
     .join(',');
 
   // From the store, like `useWalletList`, so the list never asks for a wallet the engine has already dropped.
@@ -74,8 +76,8 @@ function Main(props: PropsWithChildren<PropTypes>) {
   }, [configWithoutBalancesRef.current, fetchStatus]);
 
   useEffect(() => {
-    setBalances(balances);
-  }, [balances, connectedAccountsKey, fetchStatus]);
+    setBalances(balances, connectedWallets);
+  }, [balances, connectedAccountsKey]);
 
   // Connected wallets belong to the host's providers, so they're reset when they change.
   useEffect(() => {

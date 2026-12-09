@@ -11,7 +11,9 @@ import { type Language } from '@rango-dev/ui';
 import { BLOCKCHAIN_LIST_SIZE } from '../../constants/configs';
 import { DEFAULT_LANGUAGE } from '../../constants/languages';
 import { DEFAULT_SLIPPAGE } from '../../constants/swapSettings';
+import { UiEventTypes } from '../../types';
 import { removeDuplicateFrom } from '../../utils/common';
+import { emitUiEvent } from '../../utils/events';
 import { isFeatureHidden } from '../../utils/settings';
 import { getSupportedBlockchainsFromConfig } from '../utils';
 
@@ -198,19 +200,10 @@ export const createSettingsSlice: StateCreator<
     });
   },
   setCustomToken: (token) => {
-    get().requestBalances(
-      get().connectedWallets.filter(
-        (wallet) => wallet.chain === token.blockchain
-      ),
-      {
-        reason: 'customTokenAdded',
-        includeMainTokens: false,
-        customTokens: [token],
-      }
-    );
     set((state) => ({
       _customTokens: [token, ...state._customTokens],
     }));
+    emitUiEvent({ type: UiEventTypes.CUSTOM_TOKEN_ADDED, payload: { token } });
   },
   deleteCustomToken: (token) =>
     set((state) => ({

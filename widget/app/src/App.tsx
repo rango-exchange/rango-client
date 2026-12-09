@@ -1,11 +1,11 @@
 import type { AppWidgetConfig } from './providers';
 import type { WidgetConfig } from '@rango-dev/widget-embedded';
 
-import { Widget } from '@rango-dev/widget-embedded';
+import { Widget, WidgetProvider } from '@rango-dev/widget-embedded';
 import React, { useMemo, useRef } from 'react';
 import { Route, Routes, useSearchParams } from 'react-router-dom';
 
-import { useBalances } from './balances';
+import { BalancesUpdater, createBalancesStore, useBalances } from './balances';
 import {
   TON_CONNECT_MANIFEST_URL,
   TREZOR_MANIFEST,
@@ -52,19 +52,53 @@ export function App() {
     }
   }
 
-  const balances = useBalances({
-    apiKey:
-      configRef.current?.apiKey || process.env.REACT_APP_RANGO_API_KEY || '',
-    apiUrl: configRef.current?.apiUrl,
-  });
+  const apiKey =
+    configRef.current?.apiKey || process.env.REACT_APP_RANGO_API_KEY || '';
+  const apiUrl = configRef.current?.apiUrl;
+  const balancesStore = useMemo(
+    () => createBalancesStore({ apiKey, apiUrl }),
+    [apiKey, apiUrl]
+  );
+  const balances = useBalances(balancesStore);
   const widgetConfig = useMemo(
     () => configRef.current && { ...configRef.current, balances },
     [balances]
   );
+  // Created once, so new balances only re-render the provider, not the widget.
+  const routes = useMemo(
+    () => (
+      <Routes>
+        <Route
+          path="/*"
+          element={
+            <Widget
+              config={
+                configRef.current && {
+                  ...configRef.current,
+                  externalWallets: true,
+                }
+              }
+            />
+          }
+        />
+      </Routes>
+    ),
+    []
+  );
 
+  if (!widgetConfig) {
+    return (
+      <Routes>
+        <Route path="/*" element={<Widget />} />
+      </Routes>
+    );
+  }
+
+  // The provider is outside `Widget` so the balances updater can read the widget's state.
   return (
-    <Routes>
-      <Route path="/*" element={<Widget config={widgetConfig} />} />
-    </Routes>
+    <WidgetProvider config={widgetConfig}>
+      <BalancesUpdater store={balancesStore} />
+      {routes}
+    </WidgetProvider>
   );
 }

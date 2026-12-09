@@ -243,7 +243,7 @@ export type WidgetConfig = {
   to?: BlockchainAndTokenConfig;
   liquiditySources?: string[];
   wallets: Provider[];
-  balances?: WalletBalances[];
+  balances?: WalletBalances;
   multiWallets?: boolean;
   customDestination?: boolean;
   defaultCustomDestinations?: { [blockchain: string]: string };

@@ -47,10 +47,7 @@ function QueueManager(props: PropsWithChildren<{ apiKey?: string }>) {
 
   const wallets = {
     blockchains: connectedWallets.map((wallet) => ({
-      // Not read by the queue manager.
-      accounts: [
-        { ...wallet, loading: false, error: false, explorerUrl: null },
-      ],
+      accounts: [wallet],
       name: wallet.chain,
     })),
   };

@@ -2,9 +2,8 @@ import type { WidgetProps } from './containers/Widget';
 import type { UseStatefulConnect } from './hooks/useStatefulConnect';
 import type { ConnectedWallet } from './store/slices/wallets';
 import type {
-  BalanceEventData,
-  BalancesRequestedEventPayload,
   BlockchainAndTokenConfig,
+  CustomTokenAddedEventPayload,
   QuoteEventData,
   Tokens,
   UiEventData,
@@ -49,6 +48,7 @@ import type { PendingSwap, PendingSwapStep } from 'rango-types';
 import { Networks, readAccountAddress } from '@rango-dev/internal-blockchains';
 import {
   EventSeverity,
+  isApprovalTX,
   RouteEventType,
   StepEventType,
   StepExecutionBlockedEventStatus,
@@ -84,7 +84,6 @@ import { useWalletList } from './hooks/useWalletList';
 import { useWidgetEvents } from './hooks/useWidgetEvents';
 import { widgetEventEmitter } from './services/eventEmitter';
 import {
-  BalanceEventTypes,
   WidgetEvents as MainEvents,
   QuoteEventTypes,
   UiEventTypes,
@@ -133,8 +132,7 @@ export type {
   WalletEventData,
   QuoteEventData,
   UiEventData,
-  BalanceEventData,
-  BalancesRequestedEventPayload,
+  CustomTokenAddedEventPayload,
   WalletBalances,
   WalletInfoWithExtra,
   UseStatefulConnect,
@@ -166,11 +164,11 @@ export {
   QuoteEventTypes,
   WalletEventTypes,
   UiEventTypes,
-  BalanceEventTypes,
   RouteEventType,
   StepEventType,
   StepExecutionEventStatus,
   StepExecutionBlockedEventStatus,
+  isApprovalTX,
   UI_ID,
   SUPPORTED_FONTS,
 };

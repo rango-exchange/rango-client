@@ -4,13 +4,13 @@ import type {
   StepEventData,
 } from '@rango-dev/queue-manager-rango-preset';
 import type { WalletEventData } from '@rango-dev/wallets-react';
-import type { Asset } from 'rango-types';
+import type { Token } from 'rango-sdk';
 
 import { WidgetEvents as QueueManagerEvents } from '@rango-dev/queue-manager-rango-preset';
 import { WalletEventChannel } from '@rango-dev/wallets-react';
 
 type EventData<
-  T extends QuoteEventTypes | UiEventTypes | BalanceEventTypes,
+  T extends QuoteEventTypes | UiEventTypes,
   U extends Record<string, unknown> | null
 > = { type: T; payload: U };
 
@@ -53,6 +53,7 @@ export enum UiEventTypes {
   SWAP_RESUMED = 'swapResumed',
   SWAP_RETRIED = 'swapRetried',
   SWAP_CANCELLED = 'swapCancelled',
+  CUSTOM_TOKEN_ADDED = 'customTokenAdded',
 }
 
 export type QuoteInputUpdateEventPayload = {
@@ -187,6 +188,8 @@ export type SwapRetriedEventPayload = { routeId: string };
 
 export type SwapCancelledEventPayload = { routeId: string };
 
+export type CustomTokenAddedEventPayload = { token: Token };
+
 export type QuoteEventData =
   | EventData<QuoteEventTypes.QUOTE_INPUT_UPDATE, QuoteInputUpdateEventPayload>
   | EventData<QuoteEventTypes.QUOTE_OUTPUT_UPDATE, QuoteUpdateEventPayload>
@@ -219,24 +222,8 @@ export type UiEventData =
   | EventData<UiEventTypes.SWAP_STARTED, SwapStartedEventPayload>
   | EventData<UiEventTypes.SWAP_RESUMED, SwapResumedEventPayload>
   | EventData<UiEventTypes.SWAP_RETRIED, SwapRetriedEventPayload>
-  | EventData<UiEventTypes.SWAP_CANCELLED, SwapCancelledEventPayload>;
-
-export enum BalanceEventTypes {
-  BALANCES_REQUESTED = 'balancesRequested',
-}
-
-export type BalancesRequestedEventPayload = {
-  wallets: { address: string; blockchain: string }[];
-  /** `false` when only `customTokens` are needed. */
-  includeMainTokens: boolean;
-  customTokens: Asset[];
-  reason: 'walletConnected' | 'swapStepUpdated' | 'customTokenAdded';
-};
-
-export type BalanceEventData = EventData<
-  BalanceEventTypes.BALANCES_REQUESTED,
-  BalancesRequestedEventPayload
->;
+  | EventData<UiEventTypes.SWAP_CANCELLED, SwapCancelledEventPayload>
+  | EventData<UiEventTypes.CUSTOM_TOKEN_ADDED, CustomTokenAddedEventPayload>;
 
 export enum WidgetEvents {
   RouteEvent = QueueManagerEvents.RouteEvent,
@@ -245,7 +232,6 @@ export enum WidgetEvents {
   // `isolatedModules` rejects a bare const reference in an enum initializer (TS18055).
   WalletEvent = `${WalletEventChannel}`,
   UiEvent = 'uiEvent',
-  BalanceEvent = 'balanceEvent',
 }
 
 export type Events = {
@@ -254,7 +240,6 @@ export type Events = {
   [WidgetEvents.QuoteEvent]: QuoteEventData;
   [WidgetEvents.WalletEvent]: WalletEventData;
   [WidgetEvents.UiEvent]: UiEventData;
-  [WidgetEvents.BalanceEvent]: BalanceEventData;
 };
 
 declare type EventHandler<T = unknown> = (event: T) => void;

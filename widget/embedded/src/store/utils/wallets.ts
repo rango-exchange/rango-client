@@ -1,4 +1,4 @@
-import type { AssetKey, BalanceKey } from '../slices/wallets';
+import type { AssetKey, BalanceKey } from '../balances';
 import type { Asset } from 'rango-types';
 
 import { BALANCE_SEPARATOR } from '../../constants/wallets';
@@ -11,13 +11,9 @@ export function createAssetKey(asset: Asset): AssetKey {
   return `${asset.blockchain}${BALANCE_SEPARATOR}${asset.address}${BALANCE_SEPARATOR}${asset.symbol}`;
 }
 
-/**
- * output format: BlockchainId${BALANCE_SEPARATOR}TokenAddress${BALANCE_SEPARATOR}TokenSymbol${BALANCE_SEPARATOR}WalletAddress
- */
 export function createBalanceKey(
-  accountAddress: string,
-  asset: Asset
+  walletAddress: string,
+  assetKey: AssetKey
 ): BalanceKey {
-  const assetKey = createAssetKey(asset);
-  return `${assetKey}${BALANCE_SEPARATOR}${accountAddress}`;
+  return `${assetKey}${BALANCE_SEPARATOR}${walletAddress}`;
 }

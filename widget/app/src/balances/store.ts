@@ -1,20 +1,15 @@
 import type {
   BalancesStore,
   BalancesStoreOptions,
+  TokenBalance,
   WalletAccount,
   WalletBalances,
 } from './types';
-import type { BalanceEventData } from '@rango-dev/widget-embedded';
 import type { Asset } from 'rango-types';
 
-import {
-  BalanceEventTypes,
-  widgetEventEmitter,
-  WidgetEvents,
-} from '@rango-dev/widget-embedded';
 import { RangoClient } from 'rango-sdk';
 
-import { createAssetKey, createWalletKey, toBalances } from './helpers';
+import { createTokenKey, createWalletKey, toTokenBalances } from './helpers';
 
 const DEFAULT_API_URL = 'https://api.rango.exchange';
 
@@ -25,13 +20,16 @@ export function createBalancesStore(
     options.apiKey,
     options.apiUrl || DEFAULT_API_URL
   );
-  const wallets = new Map<string, WalletBalances>();
+  const wallets = new Map<string, TokenBalance[]>();
   const listeners = new Set<() => void>();
-  // Overlapping requests: a wallet is loading until the last one ends.
-  const pendingRequests = new Map<string, number>();
+  let pendingRequests = 0;
   // Kept when a main tokens response replaces a wallet's balances.
-  const customAssetKeys = new Set<string>();
-  let snapshot: WalletBalances[] = [];
+  const customTokenKeys = new Set<string>();
+  // Prices for balances the API returns without one.
+  let metaUsdPrices = new Map<string, number>();
+  const customTokenUsdPrices = new Map<string, number>();
+  let metaRequest: Promise<void> | undefined;
+  let snapshot: WalletBalances = { loading: false, balances: [] };
   let notifyScheduled = false;
 
   const scheduleNotify = () => {
@@ -41,37 +39,60 @@ export function createBalancesStore(
     notifyScheduled = true;
     queueMicrotask(() => {
       notifyScheduled = false;
-      snapshot = Array.from(wallets.values());
+      snapshot = {
+        loading: pendingRequests > 0,
+        balances: Array.from(wallets.values()).flat(),
+      };
       listeners.forEach((listener) => listener());
     });
   };
 
+  const loadMetaUsdPrices = async () => {
+    metaRequest ??= client
+      .getAllMetadata()
+      .then(({ tokens }) => {
+        metaUsdPrices = new Map(
+          tokens.map((token) => [createTokenKey(token), token.usdPrice ?? 0])
+        );
+      })
+      .catch((error) => {
+        metaRequest = undefined;
+        console.error(error);
+      });
+    return metaRequest;
+  };
+
+  const getUsdPrice = (asset: Asset) => {
+    const tokenKey = createTokenKey(asset);
+    return (
+      metaUsdPrices.get(tokenKey) ?? customTokenUsdPrices.get(tokenKey) ?? 0
+    );
+  };
+
   const updateWallet = (
     account: WalletAccount,
-    update: (wallet: WalletBalances) => Partial<WalletBalances>
+    update: (balances: TokenBalance[]) => TokenBalance[]
   ) => {
     const key = createWalletKey(account);
-    const wallet = wallets.get(key) ?? { ...account, balances: [] };
-    wallets.set(key, { ...wallet, ...update(wallet) });
+    wallets.set(key, update(wallets.get(key) ?? []));
     scheduleNotify();
   };
 
-  const setLoading = (accounts: WalletAccount[], isStarted: boolean) => {
-    accounts.forEach((account) => {
-      const key = createWalletKey(account);
-      const count = (pendingRequests.get(key) ?? 0) + (isStarted ? 1 : -1);
-      pendingRequests.set(key, count);
-      if (isStarted ? count === 1 : count === 0) {
-        updateWallet(account, () => ({ loading: isStarted }));
-      }
+  const balanceTokenKey = (balance: TokenBalance) =>
+    createTokenKey({
+      blockchain: balance.blockchain,
+      address: balance.tokenAddress,
+      symbol: balance.symbol,
     });
-  };
 
   const fetchMainTokens = async (
     accounts: WalletAccount[],
     retryFailedWallets = true
   ) => {
-    const response = await client.getWalletsDetails(accounts);
+    const [response] = await Promise.all([
+      client.getWalletsDetails(accounts),
+      loadMetaUsdPrices(),
+    ]);
     const failedWallets: WalletAccount[] = [];
 
     response.wallets.forEach((wallet) => {
@@ -83,21 +104,17 @@ export function createBalancesStore(
         failedWallets.push(account);
         return;
       }
-      const balances = toBalances(wallet.balances);
-      const fetchedAssetKeys = new Set(
-        balances.map((balance) => createAssetKey(balance.asset))
-      );
-      updateWallet(account, (current) => ({
-        balances: [
-          ...balances,
-          ...current.balances.filter((balance) => {
-            const assetKey = createAssetKey(balance.asset);
-            return (
-              customAssetKeys.has(assetKey) && !fetchedAssetKeys.has(assetKey)
-            );
-          }),
-        ],
-      }));
+      const balances = toTokenBalances(account, wallet.balances, getUsdPrice);
+      const fetchedTokenKeys = new Set(balances.map(balanceTokenKey));
+      updateWallet(account, (current) => [
+        ...balances,
+        ...current.filter((balance) => {
+          const tokenKey = balanceTokenKey(balance);
+          return (
+            customTokenKeys.has(tokenKey) && !fetchedTokenKeys.has(tokenKey)
+          );
+        }),
+      ]);
     });
 
     if (retryFailedWallets && failedWallets.length > 0) {
@@ -111,71 +128,100 @@ export function createBalancesStore(
   ) =>
     Promise.all(
       accounts.map(async (account) => {
-        const assets = tokens.filter(
-          (token) => token.blockchain === account.blockchain
-        );
+        const assets = tokens
+          .filter((token) => token.blockchain === account.blockchain)
+          .map(({ blockchain, address, symbol }) => ({
+            blockchain,
+            address,
+            symbol,
+          }));
         if (assets.length === 0) {
           return;
         }
         try {
-          const { balances } = await client.getMultipleTokenBalance({
-            assets,
-            walletAddress: account.address,
-          });
-          const requestedAssetKeys = new Set(assets.map(createAssetKey));
-          const nextBalances = toBalances(balances).filter(
-            (balance) => parseFloat(balance.amount.amount) !== 0
-          );
-          updateWallet(account, (current) => ({
-            balances: [
-              ...current.balances.filter(
-                (balance) =>
-                  !requestedAssetKeys.has(createAssetKey(balance.asset))
-              ),
-              ...nextBalances,
-            ],
-          }));
+          const [{ balances }] = await Promise.all([
+            client.getMultipleTokenBalance({
+              assets,
+              walletAddress: account.address,
+            }),
+            loadMetaUsdPrices(),
+          ]);
+          const requestedTokenKeys = new Set(assets.map(createTokenKey));
+          const nextBalances = toTokenBalances(
+            account,
+            balances,
+            getUsdPrice
+          ).filter((balance) => parseFloat(balance.amount) !== 0);
+          updateWallet(account, (current) => [
+            ...current.filter(
+              (balance) => !requestedTokenKeys.has(balanceTokenKey(balance))
+            ),
+            ...nextBalances,
+          ]);
         } catch (error) {
           console.error(error);
         }
       })
     );
 
-  const handleBalanceEvent = async (event: BalanceEventData) => {
-    if (event.type !== BalanceEventTypes.BALANCES_REQUESTED) {
-      return;
-    }
-    const {
-      wallets: accounts,
-      includeMainTokens,
-      customTokens,
-    } = event.payload;
-    customTokens.forEach((token) => customAssetKeys.add(createAssetKey(token)));
-
-    setLoading(accounts, true);
-    try {
-      if (includeMainTokens) {
-        await fetchMainTokens(accounts);
-      }
-      if (customTokens.length > 0) {
-        await fetchCustomTokens(accounts, customTokens);
-      }
-    } catch (error) {
-      console.error(`Request for fetching balances failed. cause: ${error}`);
-    } finally {
-      setLoading(accounts, false);
-    }
-  };
-
   return {
-    start: () =>
-      widgetEventEmitter.on(WidgetEvents.BalanceEvent, handleBalanceEvent),
-    stop: () =>
-      widgetEventEmitter.off(WidgetEvents.BalanceEvent, handleBalanceEvent),
     getSnapshot: () => snapshot,
     subscribe: (listener) => {
       listeners.add(listener);
       return () => listeners.delete(listener);
+    },
+    fetch: async (accounts, fetchOptions = {}) => {
+      const { includeMainTokens = true, customTokens = [] } = fetchOptions;
+      if (accounts.length === 0) {
+        return;
+      }
+      customTokens.forEach((token) => {
+        const tokenKey = createTokenKey(token);
+        customTokenKeys.add(tokenKey);
+        if (token.usdPrice) {
+          customTokenUsdPrices.set(tokenKey, token.usdPrice);
+        }
+      });
+
+      pendingRequests++;
+      scheduleNotify();
+      try {
+        if (includeMainTokens) {
+          await fetchMainTokens(accounts);
+        }
+        if (customTokens.length > 0) {
+          await fetchCustomTokens(accounts, customTokens);
+        }
+      } catch (error) {
+        console.error(`Request for fetching balances failed. cause: ${error}`);
+      } finally {
+        pendingRequests--;
+        scheduleNotify();
+      }
+    },
+    remove: (accounts) => {
+      if (accounts.length === 0) {
+        return;
+      }
+      accounts.forEach((account) => wallets.delete(createWalletKey(account)));
+      scheduleNotify();
+    },
+    removeTokens: (tokens) => {
+      if (tokens.length === 0) {
+        return;
+      }
+      const tokenKeys = new Set(tokens.map(createTokenKey));
+      tokenKeys.forEach((tokenKey) => {
+        customTokenKeys.delete(tokenKey);
+        customTokenUsdPrices.delete(tokenKey);
+      });
+      wallets.forEach((balances, walletKey) =>
+        wallets.set(
+          walletKey,
+          balances.filter((balance) => !tokenKeys.has(balanceTokenKey(balance)))
+        )
+      );
+      scheduleNotify();
     },
   };
 }

@@ -40,10 +40,13 @@ export type WalletBalance = {
 
 export type Account = {
   address: string;
-  loading: boolean;
   walletType: WalletType;
-  error: boolean;
-  explorerUrl: string | null;
+  /** @deprecated Not used by the queue. */
+  loading?: boolean;
+  /** @deprecated Not used by the queue. */
+  error?: boolean;
+  /** @deprecated Not used by the queue. */
+  explorerUrl?: string | null;
   isConnected?: boolean;
 };
 export type Blockchain = { name: string; accounts: Account[] };

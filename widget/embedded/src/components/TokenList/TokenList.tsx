@@ -22,6 +22,7 @@ import { useTranslation } from 'react-i18next';
 import { DEFAULT_TOKEN_IMAGE_SRC } from '../../constants/customTokens';
 import { useNavigateBack } from '../../hooks/useNavigateBack';
 import { useAppStore } from '../../store/AppStore';
+import { useBalancesStore, useGetBalanceFor } from '../../store/balances';
 import { useQuoteStore } from '../../store/quote';
 import { createTintsAndShades } from '../../utils/colors';
 import { getContainer } from '../../utils/common';
@@ -113,7 +114,8 @@ export function TokenList(props: PropTypes) {
 
   const fetchStatus = useAppStore().fetchStatus;
   const blockchains = useAppStore().blockchains();
-  const { getBalanceFor, fetchingWallets: loadingWallet } = useAppStore();
+  const getBalanceFor = useGetBalanceFor();
+  const loadingWallet = useBalancesStore.use.loading();
   const { isTokenPinned } = useAppStore();
   const { setFromToken, setToToken } = useQuoteStore()();
   const { t } = useTranslation();

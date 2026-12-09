@@ -1,39 +1,9 @@
 import type { AppStoreState } from './types';
+import type { Wallet } from '../../types';
 import type { Namespace } from '@hub3js/namespaces';
-import type { Asset, Token } from 'rango-sdk';
 
-import BigNumber from 'bignumber.js';
-
-import { BALANCE_SEPARATOR } from '../../constants/wallets';
-import {
-  type Balance,
-  BalanceEventTypes,
-  type BalancesRequestedEventPayload,
-  type Wallet,
-  type WalletBalances,
-} from '../../types';
-import { emitBalanceEvent } from '../../utils/events';
 import { isAccountAndWalletMatched } from '../../utils/wallets';
 import { keepLastUpdated } from '../middlewares/keepLastUpdated';
-import { createAssetKey, createBalanceKey } from '../utils/wallets';
-
-type WalletAddress = string;
-type TokenAddress = string;
-type TokenSymbol = string;
-type BlockchainId = string;
-/** format: `BlockchainId${BALANCE_SEPARATOR}TokenAddress${BALANCE_SEPARATOR}TokenSymbol` */
-export type AssetKey =
-  `${BlockchainId}${typeof BALANCE_SEPARATOR}${TokenAddress}${typeof BALANCE_SEPARATOR}${TokenSymbol}`;
-/** format: `BlockchainId${BALANCE_SEPARATOR}TokenAddress${BALANCE_SEPARATOR}TokenSymbol${BALANCE_SEPARATOR}WalletAddress` */
-export type BalanceKey =
-  `${BlockchainId}${typeof BALANCE_SEPARATOR}${TokenAddress}${typeof BALANCE_SEPARATOR}${TokenSymbol}${typeof BALANCE_SEPARATOR}${WalletAddress}`;
-
-export type BalanceState = {
-  [key: BalanceKey]: Balance;
-};
-export type AggregatedBalanceState = {
-  [key: AssetKey]: BalanceKey[];
-};
 
 export interface ConnectedWallet extends Wallet {
   selected: boolean;
@@ -41,11 +11,7 @@ export interface ConnectedWallet extends Wallet {
 }
 
 export interface WalletsSlice {
-  _balances: BalanceState;
-  _aggregatedBalances: AggregatedBalanceState;
-  _balancesLoading: Record<string, true>;
   connectedWallets: ConnectedWallet[];
-  fetchingWallets: boolean;
   lastUpdatedAt: number;
 
   addConnectedWallet: (
@@ -57,7 +23,7 @@ export interface WalletsSlice {
     wallets: { walletType: string; chain: string }[]
   ) => void;
   /**
-   * Add new accounts to store and request their balances.
+   * Add new accounts to store.
    */
   newWalletConnected: (
     accounts: Wallet[],
@@ -71,29 +37,11 @@ export interface WalletsSlice {
     options?: { namespaces?: Namespace[] }
   ) => void;
   clearConnectedWallet: () => void;
-  requestBalances: (
-    accounts: Pick<Wallet, 'address' | 'chain'>[],
-    options: {
-      reason: BalancesRequestedEventPayload['reason'];
-      includeMainTokens?: boolean;
-      customTokens?: Asset[];
-    }
-  ) => void;
-  /** Ignores the balances of wallets that aren't connected. */
-  setBalances: (walletsBalances?: WalletBalances[]) => void;
-  getBalanceFor: (token: Token) => Balance | null;
 }
-
-const createAccountKey = (chain: string, address: string) =>
-  `${chain}${BALANCE_SEPARATOR}${address}`;
 
 export const createWalletsSlice = keepLastUpdated<AppStoreState, WalletsSlice>(
   (set, get) => ({
-    _balances: {},
-    _aggregatedBalances: {},
-    _balancesLoading: {},
     connectedWallets: [],
-    fetchingWallets: false,
     lastUpdatedAt: +new Date(),
 
     // Actions
@@ -206,11 +154,6 @@ export const createWalletsSlice = keepLastUpdated<AppStoreState, WalletsSlice>(
       }
 
       get().addConnectedWallet(accounts, namespace, derivationPath);
-
-      get().requestBalances(accounts, {
-        reason: 'walletConnected',
-        customTokens: get().customTokens(),
-      });
     },
     disconnectNamespaces: (walletType, requestedNamesapces) => {
       const isTargetWalletExistsInConnectedWallets =
@@ -316,129 +259,5 @@ export const createWalletsSlice = keepLastUpdated<AppStoreState, WalletsSlice>(
       }
     },
     clearConnectedWallet: () => set({ connectedWallets: [] }),
-    requestBalances: (accounts, options) => {
-      const { reason, includeMainTokens = true, customTokens = [] } = options;
-      const wallets = new Map<
-        string,
-        { address: string; blockchain: string }
-      >();
-      accounts.forEach((account) =>
-        wallets.set(createAccountKey(account.chain, account.address), {
-          address: account.address,
-          blockchain: account.chain,
-        })
-      );
-      if (wallets.size === 0) {
-        return;
-      }
-      const blockchains = new Set(accounts.map((account) => account.chain));
-
-      emitBalanceEvent({
-        type: BalanceEventTypes.BALANCES_REQUESTED,
-        payload: {
-          wallets: Array.from(wallets.values()),
-          includeMainTokens,
-          customTokens: customTokens
-            .filter((token) => blockchains.has(token.blockchain))
-            .map(({ blockchain, address, symbol }) => ({
-              blockchain,
-              address,
-              symbol,
-            })),
-          reason,
-        },
-      });
-    },
-    setBalances: (walletsBalances = []) => {
-      const connectedAccounts = new Set(
-        get().connectedWallets.map((wallet) =>
-          createAccountKey(wallet.chain, wallet.address)
-        )
-      );
-      const findToken = get().findToken;
-      const _balances: BalanceState = {};
-      const _aggregatedBalances: AggregatedBalanceState = {};
-      const _balancesLoading: Record<string, true> = {};
-
-      walletsBalances.forEach((wallet) => {
-        if (
-          !connectedAccounts.has(
-            createAccountKey(wallet.blockchain, wallet.address)
-          )
-        ) {
-          return;
-        }
-        if (wallet.loading) {
-          _balancesLoading[wallet.blockchain] = true;
-        }
-
-        wallet.balances.forEach(({ asset, amount, usdPrice }) => {
-          const balanceKey = createBalanceKey(wallet.address, asset);
-          if (!_balances[balanceKey]) {
-            (_aggregatedBalances[createAssetKey(asset)] ||= []).push(
-              balanceKey
-            );
-          }
-
-          const price = usdPrice ?? findToken(asset)?.usdPrice;
-          _balances[balanceKey] = {
-            amount: amount.amount,
-            decimals: amount.decimals,
-            usdValue: price
-              ? new BigNumber(price).multipliedBy(amount.amount).toString()
-              : '',
-          };
-        });
-      });
-
-      set({
-        _balances,
-        _aggregatedBalances,
-        _balancesLoading,
-        fetchingWallets: Object.keys(_balancesLoading).length > 0,
-      });
-    },
-    getBalanceFor: (token) => {
-      const balances = get()._balances;
-
-      /*
-       * The old implementation wasn't considering user's address.
-       * it can be problematic when two separate address has same token, both of them will override on same key.
-       *
-       * For keeping the same behavior, here we pick the most amount and also will not consider user's address in key.
-       */
-
-      // Note: balance key is created using asset key + wallet address
-      const assetKey = createAssetKey(token);
-      const targetBalanceKeys = get()._aggregatedBalances[assetKey] || [];
-
-      if (targetBalanceKeys.length === 0 || !targetBalanceKeys[0]) {
-        return null;
-      }
-      const targetKey = targetBalanceKeys[0];
-      if (targetBalanceKeys.length === 1 && balances[targetKey]) {
-        return balances[targetKey];
-      }
-
-      // If there are multiple balances for an specific token, we pick the maximum.
-      const firstTargetBalance = balances[targetBalanceKeys[0]];
-      if (!firstTargetBalance) {
-        return null;
-      }
-      let maxBalance: Balance = firstTargetBalance;
-      targetBalanceKeys.forEach((targetBalanceKey) => {
-        const currentBalance = balances[targetBalanceKey];
-        if (!currentBalance) {
-          return;
-        }
-        const currentBalanceAmount = new BigNumber(currentBalance.amount);
-        const prevBalanceAmount = new BigNumber(maxBalance.amount);
-
-        if (currentBalanceAmount.isGreaterThan(prevBalanceAmount)) {
-          maxBalance = currentBalance;
-        }
-      });
-      return maxBalance;
-    },
   })
 );

@@ -20,7 +20,8 @@ export function WidgetInfo(props: React.PropsWithChildren) {
   const { manager } = useManager();
   const isActiveTab = useUiStore.use.isActiveTab();
   const retrySwap = useQuoteStore().use.retry();
-  const { findToken } = useAppStore();
+  const { findToken, connectedWallets } = useAppStore();
+  const customTokens = useAppStore().customTokens();
 
   const history = new WidgetHistory(manager, { retrySwap, findToken });
   const blockchains = useAppStore().blockchains();
@@ -39,6 +40,8 @@ export function WidgetInfo(props: React.PropsWithChildren) {
     isActiveTab,
     setCurrentTabAsActive: tabManager.forceClaim,
     history,
+    connectedWallets,
+    customTokens,
     meta: {
       blockchains,
       tokens,
