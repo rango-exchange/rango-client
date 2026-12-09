@@ -3505,10 +3505,10 @@
     "@ledgerhq/logs" "^6.12.0"
     events "^3.3.0"
 
-"@ledgerhq/ledger-wallet-provider-core@2.0.3":
-  version "2.0.3"
-  resolved "https://registry.yarnpkg.com/@ledgerhq/ledger-wallet-provider-core/-/ledger-wallet-provider-core-2.0.3.tgz#2280f4d6082beba4a5efe1a2f7fd21dcdc9ce1b7"
-  integrity sha512-BiL+HNknVjZoYz9HjEZaT0w9vOKadFxS2vsPsR1Jb7kglFSDDZYwSRR1+8p9hJm0+gIzqUEZktRcB8ny4PfFAw==
+"@ledgerhq/ledger-wallet-provider-core@2.0.4":
+  version "2.0.4"
+  resolved "https://registry.yarnpkg.com/@ledgerhq/ledger-wallet-provider-core/-/ledger-wallet-provider-core-2.0.4.tgz#b62cd9fd40c8da63526018f50b7b95f202f652b5"
+  integrity sha512-AhzZzPpO94XoWNrR9czKUKNm3DX8zPNz9Q80xS8iAgmEfcubYxFSsxgolJ/E78xuPPj5OIFjb4KOBgO9urnYdA==
   dependencies:
     "@ledgerhq/coin-framework" "^5.0.0"
     "@ledgerhq/device-management-kit" "1.11.0"
@@ -3550,13 +3550,13 @@
     "@wallet-standard/wallet" "^1.1.0"
     inversify "^7.5.1"
 
-"@ledgerhq/ledger-wallet-provider@2.0.3":
-  version "2.0.3"
-  resolved "https://registry.yarnpkg.com/@ledgerhq/ledger-wallet-provider/-/ledger-wallet-provider-2.0.3.tgz#65c76523db26be752811ea2a8d501548b80e500f"
-  integrity sha512-reIaZA5F8lkU+IZZQsDIRB3tyvC0fWTooGh5xTLfpZKsq3qWQ9JQIhOxlX7waqiJ48ujpyNOUjUD1bYwtYP1Yw==
+"@ledgerhq/ledger-wallet-provider@2.0.4":
+  version "2.0.4"
+  resolved "https://registry.yarnpkg.com/@ledgerhq/ledger-wallet-provider/-/ledger-wallet-provider-2.0.4.tgz#1ba2539ea004d0b9b0b0d700d40f072ee445645c"
+  integrity sha512-SkyX+T8dkmBMBZlHVjcDh2R3yflsMAwPckwP9DzcPNTTXU38/qnnRuMZpVcSAM0xgfYlxf7VYGokV/29IFoGNg==
   dependencies:
     "@floating-ui/dom" "^1.8.0"
-    "@ledgerhq/ledger-wallet-provider-core" "2.0.3"
+    "@ledgerhq/ledger-wallet-provider-core" "2.0.4"
     "@ledgerhq/lumen-design-core" "^0.1.28"
     "@lit/context" "1.1.6"
     class-variance-authority "^0.7.1"

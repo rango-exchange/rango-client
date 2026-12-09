@@ -23,8 +23,8 @@
   },
   "dependencies": {
     "@ledgerhq/device-management-kit": "1.11.0",
-    "@ledgerhq/ledger-wallet-provider": "2.0.3",
-    "@ledgerhq/ledger-wallet-provider-core": "2.0.3",
+    "@ledgerhq/ledger-wallet-provider": "2.0.4",
+    "@ledgerhq/ledger-wallet-provider-core": "2.0.4",
     "@ledgerhq/ledger-wallet-provider-evm": "1.0.3",
     "@ledgerhq/ledger-wallet-provider-solana": "1.0.3",
     "@rango-dev/signer-evm": "^0.47.1",
