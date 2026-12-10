@@ -1,7 +1,7 @@
 import type { UseFetchResult } from './useFetch';
 import type { QuoteResult, SelectedWallets } from '@rango-dev/sdk';
 
-import { sdk } from '../services/httpService';
+import { sdk } from '../services/sdk';
 
 import { useFetch } from './useFetch';
 

@@ -17,7 +17,7 @@ import { subscribeWithSelector } from 'zustand/middleware';
 import { ZERO } from '../constants/numbers';
 import { useSwapMode } from '../hooks/useSwapMode';
 import { eventEmitter } from '../services/eventEmitter';
-import { sdk } from '../services/httpService';
+import { sdk } from '../services/sdk';
 import {
   QuoteEventTypes,
   type QuoteSdkWarning,
