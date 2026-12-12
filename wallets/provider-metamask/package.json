@@ -26,7 +26,7 @@
     "@rango-dev/signer-solana": "^0.51.1-next.0",
     "@wallet-standard/app": "^1.1.0",
     "bs58": "^5.0.0",
-    "rango-types": "^0.6.0"
+    "rango-types": "0.0.0-experimental-8a690f38-20261210"
   },
   "devDependencies": {
     "@hub3js/core": "^0.64.0",

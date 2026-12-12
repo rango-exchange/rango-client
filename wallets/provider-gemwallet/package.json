@@ -23,7 +23,7 @@
   },
   "dependencies": {
     "@gemwallet/api": "^3.8.0",
-    "rango-types": "^0.6.0",
+    "rango-types": "0.0.0-experimental-8a690f38-20261210",
     "xrpl": "^4.2.0"
   },
   "devDependencies": {

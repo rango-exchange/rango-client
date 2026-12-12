@@ -28,6 +28,7 @@ export function useConfirmSwap(): ConfirmSwap {
     inputAmount,
     selectedQuoteId,
     setSelectedQuoteId,
+    setConfirmedQuoteId,
     customDestination: customDestinationFromStore,
     resetAlerts,
   } = useQuoteStore()();
@@ -71,6 +72,7 @@ export function useConfirmSwap(): ConfirmSwap {
       const { data, metadata } = await fetchConfirm(requestBody, true);
 
       setSelectedQuoteId(requestBody.requestId);
+      setConfirmedQuoteId(requestBody.requestId);
       const swapSettings: PendingSwapSettings = {
         slippage: userSlippage.toString(),
         disabledSwappersGroups: disabledLiquiditySources,
