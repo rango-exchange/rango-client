@@ -28,7 +28,7 @@ import { useConfirmSwap } from '../hooks/useConfirmSwap';
 import { useAppStore } from '../store/AppStore';
 import { useQuoteStore } from '../store/quote';
 import { useUiStore } from '../store/ui';
-import { QuoteErrorType, QuoteWarningType, UiEventTypes } from '../types';
+import { UiEventTypes } from '../types';
 import { buildSwapEstimatePayload } from '../utils/eventPayloads';
 import { emitUiEvent } from '../utils/events';
 import { isQuoteWarningConfirmationRequired } from '../utils/quote';
@@ -66,13 +66,13 @@ const descriptionStyles = css({
 export function ConfirmSwapPage() {
   //TODO: move component's logics to a custom hook
   const {
-    selectedQuote,
     setInputAmount,
     selectedWallets,
     quoteWalletsConfirmed,
     customDestination,
     quoteWarningsConfirmed,
   } = useQuoteStore()();
+  const selectedQuote = useQuoteStore().use.selectedQuote();
   const navigate = useNavigate();
   const [dbErrorMessage, setDbErrorMessage] = useState<string>('');
 
@@ -228,10 +228,7 @@ export function ConfirmSwapPage() {
         error={quoteError}
         couldChangeSettings={false}
         refetchQuote={onRefresh}
-        skipAlerts={
-          quoteError?.type === QuoteErrorType.INSUFFICIENT_SLIPPAGE ||
-          quoteWarning?.type === QuoteWarningType.INSUFFICIENT_SLIPPAGE
-        }
+        skipAlerts={quoteWarning?.type === 'INSUFFICIENT_SLIPPAGE'}
         showWarningModal={showQuoteWarningModal}
         confirmationDisabled={!isActiveTab}
         onOpenWarningModal={() => setShowQuoteWarningModal(true)}
@@ -325,9 +322,9 @@ export function ConfirmSwapPage() {
           id="widget-confirm-swap-quote-container"
           expanded
           tagHidden
-          error={confirmSwapResult.error}
+          error={quoteError}
           loading={fetchingConfirmationQuote}
-          warning={confirmSwapResult.warnings?.quote ?? null}
+          warning={quoteWarning}
         />
       </PageContainer>
     </Layout>

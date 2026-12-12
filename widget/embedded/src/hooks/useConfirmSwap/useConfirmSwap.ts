@@ -1,5 +1,7 @@
 import type { ConfirmSwap } from './useConfirmSwap.types';
-import type { ConfirmRouteRequest } from 'rango-sdk';
+import type { PendingSwapSettings } from '../../types';
+import type { ConfirmRequest } from '../useFetchConfirmQuote';
+import type { SelectedWallets } from '@rango-dev/sdk';
 
 import { warn } from '@rango-dev/logging-core';
 import { calculatePendingSwap } from '@rango-dev/queue-manager-rango-preset';
@@ -7,43 +9,40 @@ import { useEffect } from 'react';
 
 import { useAppStore } from '../../store/AppStore';
 import { useQuoteStore } from '../../store/quote';
+import { getOutputAmount } from '../../utils/quote';
 import {
-  type PendingSwapSettings,
-  QuoteErrorType,
-  type SelectedQuote,
-} from '../../types';
+  pickQuoteWarning,
+  quoteErrorLogTags,
+  toBalanceMessages,
+  toSdkError,
+} from '../../utils/sdkErrorsAndWarnings';
 import { getWalletsForNewSwap } from '../../utils/swap';
+import { getQuoteChains } from '../../utils/wallets';
 import { useFetchConfirmQuote } from '../useFetchConfirmQuote';
 import { useSwapMode } from '../useSwapMode';
-
-import {
-  generateWarnings,
-  handleQuoteErrors,
-  throwErrorIfResponseIsNotValid,
-} from './useConfirmSwap.helpers';
 
 export function useConfirmSwap(): ConfirmSwap {
   const {
     fromToken,
     toToken,
     inputAmount,
-    inputUsdValue,
-    setSelectedQuote,
-    selectedQuote: initialQuote,
+    selectedQuoteId,
+    setSelectedQuoteId,
+    setConfirmedQuoteId,
     customDestination: customDestinationFromStore,
     resetAlerts,
   } = useQuoteStore()();
+  const initialQuote = useQuoteStore().use.selectedQuote();
 
   const { slippage, customSlippage } = useAppStore();
   const disabledLiquiditySources = useAppStore().getDisabledLiquiditySources();
   const blockchains = useAppStore().blockchains();
   const tokens = useAppStore().tokens();
-  const { findToken } = useAppStore();
   const { swapMode } = useSwapMode();
 
   const userSlippage = customSlippage || slippage;
 
-  const { fetch: fetchQuote, cancelFetch, loading } = useFetchConfirmQuote();
+  const { fetch: fetchConfirm, cancelFetch, loading } = useFetchConfirmQuote();
 
   useEffect(() => cancelFetch, []);
 
@@ -53,99 +52,76 @@ export function useConfirmSwap(): ConfirmSwap {
       params?.customDestination ?? customDestinationFromStore;
 
     if (!fromToken || !toToken || !inputAmount) {
-      return {
-        quote: null,
-        swap: null,
-        error: null,
-        warnings: null,
-      };
+      return { swap: null, error: null, warnings: null };
     }
 
-    const wallets = selectedWallets.reduce(
-      (acc: Record<string, string>, item) => {
-        acc[item.chain] = item.address;
-        return acc;
-      },
-      {}
-    );
-    const requestBody: ConfirmRouteRequest = {
-      requestId: initialQuote?.requestId || '',
+    const wallets = selectedWallets.reduce<SelectedWallets>((acc, wallet) => {
+      acc[wallet.chain] = {
+        address: wallet.address,
+        walletId: wallet.walletType,
+      };
+      return acc;
+    }, {});
+    const requestBody: ConfirmRequest = {
+      requestId: selectedQuoteId ?? '',
       selectedWallets: wallets,
       destination: customDestination || undefined,
     };
 
     try {
-      return await fetchQuote(requestBody, true).then((response) => {
-        const { result } = response;
+      const { data, metadata } = await fetchConfirm(requestBody, true);
 
-        if (!result) {
-          throw new Error(response.error ?? 'Error fetching updated quote');
-        }
+      setSelectedQuoteId(requestBody.requestId);
+      setConfirmedQuoteId(requestBody.requestId);
+      const swapSettings: PendingSwapSettings = {
+        slippage: userSlippage.toString(),
+        disabledSwappersGroups: disabledLiquiditySources,
+      };
 
-        throwErrorIfResponseIsNotValid({
-          diagnosisMessages: result.diagnosisMessages,
-          requestId: result.requestId,
-          swaps: result.result?.swaps,
-        });
-
-        const currentQuote: SelectedQuote = {
-          outputAmount: result.result?.outputAmount,
-          requestId: result.requestId,
-          resultType: result.result?.resultType,
-          swaps: result.result?.swaps || [],
-          validationStatus: result.validationStatus,
-          requestAmount: result.requestAmount,
-        };
-        setSelectedQuote(currentQuote);
-        const swapSettings: PendingSwapSettings = {
-          slippage: userSlippage.toString(),
-          disabledSwappersGroups: disabledLiquiditySources,
-        };
-
-        const confirmSwapWarnings = generateWarnings({
-          previousQuote: initialQuote ?? undefined,
-          currentQuote,
-          meta: { blockchains },
-          selectedWallets,
-          userSlippage,
-          inputUsdValue,
-          findToken,
-        });
-
-        resetAlerts();
-
-        const proceedAnyway = !!confirmSwapWarnings.balance;
-
-        const swap = calculatePendingSwap({
-          inputAmount: inputAmount.toString(),
-          bestRoute: result,
-          wallets: getWalletsForNewSwap(selectedWallets),
-          settings: swapSettings,
-          validateBalanceOrFee: proceedAnyway ? false : true,
-          meta: { blockchains, tokens },
-          swapMode,
-        });
-
-        return {
-          quote: currentQuote,
-          swap,
-          error: null,
-          warnings: confirmSwapWarnings,
-        };
+      const { resultType, swaps } = data;
+      const requiredChains = getQuoteChains({
+        filter: 'required',
+        quote: { swaps },
       });
-    } catch (error: unknown) {
-      const quoteError = handleQuoteErrors(error);
-      if (quoteError.type !== QuoteErrorType.REQUEST_CANCELED) {
+      selectedWallets.sort(
+        (a, b) =>
+          requiredChains.indexOf(a.chain) - requiredChains.indexOf(b.chain)
+      );
+
+      const balanceMessages = toBalanceMessages(
+        metadata.warnings,
+        selectedWallets,
+        blockchains
+      );
+      const confirmSwapWarnings = {
+        quote: pickQuoteWarning(metadata.warnings),
+        balance: balanceMessages.length ? { messages: balanceMessages } : null,
+      };
+
+      resetAlerts();
+
+      const swap = calculatePendingSwap({
+        inputAmount: inputAmount.toString(),
+        bestRoute: {
+          requestId: metadata.requestId,
+          result: { outputAmount: getOutputAmount(swaps), resultType, swaps },
+        },
+        wallets: getWalletsForNewSwap(selectedWallets),
+        settings: swapSettings,
+        validateBalanceOrFee: !confirmSwapWarnings.balance,
+        meta: { blockchains, tokens },
+        swapMode,
+      });
+
+      return { swap, error: null, warnings: confirmSwapWarnings };
+    } catch (e: unknown) {
+      const error = toSdkError(e);
+      if (error.type !== 'REQUEST_CANCELED') {
         warn(new Error('confirm swap error'), {
-          tags: {
-            ...quoteError,
-            type: QuoteErrorType[quoteError.type],
-            initialQuote,
-            requestBody,
-          },
+          tags: { ...quoteErrorLogTags(error), initialQuote, requestBody },
         });
       }
-      return { swap: null, error: quoteError, warnings: null };
+      return { swap: null, error, warnings: null };
     }
   };
 

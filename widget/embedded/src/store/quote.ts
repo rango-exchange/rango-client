@@ -1,34 +1,38 @@
 import type { TokenData } from '../components/TokenList/TokenList.types';
+import type { AnySdkError, QuoteEntry } from '@rango-dev/sdk';
 import type {
   BlockchainMeta,
   MetaResponse,
-  MultiRouteResponse,
   PreferenceType,
   Token,
 } from 'rango-sdk';
 import type { StateCreator } from 'zustand';
 
+import { SdkError } from '@rango-dev/sdk';
 import BigNumber from 'bignumber.js';
+import { useRef } from 'react';
 import { create } from 'zustand';
 import { subscribeWithSelector } from 'zustand/middleware';
 
 import { ZERO } from '../constants/numbers';
 import { useSwapMode } from '../hooks/useSwapMode';
 import { eventEmitter } from '../services/eventEmitter';
+import { sdk } from '../services/sdk';
 import {
-  type QuoteError,
   QuoteEventTypes,
-  type QuoteWarning,
+  type QuoteSdkWarning,
   type SelectedQuote,
   type Wallet,
   WidgetEvents,
 } from '../types';
 import { isPositiveNumber, sanitizeInputAmount } from '../utils/numbers';
+import { toSelectedQuote } from '../utils/quote';
 import {
   ensureLeadingZeroForDecimal,
   parseNumericValue,
   removeLeadingZeros,
 } from '../utils/sanitizers';
+import { getQuoteErrorAndWarning } from '../utils/sdkErrorsAndWarnings';
 import { getUsdInputFrom, getUsdOutputFrom } from '../utils/swap';
 import { isZeroValue } from '../utils/validation';
 
@@ -42,6 +46,73 @@ export const getUsdValue = (
     ? new BigNumber(amount || ZERO).multipliedBy(token?.usdPrice || 0)
     : null;
 
+function getQuotes(routeId: string | null): readonly QuoteEntry[] {
+  if (!routeId) {
+    return [];
+  }
+  try {
+    return sdk().quotes(routeId).data;
+  } catch (e) {
+    // Both swap modes share one SDK cache, so searches in one can evict the other's Quote list.
+    if (
+      e instanceof SdkError &&
+      e.type === 'INVALID_INPUT' &&
+      e.metadata.field === 'routeId' &&
+      e.metadata.reason === 'NOT_FOUND'
+    ) {
+      return [];
+    }
+    throw e;
+  }
+}
+
+function getSelectedEntry(
+  routeId: string | null,
+  selectedQuoteId: string | null
+): QuoteEntry | undefined {
+  return getQuotes(routeId).find(
+    (entry) => entry.metadata.requestId === selectedQuoteId
+  );
+}
+
+function resolveSelection(
+  routeId: string | null,
+  selectedQuoteId: string | null
+): SelectedQuote | null {
+  const entry = getSelectedEntry(routeId, selectedQuoteId);
+  return entry ? toSelectedQuote(entry) : null;
+}
+
+function getSelectedQuoteWarning(
+  routeId: string | null,
+  selectedQuoteId: string | null,
+  confirmedQuoteId: string | null
+): QuoteSdkWarning | null {
+  if (selectedQuoteId !== null && selectedQuoteId === confirmedQuoteId) {
+    return null;
+  }
+  const entry = getSelectedEntry(routeId, selectedQuoteId);
+  if (!entry) {
+    return null;
+  }
+  const { error, warning } = getQuoteErrorAndWarning(entry);
+  return error ? null : warning;
+}
+
+// Like useShallow, but compares content: each SDK read returns new objects.
+function useStable<T>(selector: (state: QuoteState) => T) {
+  const prev = useRef<{ json: string; value: T }>();
+  return (state: QuoteState): T => {
+    const value = selector(state);
+    const json = JSON.stringify(value);
+    if (prev.current?.json === json) {
+      return prev.current.value;
+    }
+    prev.current = { json, value };
+    return value;
+  };
+}
+
 export type Meta = Pick<MetaResponse, 'blockchains' | 'tokens'>;
 
 export type SetTokenParams =
@@ -49,11 +120,9 @@ export type SetTokenParams =
   | { token: null };
 
 type SomeQuoteState = {
-  quotes: MultiRouteResponse | null;
   sortStrategy: PreferenceType;
   refetchQuote: boolean;
-  error: QuoteError | null;
-  warning: QuoteWarning | null;
+  error: AnySdkError | null;
 };
 export type RetryQuote = {
   fromBlockchain: BlockchainMeta | null;
@@ -76,11 +145,11 @@ export interface QuoteState {
   selectedWallets: Wallet[];
   quoteWarningsConfirmed: boolean;
   refetchQuote: boolean;
-  selectedQuote: SelectedQuote | null;
-  quotes: MultiRouteResponse | null;
+  quoteRouteId: string | null;
+  selectedQuoteId: string | null;
+  confirmedQuoteId: string | null;
   customDestination: string | null;
-  error: QuoteError | null;
-  warning: QuoteWarning | null;
+  error: AnySdkError | null;
   resetQuote: () => void;
   resetAlerts: () => void;
 
@@ -96,7 +165,9 @@ export interface QuoteState {
   ) => void;
   setInputAmount: (amount: string) => void;
   sanitizeInputAmount: (amount: string) => void;
-  setSelectedQuote: (quote: SelectedQuote | null) => void;
+  setSelectedQuoteId: (selectedQuoteId: string | null) => void;
+  setConfirmedQuoteId: (id: string | null) => void;
+  setQuotesResult: (routeId: string, requestId: string | null) => void;
   retry: (retryQuote: RetryQuote) => void;
   switchFromAndTo: (options?: { toToken?: Token }) => void;
   setQuoteWalletConfirmed: (flag: boolean) => void;
@@ -117,7 +188,8 @@ const initializer: StateCreator<
       | Partial<QuoteState>
       | ((state: QuoteState) => QuoteState | Partial<QuoteState>),
     replace?: boolean | undefined
-  ) => void
+  ) => void,
+  get: () => QuoteState
 ) => ({
   fromBlockchain: null,
   fromToken: null,
@@ -129,10 +201,10 @@ const initializer: StateCreator<
   toToken: null,
   refetchQuote: true,
   sortStrategy: 'SMART',
-  selectedQuote: null,
-  quotes: null,
+  quoteRouteId: null,
+  selectedQuoteId: null,
+  confirmedQuoteId: null,
   error: null,
-  warning: null,
   quoteWalletsConfirmed: false,
   selectedWallets: [],
   customDestination: null,
@@ -142,45 +214,42 @@ const initializer: StateCreator<
       ...state,
       [key]: value,
     })),
-  setSelectedQuote: (quote) =>
+  setSelectedQuoteId: (selectedQuoteId) =>
     set((state) => {
-      let outputAmount: BigNumber | null = null;
-      let outputUsdValue: BigNumber = ZERO;
-
-      let inputUsdValue = state.inputUsdValue;
       if (!isPositiveNumber(state.inputAmount)) {
         return {};
       }
-      if (!!quote) {
-        outputAmount = !!quote?.outputAmount
-          ? new BigNumber(quote?.outputAmount)
-          : null;
-        inputUsdValue = getUsdInputFrom(quote) ?? ZERO;
-        outputUsdValue = getUsdOutputFrom(quote) ?? ZERO;
+      const quote = resolveSelection(state.quoteRouteId, selectedQuoteId);
+      if (!quote) {
+        return { selectedQuoteId };
       }
       return {
-        selectedQuote: quote,
-        ...(!!quote && {
-          outputAmount,
-          outputUsdValue,
-          inputUsdValue,
-        }),
+        selectedQuoteId,
+        outputAmount: quote.outputAmount
+          ? new BigNumber(quote.outputAmount)
+          : null,
+        inputUsdValue: getUsdInputFrom(quote) ?? ZERO,
+        outputUsdValue: getUsdOutputFrom(quote) ?? ZERO,
       };
     }),
+  setConfirmedQuoteId: (id) => set({ confirmedQuoteId: id }),
+  setQuotesResult: (routeId, requestId) => {
+    set({ quoteRouteId: routeId });
+    get().setSelectedQuoteId(requestId);
+  },
   resetAlerts: () =>
     set(() => ({
       error: null,
-      warning: null,
     })),
   resetQuote: () =>
     set(() => ({
-      selectedQuote: null,
+      selectedQuoteId: null,
+      confirmedQuoteId: null,
       outputAmount: null,
       outputUsdValue: new BigNumber(0),
-      quotes: null,
+      quoteRouteId: null,
       refetchQuote: true,
       error: null,
-      warning: null,
     })),
   setFromBlockchain: (chain) => {
     set((state) => {
@@ -192,7 +261,7 @@ const initializer: StateCreator<
         fromBlockchain: chain,
         inputUsdValue: new BigNumber(0),
         ...(state.fromToken && {
-          selectedQuote: null,
+          selectedQuoteId: null,
           fromToken: null,
           outputAmount: null,
           outputUsdValue: new BigNumber(0),
@@ -223,7 +292,7 @@ const initializer: StateCreator<
       return {
         toBlockchain: chain,
         ...(state.toToken && {
-          selectedQuote: null,
+          selectedQuoteId: null,
           toToken: null,
           outputAmount: null,
           outputUsdValue: new BigNumber(0),
@@ -261,7 +330,7 @@ const initializer: StateCreator<
       ...(!sanitized && {
         outputAmount: null,
         outputUsdValue: new BigNumber(0),
-        selectedQuote: null,
+        selectedQuoteId: null,
       }),
       ...(!!state.fromToken && {
         inputUsdValue: getUsdValue(state.fromToken, sanitized),
@@ -281,7 +350,7 @@ const initializer: StateCreator<
       outputUsdValue: new BigNumber(0),
       toBlockchain,
       toToken,
-      selectedQuote: null,
+      selectedQuoteId: null,
     });
   },
   switchFromAndTo: () =>
@@ -303,7 +372,7 @@ const initializer: StateCreator<
       inputUsdValue: new BigNumber(0),
       inputAmount: '',
       outputAmount: null,
-      selectedQuote: null,
+      selectedQuoteId: null,
     })),
   resetToBlockchain: () =>
     set(() => ({
@@ -311,7 +380,7 @@ const initializer: StateCreator<
       toBlockchain: null,
       outputAmount: null,
       outputUsdValue: new BigNumber(0),
-      selectedQuote: null,
+      selectedQuoteId: null,
     })),
   setQuoteWalletConfirmed: (flag) =>
     set({
@@ -335,16 +404,56 @@ const createRefuelQuoteSelectors = create<QuoteState>()(
   subscribeWithSelector(initializer)
 );
 
-export const useSwapQuoteStore = createSelectors(createSwapQuoteSelectors);
-export const useRefuelQuoteStore = createSelectors(createRefuelQuoteSelectors);
+/*
+ * Adds the derived quote views to a quote store. The state holds only ids
+ * (`quoteRouteId`, `selectedQuoteId` and `confirmedQuoteId`); each view is read from the SDK cache
+ * on every store update, and `useStable` keeps the last view while the new one
+ * has the same content. Calling `createSelectors` on the result again would
+ * replace `use` and drop these views.
+ */
+function withQuoteViews(store: typeof createSwapQuoteSelectors) {
+  const withSelectors = createSelectors(store);
+  function useSelectedQuoteView() {
+    return withSelectors(
+      useStable((state) =>
+        resolveSelection(state.quoteRouteId, state.selectedQuoteId)
+      )
+    );
+  }
+  function useQuoteListView() {
+    return withSelectors(useStable((state) => getQuotes(state.quoteRouteId)));
+  }
+  function useSelectedQuoteWarningView() {
+    return withSelectors(
+      useStable((state) =>
+        getSelectedQuoteWarning(
+          state.quoteRouteId,
+          state.selectedQuoteId,
+          state.confirmedQuoteId
+        )
+      )
+    );
+  }
+  const views = {
+    /** The Selected quote, resolved from the SDK cache. Kept while its content is the same. */
+    selectedQuote: useSelectedQuoteView,
+    /** The Quote list of the current route, as the SDK cache's entries. Kept while its content is the same. */
+    quotes: useQuoteListView,
+    /** The Selected quote's warning, from its SDK cache entry. Null when the entry has an error, or when `selectedQuoteId` equals `confirmedQuoteId`. */
+    warning: useSelectedQuoteWarningView,
+  };
+  // Both calls mutate in place; the return value only carries the wider type.
+  return Object.assign(withSelectors, {
+    use: Object.assign(withSelectors.use, views),
+  });
+}
+
+export const useSwapQuoteStore = withQuoteViews(createSwapQuoteSelectors);
+export const useRefuelQuoteStore = withQuoteViews(createRefuelQuoteSelectors);
 
 export function useQuoteStore() {
   const { swapMode } = useSwapMode();
-  return createSelectors(
-    swapMode === 'refuel'
-      ? createRefuelQuoteSelectors
-      : createSwapQuoteSelectors
-  );
+  return swapMode === 'refuel' ? useRefuelQuoteStore : useSwapQuoteStore;
 }
 
 const subscribeCallback = (
@@ -383,19 +492,20 @@ const subscribeCallback = (
     });
   }
 
-  if (
-    selectedState.selectedQuote?.requestId !==
-    previousSelectedState.selectedQuote?.requestId
-  ) {
+  if (selectedState.selectedQuoteId !== previousSelectedState.selectedQuoteId) {
+    const quote: SelectedQuote | null = resolveSelection(
+      selectedState.quoteRouteId,
+      selectedState.selectedQuoteId
+    );
     eventEmitter.emit(WidgetEvents.QuoteEvent, {
       type: QuoteEventTypes.QUOTE_OUTPUT_UPDATE,
-      payload: selectedState.selectedQuote
+      payload: quote
         ? {
-            requestAmount: selectedState.selectedQuote.requestAmount,
-            swaps: selectedState.selectedQuote.swaps,
-            outputAmount: selectedState.selectedQuote.outputAmount,
-            resultType: selectedState.selectedQuote.resultType,
-            tags: selectedState.selectedQuote.tags,
+            requestAmount: quote.requestAmount,
+            swaps: quote.swaps,
+            outputAmount: quote.outputAmount,
+            resultType: quote.resultType,
+            tags: quote.tags,
           }
         : null,
     });

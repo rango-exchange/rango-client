@@ -1,5 +1,6 @@
 import type { QuoteProps } from '../../components/Quote/Quote.types';
-import type { QuoteError, QuoteWarning, SelectedQuote } from '../../types';
+import type { QuoteSdkWarning, SelectedQuote } from '../../types';
+import type { AnySdkError } from '@rango-dev/sdk';
 
 export type PropTypes = {
   quote: SelectedQuote | null;
@@ -7,8 +8,8 @@ export type PropTypes = {
   onClick?: (quote: SelectedQuote) => void;
   loading: boolean;
   tagHidden?: boolean;
-  error: QuoteError | null;
-  warning: QuoteWarning | null;
+  error: AnySdkError | null;
+  warning: QuoteSdkWarning | null;
   id: string;
   autoScrollOnExpanding?: boolean;
   expanded?: boolean;

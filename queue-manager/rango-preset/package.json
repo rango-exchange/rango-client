@@ -42,7 +42,7 @@
     "@rango-dev/internal-blockchains": "^0.3.1-next.1",
     "@rango-dev/logging-core": "^0.16.1-next.1",
     "@stellar/stellar-sdk": "^15.0.1",
-    "rango-types": "^0.6.0",
+    "rango-types": "0.0.0-experimental-8a690f38-20261210",
     "ts-results": "^3.3.0",
     "uuid": "^9.0.0"
   },

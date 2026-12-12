@@ -29,8 +29,6 @@ type BaseProps = {
 export type DataLoadedProps = {
   steps: Step[];
   tags: RouteTag[];
-  time: QuoteCostProps['time'];
-  fee: QuoteCostProps['fee'];
   outputPrice: SwapInputPropTypes['price'];
   id?: string;
   loading?: false;
@@ -45,7 +43,7 @@ export type PropTypes = BaseProps & (DataLoadedProps | LoadingProps);
 export interface TooltipContentProps {
   internalSwaps: InternalSwap[];
   time: QuoteCostProps['time'];
-  fee: DataLoadedProps['fee'];
+  fee: QuoteCostProps['fee'];
   alerts?: Step['alerts'];
 }
 

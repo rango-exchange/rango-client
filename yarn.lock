@@ -5454,6 +5454,24 @@
   dependencies:
     "@babel/runtime" "^7.13.10"
 
+"@rango-dev/queue-manager-core@0.0.0-experimental-5dd36df1-20261123":
+  version "0.0.0-experimental-5dd36df1-20261123"
+  resolved "https://registry.yarnpkg.com/@rango-dev/queue-manager-core/-/queue-manager-core-0.0.0-experimental-5dd36df1-20261123.tgz#6e443a1a7ab5957ca337b63453db5e13ebc38dad"
+  integrity sha512-kBeqN5YW2rQ9YU7PgsEBkQytyV/XESQ055UGGnpFsvPHfxzlystbpgT3y193L6rP3vAHB/Wnq3aoV4OBBZggGQ==
+  dependencies:
+    idb "^7.1.1"
+    uuid "^9.0.0"
+
+"@rango-dev/sdk@0.0.0-experimental-8a690f38-20261210":
+  version "0.0.0-experimental-8a690f38-20261210"
+  resolved "https://registry.yarnpkg.com/@rango-dev/sdk/-/sdk-0.0.0-experimental-8a690f38-20261210.tgz#9c23f74b02485d08cca8452b551d0dd80d244b8f"
+  integrity sha512-gEiDpmZk959nOmqehExEGtzG96VztyPe+IM9Tv1ZmCdy6KZ//d9IgR6dwpOsnFb5LiS2haStpALoQ6u2Nx8VkA==
+  dependencies:
+    "@rango-dev/queue-manager-core" "0.0.0-experimental-5dd36df1-20261123"
+    bignumber.js "^9.3.1"
+    rango-sdk "^0.0.0-experimental-8a690f38-20261210"
+    rango-types "^0.0.0-experimental-8a690f38-20261210"
+
 "@reduxjs/toolkit@2.11.2":
   version "2.11.2"
   resolved "https://registry.yarnpkg.com/@reduxjs/toolkit/-/toolkit-2.11.2.tgz#582225acea567329ca6848583e7dd72580d38e82"
@@ -15901,14 +15919,19 @@ rango-sdk-basic@^0.6.0:
     rango-types "^0.6.0"
     uuid-random "^1.3.2"
 
-rango-sdk@^0.6.0:
-  version "0.6.0"
-  resolved "https://registry.yarnpkg.com/rango-sdk/-/rango-sdk-0.6.0.tgz#98e141f7280db72ac21ebf68a937552fd1740457"
-  integrity sha512-2tN7S+SNKZIJ5d6qXCddpngNytFi3iUp5EsGOxW3+OAROhTEN0jZNpcbVDpwiua08IWCrBYRQu1R/9bBQ684Zw==
+rango-sdk@0.0.0-experimental-8a690f38-20261210, rango-sdk@^0.0.0-experimental-8a690f38-20261210:
+  version "0.0.0-experimental-8a690f38-20261210"
+  resolved "https://registry.yarnpkg.com/rango-sdk/-/rango-sdk-0.0.0-experimental-8a690f38-20261210.tgz#bf5e407b2206019b1f56201dded51d275b00e92d"
+  integrity sha512-MDL5ybuR38UJWeM8wXbQB2Q6dAwiFpajUvLTa5bUEyxtggw2sdgHMcaufcMYkgSO9PKJ4ErY8MZxROFJ6W0Dhg==
   dependencies:
     axios "^1.7.4"
-    rango-types "^0.6.0"
+    rango-types "^0.0.0-experimental-8a690f38-20261210"
     uuid-random "^1.3.2"
+
+rango-types@0.0.0-experimental-8a690f38-20261210, rango-types@^0.0.0-experimental-8a690f38-20261210:
+  version "0.0.0-experimental-8a690f38-20261210"
+  resolved "https://registry.yarnpkg.com/rango-types/-/rango-types-0.0.0-experimental-8a690f38-20261210.tgz#f16a27a7b2ae867701b81857942dc2e92cf9474b"
+  integrity sha512-ZZ7BjzYvt34OcSuXLL9f44PYcadQloUWUuhVtfmogfv3RpwshH3H0In4NkPOofATvK1QrnMNv7VMd0tQTe622w==
 
 rango-types@^0.6.0:
   version "0.6.0"

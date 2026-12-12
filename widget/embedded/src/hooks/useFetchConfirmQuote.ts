@@ -1,21 +1,31 @@
 import type { UseFetchResult } from './useFetch';
-import type { ConfirmRouteRequest, ConfirmRouteResponse } from 'rango-sdk';
+import type { QuoteResult, SelectedWallets } from '@rango-dev/sdk';
 
-import { httpService } from '../services/httpService';
+import { sdk } from '../services/sdk';
 
 import { useFetch } from './useFetch';
 
+export type ConfirmRequest = {
+  requestId: string;
+  selectedWallets: SelectedWallets;
+  destination?: string;
+};
+
 export function useFetchConfirmQuote(): UseFetchResult<
-  ConfirmRouteRequest,
-  ConfirmRouteResponse
+  ConfirmRequest,
+  QuoteResult
 > {
-  const { fetch, loading, cancelFetch } = useFetch<
-    ConfirmRouteRequest,
-    ConfirmRouteResponse
-  >({
-    request: async (requestBody, options) =>
-      await httpService().confirmRoute(requestBody, options),
-  });
+  const { fetch, loading, cancelFetch } = useFetch<ConfirmRequest, QuoteResult>(
+    {
+      request: async (request, options) => {
+        const { requestId, selectedWallets, destination } = request;
+        return await sdk().confirm(requestId, selectedWallets, {
+          req: destination ? { destination } : {},
+          signal: options.signal,
+        });
+      },
+    }
+  );
 
   return { fetch, loading, cancelFetch };
 }

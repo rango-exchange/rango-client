@@ -1,5 +1,3 @@
-import type { UnknownPriceWarning } from '../../types';
-
 import { Button, MessageBox, WarningIcon } from '@rango-dev/ui';
 import React from 'react';
 
@@ -12,7 +10,6 @@ type Props = {
   confirmationDisabled: boolean;
   onClose: () => void;
   onConfirm: () => void;
-  warning: UnknownPriceWarning;
 };
 
 export function UnknownPriceWarningModal(props: Props) {

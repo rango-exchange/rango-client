@@ -35,7 +35,7 @@
     "bs58": "^5.0.0",
     "caip": "^1.1.1",
     "ethers": "^6.13.2",
-    "rango-types": "^0.6.0"
+    "rango-types": "0.0.0-experimental-8a690f38-20261210"
   },
   "devDependencies": {
     "@hub3js/bip122": "^0.4.0",

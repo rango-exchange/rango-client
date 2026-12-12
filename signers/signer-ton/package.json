@@ -22,7 +22,7 @@
     "lint": "eslint \"**/*.{ts,tsx}\""
   },
   "dependencies": {
-    "rango-types": "^0.6.0"
+    "rango-types": "0.0.0-experimental-8a690f38-20261210"
   },
   "peerDependencies": {
     "@ton/core": ">=0.59.0",
