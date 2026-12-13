@@ -12,7 +12,6 @@ import { buildProvider as enkrypt } from '@rango-dev/provider-enkrypt';
 import { buildProvider as exodus } from '@rango-dev/provider-exodus';
 import { buildProvider as freighter } from '@rango-dev/provider-freighter';
 import { buildProvider as gemwallet } from '@rango-dev/provider-gemwallet';
-import { buildProvider as ledger } from '@rango-dev/provider-ledger';
 import { buildProvider as ledgerWallet } from '@rango-dev/provider-ledger-wallet';
 import { buildProvider as mathwallet } from '@rango-dev/provider-math-wallet';
 import { buildProvider as metamask } from '@rango-dev/provider-metamask';
@@ -72,7 +71,6 @@ export const allProviders = (): BuildProvider[] => {
     tomo,
     taho,
     braavos,
-    ledger,
     ledgerWallet,
     rabby,
     trezor,

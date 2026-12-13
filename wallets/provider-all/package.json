@@ -33,7 +33,6 @@
     "@rango-dev/provider-exodus": "^0.66.2-next.1",
     "@rango-dev/provider-freighter": "^0.6.1-next.3",
     "@rango-dev/provider-gemwallet": "^0.7.1-next.2",
-    "@rango-dev/provider-ledger": "^0.35.2-next.1",
     "@rango-dev/provider-ledger-wallet": "^0.3.2-next.2",
     "@rango-dev/provider-math-wallet": "^0.66.2-next.1",
     "@rango-dev/provider-metamask": "^0.65.2-next.1",
