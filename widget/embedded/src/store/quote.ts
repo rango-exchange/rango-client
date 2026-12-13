@@ -13,7 +13,7 @@ import { create } from 'zustand';
 import { subscribeWithSelector } from 'zustand/middleware';
 
 import { ZERO } from '../constants/numbers';
-import { useSwapMode } from '../hooks/useSwapMode';
+import { type SwapMode, useSwapMode } from '../hooks/useSwapMode';
 import { eventEmitter } from '../services/eventEmitter';
 import {
   type QuoteError,
@@ -41,6 +41,9 @@ export const getUsdValue = (
   token?.usdPrice
     ? new BigNumber(amount || ZERO).multipliedBy(token?.usdPrice || 0)
     : null;
+
+// Stocks mode only. buy: crypto -> stock, sell: stock -> crypto
+export type TradeDirection = 'buy' | 'sell';
 
 export type Meta = Pick<MetaResponse, 'blockchains' | 'tokens'>;
 
@@ -81,6 +84,9 @@ export interface QuoteState {
   customDestination: string | null;
   error: QuoteError | null;
   warning: QuoteWarning | null;
+  tradeDirection: TradeDirection;
+  // Mode that last used the store; swap and stocks share it.
+  quoteMode: SwapMode | null;
   resetQuote: () => void;
   resetAlerts: () => void;
 
@@ -104,6 +110,9 @@ export interface QuoteState {
   setCustomDestination: (address: string | null) => void;
   resetQuoteWallets: () => void;
   setQuoteWarningsConfirmed: (flag: boolean) => void;
+  setTradeDirection: (direction: TradeDirection) => void;
+  // Clears the selection when another mode takes over the store.
+  claimForMode: (mode: SwapMode) => void;
 }
 
 const initializer: StateCreator<
@@ -137,6 +146,8 @@ const initializer: StateCreator<
   selectedWallets: [],
   customDestination: null,
   quoteWarningsConfirmed: false,
+  tradeDirection: 'buy',
+  quoteMode: null,
   updateQuotePartialState: (key, value) =>
     set((state) => ({
       ...state,
@@ -294,6 +305,7 @@ const initializer: StateCreator<
       inputUsdValue: state.toToken
         ? getUsdValue(state.toToken, state.outputAmount?.toString() || '')
         : new BigNumber(0),
+      tradeDirection: state.tradeDirection === 'buy' ? 'sell' : 'buy',
     })),
   resetFromBlockchain: () =>
     set(() => ({
@@ -326,6 +338,33 @@ const initializer: StateCreator<
       customDestination: null,
     }),
   setQuoteWarningsConfirmed: (flag) => set({ quoteWarningsConfirmed: flag }),
+  setTradeDirection: (direction) => set({ tradeDirection: direction }),
+  claimForMode: (mode) =>
+    set((state) => {
+      if (state.quoteMode === mode) {
+        return {};
+      }
+      if (state.quoteMode === null) {
+        return { quoteMode: mode };
+      }
+      return {
+        quoteMode: mode,
+        fromBlockchain: null,
+        fromToken: null,
+        toBlockchain: null,
+        toToken: null,
+        inputAmount: '',
+        inputUsdValue: new BigNumber(0),
+        outputAmount: null,
+        outputUsdValue: new BigNumber(0),
+        selectedQuote: null,
+        quotes: null,
+        error: null,
+        warning: null,
+        refetchQuote: true,
+        tradeDirection: 'buy',
+      };
+    }),
 });
 
 const createSwapQuoteSelectors = create<QuoteState>()(
@@ -338,13 +377,16 @@ const createRefuelQuoteSelectors = create<QuoteState>()(
 export const useSwapQuoteStore = createSelectors(createSwapQuoteSelectors);
 export const useRefuelQuoteStore = createSelectors(createRefuelQuoteSelectors);
 
+// Stocks shares the swap store (see `claimForMode`).
+const quoteStoresByMode = {
+  swap: createSwapQuoteSelectors,
+  refuel: createRefuelQuoteSelectors,
+  stocks: createSwapQuoteSelectors,
+};
+
 export function useQuoteStore() {
   const { swapMode } = useSwapMode();
-  return createSelectors(
-    swapMode === 'refuel'
-      ? createRefuelQuoteSelectors
-      : createSwapQuoteSelectors
-  );
+  return createSelectors(quoteStoresByMode[swapMode]);
 }
 
 const subscribeCallback = (

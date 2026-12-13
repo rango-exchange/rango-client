@@ -129,6 +129,18 @@ export const Tag = styled('div', {
 
 export const TagTitle = styled(Typography, {});
 
+// 12px above a section title (15px for the first one), 4px below it.
+export const SectionHeader = styled('div', {
+  padding: '$12 0 $4',
+  variants: {
+    first: {
+      true: {
+        paddingTop: '$15',
+      },
+    },
+  },
+});
+
 export const BalanceContainer = styled('div', {
   textAlign: 'right',
   width: '100%',
