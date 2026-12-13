@@ -403,7 +403,7 @@ export function useHubAdapter(params: UseAdapterParams): ProviderContext {
     async disconnectAll() {
       const disconnectPromises: Promise<void>[] = Array.from(
         getHub().getAll().values()
-      ).map(async (provider) => this.disconnect(provider.id));
+      ).map(async (provider) => api.disconnect(provider.id));
 
       return await Promise.allSettled(disconnectPromises);
     },
