@@ -519,7 +519,7 @@ describe('detection', () => {
   test('skips wallets that always report themselves installed', () => {
     const { events, emitter } = createRecordingEmitter();
     renderWallets({
-      providers: [buildWallet('ledger'), buildWallet('detected-regular')],
+      providers: [buildWallet('trezor'), buildWallet('detected-regular')],
       allBlockChains,
       emitter,
     });
