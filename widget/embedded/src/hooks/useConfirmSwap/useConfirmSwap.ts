@@ -123,7 +123,8 @@ export function useConfirmSwap(): ConfirmSwap {
           settings: swapSettings,
           validateBalanceOrFee: proceedAnyway ? false : true,
           meta: { blockchains, tokens },
-          swapMode,
+          // The queue manager only knows swap and refuel.
+          swapMode: swapMode === 'refuel' ? 'refuel' : 'swap',
         });
 
         return {
