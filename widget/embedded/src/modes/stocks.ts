@@ -142,47 +142,7 @@ export const stocksStrategy: ModeStrategy = {
       ? `${issuer} · ${blockchainName}`
       : blockchainName;
   },
-  tradingBlock: ({ store, now }) => {
-    const market = store.config.__UNSTABLE_OR_INTERNAL__?.stocks?.market;
-    if (!market || market.isOpen) {
-      return null;
-    }
-
-    const opensIn = market.nextOpenAt
-      ? formatTimeLeft(market.nextOpenAt - now)
-      : null;
-
-    return {
-      buttonTitle: i18n.t('Market closed'),
-      warning: opensIn
-        ? i18n.t(
-            'US market closed · opens in {opensIn}. The quote is against the last close.',
-            { opensIn }
-          )
-        : i18n.t('US market closed. The quote is against the last close.'),
-    };
-  },
 };
-
-const MINUTE_MS = 60_000;
-const MINUTES_IN_HOUR = 60;
-const HOURS_IN_DAY = 24;
-
-// e.g. "2d 3h", "6h 12m", "12m"; null once passed (the host reports the opening).
-function formatTimeLeft(ms: number): string | null {
-  if (ms <= 0) {
-    return null;
-  }
-  const totalMinutes = Math.ceil(ms / MINUTE_MS);
-  const days = Math.floor(totalMinutes / (MINUTES_IN_HOUR * HOURS_IN_DAY));
-  const hours = Math.floor(totalMinutes / MINUTES_IN_HOUR) % HOURS_IN_DAY;
-  const minutes = totalMinutes % MINUTES_IN_HOUR;
-
-  if (days) {
-    return `${days}d ${hours}h`;
-  }
-  return hours ? `${hours}h ${minutes}m` : `${minutes}m`;
-}
 
 export function getInitialTradeDirection(
   store: AppStoreState,

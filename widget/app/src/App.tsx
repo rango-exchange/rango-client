@@ -12,7 +12,6 @@ import {
   WC_PROJECT_ID,
 } from './constants';
 import {
-  getMockMarket,
   getMockStocksMeta,
   STOCK_TICKERS,
   USDC_ARBITRUM,
@@ -50,7 +49,6 @@ function storeMode(mode: AppMode) {
 
 function StocksWidget(props: { config: WidgetConfig }) {
   const [ticker, setTicker] = useState(DEFAULT_TICKER);
-  const [isMarketOpen, setIsMarketOpen] = useState(true);
 
   return (
     <>
@@ -66,15 +64,6 @@ function StocksWidget(props: { config: WidgetConfig }) {
             </option>
           ))}
         </select>
-        <label htmlFor="app-stocks-market-open" style={{ marginLeft: 16 }}>
-          <input
-            id="app-stocks-market-open"
-            type="checkbox"
-            checked={isMarketOpen}
-            onChange={(event) => setIsMarketOpen(event.target.checked)}
-          />{' '}
-          Market open
-        </label>
       </div>
       <Widget
         config={{
@@ -82,11 +71,7 @@ function StocksWidget(props: { config: WidgetConfig }) {
           from: { token: USDC_ARBITRUM },
           __UNSTABLE_OR_INTERNAL__: {
             ...props.config.__UNSTABLE_OR_INTERNAL__,
-            stocks: {
-              meta: getMockStocksMeta(ticker),
-              ticker,
-              market: getMockMarket(isMarketOpen),
-            },
+            stocks: { meta: getMockStocksMeta(ticker), ticker },
           },
         }}
       />

@@ -11,13 +11,11 @@ import { QuoteWarningsAndErrors } from '../components/QuoteWarningsAndErrors';
 import { SameTokensWarning } from '../components/SameTokensWarning';
 import { SlippageWarningsAndErrors } from '../components/SlippageWarningsAndErrors/SlippageWarningsAndErrors';
 import { SwapMetrics } from '../components/SwapMetrics';
-import { TradingBlockAlert } from '../components/TradingBlockAlert';
 import { navigationRoutes } from '../constants/navigationRoutes';
 import { SLIPPAGES } from '../constants/swapSettings';
 import { ExpandedQuotes } from '../containers/ExpandedQuotes';
 import { Inputs } from '../containers/Inputs';
 import { QuoteInfo } from '../containers/QuoteInfo';
-import { useNow } from '../hooks/useNow';
 import useScreenDetect from '../hooks/useScreenDetect';
 import { useSwapInput } from '../hooks/useSwapInput';
 import { useSwapMode } from '../hooks/useSwapMode';
@@ -82,8 +80,6 @@ export function Home() {
   const currentSlippage = customSlippage !== null ? customSlippage : slippage;
   const { swapMode } = useSwapMode();
   const { strategy, context } = useModeStrategy();
-  const now = useNow(swapMode === 'stocks');
-  const tradingBlock = strategy.tradingBlock({ ...context, now });
 
   const slippageValidation = getSlippageValidation(currentSlippage);
 
@@ -194,9 +190,6 @@ export function Home() {
   }, [hasInputs]);
 
   const handleSwapButtonClick = () => {
-    if (tradingBlock) {
-      return;
-    }
     if (swapButtonState.action === 'connect-wallet') {
       emitPreventableEvent({ type: UiEventTypes.CLICK_CONNECT_WALLET }, () => {
         onHandleNavigation(navigationRoutes.wallets);
@@ -220,33 +213,19 @@ export function Home() {
       <Layout
         height="auto"
         footer={
-          <>
-            {tradingBlock && (
-              <>
-                <TradingBlockAlert
-                  id="widget-home-trading-block-alert"
-                  tradingBlock={tradingBlock}
-                />
-                <Divider size={10} />
-              </>
-            )}
-            {/* eslint-disable-next-line jsx-id-attribute-enforcement/missing-ids */}
-            <Button
-              id={`widget-swap-${swapButtonState.action}-btn`}
-              type="primary"
-              size="large"
-              disabled={
-                !!tradingBlock || swapButtonState.disabled || !isActiveTab
-              }
-              prefix={
-                !tradingBlock &&
-                swapButtonState.action === 'confirm-warning' && <WarningIcon />
-              }
-              fullWidth
-              onClick={handleSwapButtonClick}>
-              {tradingBlock?.buttonTitle ?? swapButtonState.title}
-            </Button>
-          </>
+          // eslint-disable-next-line jsx-id-attribute-enforcement/missing-ids
+          <Button
+            id={`widget-swap-${swapButtonState.action}-btn`}
+            type="primary"
+            size="large"
+            disabled={swapButtonState.disabled || !isActiveTab}
+            prefix={
+              swapButtonState.action === 'confirm-warning' && <WarningIcon />
+            }
+            fullWidth
+            onClick={handleSwapButtonClick}>
+            {swapButtonState.title}
+          </Button>
         }
         header={{
           onWallet: () => {

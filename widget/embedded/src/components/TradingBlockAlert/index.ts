@@ -1,1 +1,0 @@
-export { TradingBlockAlert } from './TradingBlockAlert';

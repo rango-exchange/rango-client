@@ -1,4 +1,4 @@
-import type { StocksConfig, StocksMeta } from '@rango-dev/widget-embedded';
+import type { StocksMeta } from '@rango-dev/widget-embedded';
 
 import { SUGGESTED_TOKENS, TOKENIZED_ASSETS } from './stocksTokens';
 
@@ -45,14 +45,6 @@ export function getMockStocksMeta(ticker: string): StocksMeta {
 }
 
 export const STOCK_TICKERS = ['TSLA', 'AAPL', 'NVDA', 'SPY'];
-
-// When closed, the market opens 6h 12m after page load.
-const MOCK_MARKET_OPENS_IN_MS = 22_320_000;
-const MOCK_NEXT_OPEN_AT = Date.now() + MOCK_MARKET_OPENS_IN_MS;
-
-export function getMockMarket(isOpen: boolean): StocksConfig['market'] {
-  return isOpen ? { isOpen } : { isOpen, nextOpenAt: MOCK_NEXT_OPEN_AT };
-}
 
 export const USDC_ARBITRUM = {
   blockchain: 'ARBITRUM',

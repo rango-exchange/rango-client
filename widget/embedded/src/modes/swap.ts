@@ -20,7 +20,6 @@ export const swapStrategy: ModeStrategy = {
   tokenItem: () => null,
   title: ({ store }) => store.config.title || i18n.t('Swap'),
   chainLabel: ({ blockchain }) => blockchain?.displayName || '',
-  tradingBlock: () => null,
 };
 
 export const refuelStrategy: ModeStrategy = {
