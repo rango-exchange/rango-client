@@ -15,11 +15,6 @@ export type TokenItemOverrides = {
   name?: string;
 };
 
-export type TradingBlock = {
-  buttonTitle: string;
-  warning: string;
-};
-
 export type ModeContext = {
   store: AppStoreState;
   direction: TradeDirection;
@@ -47,5 +42,4 @@ export interface ModeStrategy {
       blockchain: BlockchainMeta | null;
     }
   ) => string;
-  tradingBlock: (ctx: ModeContext & { now: number }) => TradingBlock | null;
 }

@@ -151,16 +151,6 @@ export type StocksMeta = {
 };
 
 /**
- * Global market status. While closed, swapping is disabled.
- *
- * @property {number} nextOpenAt - Timestamp (ms) for the "opens in" countdown.
- */
-export type StocksMarket = {
-  isOpen: boolean;
-  nextOpenAt?: number;
-};
-
-/**
  * `StocksConfig` (experimental): enables stocks mode.
  * `from.tokens`, `to.tokens`, `from.blockchains`, `to.blockchains` and `pinnedTokens` are ignored in this mode.
  *
@@ -170,7 +160,6 @@ export type StocksMarket = {
 export type StocksConfig = {
   meta: StocksMeta;
   ticker: string;
-  market: StocksMarket;
 };
 
 /**

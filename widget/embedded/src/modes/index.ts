@@ -13,7 +13,6 @@ export type {
   SwapItemType,
   TokenItemOverrides,
   TokenListSection,
-  TradingBlock,
 } from './types';
 export { getDefaultStocksToken, getInitialTradeDirection } from './stocks';
 

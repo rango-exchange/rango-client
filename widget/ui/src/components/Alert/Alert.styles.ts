@@ -96,9 +96,7 @@ export const Main = styled('div', {
   alignItems: 'center',
   alignSelf: 'stretch',
   whiteSpace: 'normal',
-  // Wraps at words; a word that does not fit (e.g. an address) still breaks.
-  wordBreak: 'normal',
-  overflowWrap: 'anywhere',
+  wordBreak: 'break-all',
 
   variants: {
     variant: {
