@@ -10,6 +10,7 @@ import {
   TREZOR_MANIFEST,
   WC_PROJECT_ID,
 } from './constants';
+import { removeUnsafeConfigKeys } from './utils';
 
 export function App() {
   const [searchParams] = useSearchParams();
@@ -21,12 +22,16 @@ export function App() {
   if (!configRef.current) {
     if (!!configParam) {
       try {
-        config = JSON.parse(configParam, (_, value) => {
-          if (typeof value === 'string' && value[0] === '$') {
-            return value.replace('$', '#');
+        const parsedConfig: WidgetConfig = JSON.parse(
+          configParam,
+          (_, value) => {
+            if (typeof value === 'string' && value[0] === '$') {
+              return value.replace('$', '#');
+            }
+            return value;
           }
-          return value;
-        });
+        );
+        config = removeUnsafeConfigKeys(parsedConfig);
       } catch (error) {
         console.error('Widget config param is invalid!', error);
       }
