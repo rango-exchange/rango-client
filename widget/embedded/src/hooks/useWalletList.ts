@@ -5,7 +5,7 @@ import { WalletState } from '@rango-dev/ui';
 import { useCallback, useEffect } from 'react';
 
 import { WALLET_IDS } from '../constants/wallets';
-import { useWallets } from '../libs/wallets-react';
+import { useWallets } from '../libs/walletsReact';
 import { useAppStore } from '../store/AppStore';
 import { detectMobileScreens } from '../utils/common';
 import {

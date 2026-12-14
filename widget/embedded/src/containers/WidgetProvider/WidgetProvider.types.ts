@@ -1,4 +1,4 @@
-import type { EventHandler } from '../../libs/wallets-react';
+import type { EventHandler } from '../../libs/walletsReact';
 import type { WidgetConfig } from '../../types';
 
 export type PropTypes = {

@@ -10,7 +10,7 @@ import { WalletState } from '@rango-dev/ui';
 import { useReducer } from 'react';
 
 import { isOnDetached } from '../../components/StatefulConnectModal';
-import { useWallets } from '../../libs/wallets-react';
+import { useWallets } from '../../libs/walletsReact';
 import { tryRefineErrorMessage } from '../../utils/errors';
 import { type ExtendedModalWalletInfo } from '../../utils/wallets';
 

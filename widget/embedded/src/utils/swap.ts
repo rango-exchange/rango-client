@@ -1,4 +1,4 @@
-import type { ExtendedWalletInfo } from '../libs/wallets-react';
+import type { ExtendedWalletInfo } from '../libs/walletsReact';
 import type { FetchStatus, FindToken } from '../store/slices/data';
 import type { ConnectedWallet } from '../store/slices/wallets';
 import type {

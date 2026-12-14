@@ -1,7 +1,4 @@
-import type {
-  ExtendedWalletInfo,
-  ProviderContext,
-} from '../libs/wallets-react';
+import type { ExtendedWalletInfo, ProviderContext } from '../libs/walletsReact';
 import type { ConnectedWallet } from '../store/slices/wallets';
 import type {
   Balance,

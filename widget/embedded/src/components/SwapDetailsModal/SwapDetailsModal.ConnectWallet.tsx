@@ -14,7 +14,7 @@ import {
 import React, { useState } from 'react';
 
 import { useWalletList } from '../../hooks/useWalletList';
-import { useWallets } from '../../libs/wallets-react';
+import { useWallets } from '../../libs/walletsReact';
 import { useUiStore } from '../../store/ui';
 import { tryRefineError } from '../../utils/errors';
 import { getConciseAddress } from '../../utils/wallets';

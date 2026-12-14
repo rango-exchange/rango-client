@@ -2,13 +2,13 @@ import type {
   OnWalletConnectHandler,
   OnWalletDisconnectHandler,
 } from './Wallets.types';
-import type { EventHandler } from '../../libs/wallets-react';
+import type { EventHandler } from '../../libs/walletsReact';
 import type { Network } from '@rango-dev/internal-blockchains';
 import type { LastConnectedWallet } from '@rango-dev/queue-manager-rango-preset';
 
 import { isEvmBlockchain } from 'rango-sdk';
 
-import { Events } from '../../libs/wallets-react';
+import { Events } from '../../libs/walletsReact';
 import { useAppStore } from '../../store/AppStore';
 import {
   prepareAccountsForWalletStore,

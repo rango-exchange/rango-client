@@ -1,4 +1,4 @@
-import type { EventHandler, Events } from '../../libs/wallets-react';
+import type { EventHandler, Events } from '../../libs/walletsReact';
 import type { WidgetConfig } from '../../types';
 import type { LastConnectedWallet } from '@rango-dev/queue-manager-rango-preset';
 

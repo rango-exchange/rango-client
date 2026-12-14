@@ -5,7 +5,7 @@ import type {
   WalletEventData,
   WalletInfo,
   WalletState,
-} from './libs/wallets-react';
+} from './libs/walletsReact';
 import type { ConnectedWallet } from './store/slices/wallets';
 import type {
   BlockchainAndTokenConfig,
@@ -81,7 +81,7 @@ import {
   useWallets,
   Events as WalletEvents,
   WalletEventTypes,
-} from './libs/wallets-react';
+} from './libs/walletsReact';
 import { widgetEventEmitter } from './services/eventEmitter';
 import {
   WidgetEvents as MainEvents,

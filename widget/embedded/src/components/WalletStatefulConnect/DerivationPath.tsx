@@ -4,7 +4,7 @@ import { i18n } from '@lingui/core';
 import { Divider, Image, MessageBox, Select, TextField } from '@rango-dev/ui';
 import React, { useEffect, useMemo, useState } from 'react';
 
-import { useWallets } from '../../libs/wallets-react';
+import { useWallets } from '../../libs/walletsReact';
 
 import {
   CUSTOM_DERIVATION_PATH,

@@ -1,5 +1,5 @@
 import type { NeedsNamespacesState } from '../../hooks/useStatefulConnect';
-import type { NamespaceMeta } from '../../libs/wallets-react';
+import type { NamespaceMeta } from '../../libs/walletsReact';
 import type { NamespaceData } from '@hub3js/core/store';
 import type { Namespace } from '@hub3js/namespaces';
 

@@ -11,7 +11,7 @@ import {
 } from '@rango-dev/ui';
 import React from 'react';
 
-import { useWallets } from '../../libs/wallets-react';
+import { useWallets } from '../../libs/walletsReact';
 
 import {
   WalletIcon,

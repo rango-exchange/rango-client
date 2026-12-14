@@ -1,4 +1,4 @@
-import type { NamespaceMeta } from '../../libs/wallets-react';
+import type { NamespaceMeta } from '../../libs/walletsReact';
 
 export type PropTypes = {
   namespace: NamespaceMeta;
