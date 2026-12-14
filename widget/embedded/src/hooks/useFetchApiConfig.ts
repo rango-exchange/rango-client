@@ -21,7 +21,14 @@ export function useFetchApiConfig(): UseFetchApiConfig {
 
   const fetchApiConfig: UseFetchApiConfig['fetchApiConfig'] = async () => {
     const response = await fetch(
-      `${getConfig('BASE_URL')}/meta/dapp/config?apiKey=${getConfig('API_KEY')}`
+      `${getConfig('BASE_URL')}/meta/dapp/config?apiKey=${getConfig(
+        'API_KEY'
+      )}`,
+      {
+        // Plain fetch doesn't go through httpService, so mirror its withCredentials for 'next' mode.
+        credentials:
+          getConfig('APP_MODE') === 'next' ? 'include' : 'same-origin',
+      }
     );
 
     if (!response.ok) {

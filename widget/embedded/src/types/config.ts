@@ -7,6 +7,8 @@ import type { ReactElement } from 'react';
 
 export type WidgetVariant = 'default' | 'expanded' | 'full-expanded';
 
+export type AppMode = 'production' | 'next';
+
 /**
  * The above type defines a set of optional color properties for a widget.
  * @property {string} background
@@ -302,6 +304,8 @@ export type WidgetConfig = {
   rpcUrls?: RpcUrlsConfig;
   // These are likely to change or remove at anytime. Please use with a caution.
   __UNSTABLE_OR_INTERNAL__?: {
+    // 'next' makes API requests send cookies. The API must allow credentials for the host origin.
+    appMode?: AppMode;
     walletConnectListedDesktopWalletLink?: string;
     autoUpdateSettings?: boolean; // If true, settings will be updated automatically based on the configuration.
     campaignTag?: {
