@@ -10,6 +10,7 @@ import {
   isEvmNamespace,
 } from '@hub3js/evm';
 import { getChainIdFromCaip2ChainId } from '@hub3js/std/utils';
+import { CAIP_HYPERLIQUID_CHAIN_ID } from '@rango-dev/internal-blockchains';
 
 export const TAHO_WALLET_SUPPORTED_EVM_CHAINS = [
   CAIP_ETHEREUM_CHAIN_ID,
@@ -18,6 +19,7 @@ export const TAHO_WALLET_SUPPORTED_EVM_CHAINS = [
   CAIP_ARBITRUM_CHAIN_ID,
   CAIP_AVAX_CHAIN_ID,
   CAIP_BSC_CHAIN_ID,
+  CAIP_HYPERLIQUID_CHAIN_ID,
 ];
 
 export const WALLET_ID = 'taho';
