@@ -1,6 +1,6 @@
 {
   "name": "@rango-dev/provider-all",
-  "version": "0.67.2-next.3",
+  "version": "0.67.2-next.4",
   "license": "MIT",
   "type": "module",
   "source": "./src/index.ts",
