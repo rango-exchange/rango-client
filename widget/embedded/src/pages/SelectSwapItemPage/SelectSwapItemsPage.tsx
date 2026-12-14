@@ -13,6 +13,7 @@ import { navigationRoutes } from '../../constants/navigationRoutes';
 import { useNavigateBack } from '../../hooks/useNavigateBack';
 import { useSearchCustomTokens } from '../../hooks/useSearchCustomTokens';
 import { useAppStore } from '../../store/AppStore';
+import { useGetBalanceFor } from '../../store/balances';
 import { useQuoteStore } from '../../store/quote';
 import { UiEventTypes } from '../../types';
 import { emitUiEvent } from '../../utils/events';
@@ -39,7 +40,7 @@ export function SelectSwapItemsPage(props: PropTypes) {
     setFromBlockchain,
     setToBlockchain,
   } = useQuoteStore()();
-  const { getBalanceFor } = useAppStore();
+  const getBalanceFor = useGetBalanceFor();
   const {
     fetch,
     loading,

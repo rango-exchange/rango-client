@@ -266,13 +266,12 @@ export const createDataSlice: StateCreator<
   },
   findToken: (asset) => {
     const tokensMapByHashToken = get()._tokensMapByTokenHash;
-    const customTokens = get().customTokens();
     const tokenHash = createTokenHash(asset);
     let token = tokensMapByHashToken.get(tokenHash);
     if (!token) {
-      token = customTokens.find(
-        (customToken) => createTokenHash(customToken) === tokenHash
-      );
+      token = get()
+        .customTokens()
+        .find((customToken) => createTokenHash(customToken) === tokenHash);
     }
     return token;
   },

@@ -259,27 +259,6 @@ export function isSingleWalletActive(
   return multiWallets === false && atLeastOneWalletIsConnected;
 }
 
-/**
- * A simple memo implementation
- * you can use it when you want to memoize a value in js space
- */
-export function memoizedResult(): <R>(fn: () => R, key: number | string) => R {
-  let currentKey: number | string;
-
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  let result: any;
-
-  return (fn, key) => {
-    if (!result || !currentKey || currentKey !== key) {
-      currentKey = key;
-      result = fn();
-      return result;
-    }
-
-    return result;
-  };
-}
-
 export function filterBlockchainsWithAtLeastOneToken(
   blockchains: BlockchainMeta[],
   tokens: Token[]

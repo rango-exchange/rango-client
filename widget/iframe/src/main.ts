@@ -13,7 +13,7 @@ import { canParse } from './utils';
  */
 type IframeWidgetConfig = Omit<
   WidgetConfig,
-  'wallets' | '__UNSTABLE_OR_INTERNAL__'
+  'wallets' | 'balances' | '__UNSTABLE_OR_INTERNAL__'
 > & {
   wallets?: string[];
   walletConnectProjectId?: string;

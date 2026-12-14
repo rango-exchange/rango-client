@@ -4,6 +4,7 @@ import type {
   StepEventData,
 } from '@rango-dev/queue-manager-rango-preset';
 import type { WalletEventData } from '@rango-dev/wallets-react';
+import type { Token } from 'rango-sdk';
 
 import { WidgetEvents as QueueManagerEvents } from '@rango-dev/queue-manager-rango-preset';
 import { WalletEventChannel } from '@rango-dev/wallets-react';
@@ -52,6 +53,8 @@ export enum UiEventTypes {
   SWAP_RESUMED = 'swapResumed',
   SWAP_RETRIED = 'swapRetried',
   SWAP_CANCELLED = 'swapCancelled',
+  CUSTOM_TOKEN_ADDED = 'customTokenAdded',
+  CUSTOM_TOKEN_DELETED = 'customTokenDeleted',
 }
 
 export type QuoteInputUpdateEventPayload = {
@@ -186,6 +189,10 @@ export type SwapRetriedEventPayload = { routeId: string };
 
 export type SwapCancelledEventPayload = { routeId: string };
 
+export type CustomTokenAddedEventPayload = { token: Token };
+
+export type CustomTokenDeletedEventPayload = { token: Token };
+
 export type QuoteEventData =
   | EventData<QuoteEventTypes.QUOTE_INPUT_UPDATE, QuoteInputUpdateEventPayload>
   | EventData<QuoteEventTypes.QUOTE_OUTPUT_UPDATE, QuoteUpdateEventPayload>
@@ -218,7 +225,12 @@ export type UiEventData =
   | EventData<UiEventTypes.SWAP_STARTED, SwapStartedEventPayload>
   | EventData<UiEventTypes.SWAP_RESUMED, SwapResumedEventPayload>
   | EventData<UiEventTypes.SWAP_RETRIED, SwapRetriedEventPayload>
-  | EventData<UiEventTypes.SWAP_CANCELLED, SwapCancelledEventPayload>;
+  | EventData<UiEventTypes.SWAP_CANCELLED, SwapCancelledEventPayload>
+  | EventData<UiEventTypes.CUSTOM_TOKEN_ADDED, CustomTokenAddedEventPayload>
+  | EventData<
+      UiEventTypes.CUSTOM_TOKEN_DELETED,
+      CustomTokenDeletedEventPayload
+    >;
 
 export enum WidgetEvents {
   RouteEvent = QueueManagerEvents.RouteEvent,

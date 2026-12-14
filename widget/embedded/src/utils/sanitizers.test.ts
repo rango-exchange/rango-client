@@ -3,7 +3,6 @@ import { describe, expect, test } from 'vitest';
 
 import {
   ensureLeadingZeroForDecimal,
-  formatThousandsWithCommas,
   parseNumericValue,
   removeLeadingZeros,
   replaceSpacesWithDash,
@@ -47,24 +46,6 @@ describe('check sanitization behaviors', () => {
       expect(ensureLeadingZeroForDecimal('0.5')).toBe('0.5');
       expect(ensureLeadingZeroForDecimal('2.')).toBe('2.');
       expect(ensureLeadingZeroForDecimal('')).toBe('');
-    });
-  });
-
-  describe('check thousand separator formatting', () => {
-    test('should insert commas every three digits for 4–6 digit numbers', () => {
-      expect(formatThousandsWithCommas('1000')).toBe('1,000');
-      expect(formatThousandsWithCommas('12345')).toBe('12,345');
-      expect(formatThousandsWithCommas('123456')).toBe('123,456');
-    });
-
-    test('should handle large numbers correctly', () => {
-      expect(formatThousandsWithCommas('1234567')).toBe('1,234,567');
-      expect(formatThousandsWithCommas('1234567890')).toBe('1,234,567,890');
-    });
-
-    test('should not add commas for numbers below 1000', () => {
-      expect(formatThousandsWithCommas('0')).toBe('0');
-      expect(formatThousandsWithCommas('999')).toBe('999');
     });
   });
 

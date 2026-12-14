@@ -27,15 +27,17 @@ import {
 import { TokenSection } from './TokenSection.js';
 
 export function SwapInput(props: SwapInputPropTypes) {
+  // No `balance` means balances aren't available, so neither the balance nor Max is shown.
+  const hasBalance = 'balance' in props && props.balance !== undefined;
   const showBalance =
-    'balance' in props &&
+    hasBalance &&
     !props.loading &&
     !props.loadingBalance &&
     props.token.displayName &&
     props.anyWalletConnected;
 
   const showBalanceSkeleton =
-    'balance' in props && (props.loading || props.loadingBalance);
+    hasBalance && (props.loading || props.loadingBalance);
   const price = props.price;
 
   return (

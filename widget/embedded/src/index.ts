@@ -3,9 +3,12 @@ import type { UseStatefulConnect } from './hooks/useStatefulConnect';
 import type { ConnectedWallet } from './store/slices/wallets';
 import type {
   BlockchainAndTokenConfig,
+  CustomTokenAddedEventPayload,
+  CustomTokenDeletedEventPayload,
   QuoteEventData,
   Tokens,
   UiEventData,
+  WalletBalances,
   WalletInfoWithExtra,
   WidgetColors,
   WidgetColorsKeys,
@@ -46,6 +49,7 @@ import type { PendingSwap, PendingSwapStep } from 'rango-types';
 import { Networks, readAccountAddress } from '@rango-dev/internal-blockchains';
 import {
   EventSeverity,
+  isApprovalTX,
   RouteEventType,
   StepEventType,
   StepExecutionBlockedEventStatus,
@@ -129,6 +133,9 @@ export type {
   WalletEventData,
   QuoteEventData,
   UiEventData,
+  CustomTokenAddedEventPayload,
+  CustomTokenDeletedEventPayload,
+  WalletBalances,
   WalletInfoWithExtra,
   UseStatefulConnect,
 };
@@ -163,6 +170,7 @@ export {
   StepEventType,
   StepExecutionEventStatus,
   StepExecutionBlockedEventStatus,
+  isApprovalTX,
   UI_ID,
   SUPPORTED_FONTS,
 };

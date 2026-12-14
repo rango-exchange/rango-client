@@ -1,4 +1,4 @@
-import type { BalanceState, ConnectedWallet } from '../store/slices/wallets';
+import type { ConnectedWallet } from '../store/slices/wallets';
 import type {
   Balance,
   SelectedQuote,
@@ -38,7 +38,6 @@ import { EXCLUDED_WALLETS } from '../constants/wallets';
 
 import { isBlockchainTypeInCategory, removeDuplicateFrom } from './common';
 import { numberToString } from './numbers';
-import { formatThousandsWithCommas } from './sanitizers';
 
 export type ExtendedModalWalletInfo = WalletInfoWithExtra &
   Pick<ExtendedWalletInfo, 'properties' | 'isHub'>;
@@ -310,31 +309,6 @@ export function isAccountAndWalletMatched(
   );
 }
 
-export function resetConnectedWalletState(
-  connectedWallet: ConnectedWallet
-): ConnectedWallet {
-  return { ...connectedWallet, loading: false, error: true };
-}
-
-export const calculateWalletUsdValue = (balances: BalanceState) => {
-  const total = Object.values(balances).reduce((prev, balance) => {
-    const usdBalance = balance.usdValue
-      ? representAmountInNumber(balance.usdValue, balance.decimals)
-      : ZERO.toFixed();
-    return prev.plus(usdBalance);
-  }, new BigNumber(ZERO));
-
-  return numberWithThousandSeparator(total.toString());
-};
-
-function numberWithThousandSeparator(number: string | number): string {
-  const parts = number.toString().split('.');
-  if (parts[0]) {
-    parts[0] = formatThousandsWithCommas(parts[0]);
-  }
-  return parts.join('.');
-}
-
 function representAmountInNumber(amount: string, decimals: number): string {
   return new BigNumber(amount).shiftedBy(-decimals).toFixed();
 }
@@ -473,14 +447,6 @@ export function getAddress({
       connectedWallet.chain === chain
   )?.address;
 }
-
-export const isFetchingBalance = (
-  connectedWallets: ConnectedWallet[],
-  blockchain: string
-) =>
-  !!connectedWallets.find(
-    (wallet) => wallet.chain === blockchain && wallet.loading
-  );
 
 export function hashWalletsState(walletsInfo: WalletInfoWithExtra[]) {
   return walletsInfo.map((w) => w.state).join('-');

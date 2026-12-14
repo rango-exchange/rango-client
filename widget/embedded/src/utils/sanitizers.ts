@@ -15,14 +15,6 @@ export function ensureLeadingZeroForDecimal(input: string): string {
 }
 
 /**
- * Insert commas as thousand separators.
- * @example "1234567" → "1,234,567"
- */
-export function formatThousandsWithCommas(input: string): string {
-  return input.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-}
-
-/**
  * Replace spaces (one or more) with a single dash.
  * @example "a b  c" → "a-b-c"
  */
