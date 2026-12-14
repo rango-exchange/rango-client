@@ -12,6 +12,7 @@ import type {
   SwapQueueDef,
   SwapStorage,
   UseQueueManagerParams,
+  WalletState,
 } from './types';
 import type { Provider, WalletType } from '@hub3js/core';
 import type { DefaultNamespaces } from '@hub3js/namespaces';
@@ -24,7 +25,6 @@ import type {
   QueueType,
   SetStorage,
 } from '@rango-dev/queue-manager-core';
-import type { WalletState } from '@rango-dev/wallets-react';
 import type {
   CreateTransactionResponse,
   EvmBlockchainMeta,

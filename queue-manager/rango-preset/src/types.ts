@@ -10,7 +10,6 @@ import type {
   QueueDef,
   QueueStorage,
 } from '@rango-dev/queue-manager-core';
-import type { ConnectResult, WalletState } from '@rango-dev/wallets-react';
 import type { Transaction } from 'rango-sdk';
 import type {
   APIErrorCode,
@@ -26,6 +25,22 @@ export type RemoveNameField<T, U extends string> = {
 };
 
 export type AllBlockchains = { [key: string]: BlockchainMeta };
+
+// The wallet state and connect result the queue reads, as the widget's wallet layer returns them.
+export type WalletState = {
+  connected: boolean;
+  connecting: boolean;
+  reachable: boolean;
+  installed: boolean;
+  accounts: string[] | null;
+  network: Network | null;
+  derivationPath?: string;
+};
+
+export type ConnectResult = {
+  accounts: string[] | null;
+  network: Network | null;
+};
 
 export interface Meta {
   blockchains: AllBlockchains;

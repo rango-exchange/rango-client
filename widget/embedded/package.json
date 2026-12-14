@@ -23,8 +23,15 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
+    "@hub3js/bip122": "^0.4.0",
     "@hub3js/core": "^0.64.0",
+    "@hub3js/evm": "^0.8.0",
     "@hub3js/namespaces": "^0.8.0",
+    "@hub3js/solana": "^0.7.0",
+    "@hub3js/std": "^0.6.0",
+    "@hub3js/sui": "^0.6.0",
+    "@hub3js/tron": "^0.3.0",
+    "@hub3js/tvm": "^0.6.0",
     "@lingui/core": "4.2.1",
     "@lingui/react": "4.2.1",
     "@rango-dev/internal-blockchains": "^0.3.1-next.1",
@@ -35,8 +42,8 @@
     "@rango-dev/signer-evm": "^0.47.1",
     "@rango-dev/signer-solana": "^0.51.1-next.0",
     "@rango-dev/ui": "^0.67.1-next.1",
-    "@rango-dev/wallets-react": "^0.50.1-next.1",
     "bignumber.js": "^9.1.1",
+    "caip": "^1.1.1",
     "copy-to-clipboard": "^3.3.3",
     "crypto-browserify": "^3.12.1",
     "dayjs": "^1.11.7",
@@ -49,11 +56,13 @@
     "react-dom": "^18.2.0",
     "react-i18next": "^12.2.0",
     "react-router-dom": "^6.8.0",
+    "ts-results": "^3.3.0",
     "values.js": "2.1.1",
     "zustand": "^4.3.2"
   },
   "devDependencies": {
     "@faker-js/faker": "^8.4.1",
+    "@testing-library/react-hooks": "^8.0.1",
     "@types/react": "^18.0.28",
     "@types/react-dom": "^18.0.11",
     "vm-browserify": "^1.1.2"

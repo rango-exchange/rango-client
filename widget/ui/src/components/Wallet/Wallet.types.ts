@@ -1,10 +1,19 @@
-import type { WalletType } from '@hub3js/core';
 import type {
-  InstallObjects,
-  NeedsDerivationPath,
-  NeedsNamespace,
-} from '@rango-dev/wallets-react';
+  DerivationPathProperty,
+  NamespacesProperty,
+  WalletType,
+} from '@hub3js/core';
 import type { TransactionType } from 'rango-types';
+
+export type InstallObjects = {
+  CHROME?: string;
+  FIREFOX?: string;
+  EDGE?: string;
+  BRAVE?: string;
+  DEFAULT: string;
+};
+export type NeedsNamespace = NamespacesProperty['value'];
+export type NeedsDerivationPath = DerivationPathProperty['value'];
 
 export enum WalletState {
   NOT_INSTALLED = 'not_installed',

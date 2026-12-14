@@ -2,8 +2,9 @@ import type { PropTypes } from './DerivationPath.types';
 
 import { i18n } from '@lingui/core';
 import { Divider, Image, MessageBox, Select, TextField } from '@rango-dev/ui';
-import { useWallets } from '@rango-dev/wallets-react';
 import React, { useEffect, useMemo, useState } from 'react';
+
+import { useWallets } from '../../libs/wallets-react';
 
 import {
   CUSTOM_DERIVATION_PATH,

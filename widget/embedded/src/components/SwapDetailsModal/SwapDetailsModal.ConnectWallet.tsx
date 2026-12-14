@@ -11,10 +11,10 @@ import {
   Spinner,
   WarningIcon,
 } from '@rango-dev/ui';
-import { useWallets } from '@rango-dev/wallets-react';
 import React, { useState } from 'react';
 
 import { useWalletList } from '../../hooks/useWalletList';
+import { useWallets } from '../../libs/wallets-react';
 import { useUiStore } from '../../store/ui';
 import { tryRefineError } from '../../utils/errors';
 import { getConciseAddress } from '../../utils/wallets';

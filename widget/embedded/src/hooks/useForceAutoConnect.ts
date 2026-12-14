@@ -1,7 +1,7 @@
-import { useWallets } from '@rango-dev/wallets-react';
 import { useEffect, useRef } from 'react';
 
 import { SearchParams } from '../constants/searchParams';
+import { useWallets } from '../libs/wallets-react';
 import { useAppStore } from '../store/AppStore';
 
 export function useForceAutoConnect(): void {

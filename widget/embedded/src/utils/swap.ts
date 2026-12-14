@@ -1,3 +1,4 @@
+import type { ExtendedWalletInfo } from '../libs/wallets-react';
 import type { FetchStatus, FindToken } from '../store/slices/data';
 import type { ConnectedWallet } from '../store/slices/wallets';
 import type {
@@ -10,7 +11,6 @@ import type {
   Wallet,
 } from '../types';
 import type { WalletType } from '@hub3js/core';
-import type { ExtendedWalletInfo } from '@rango-dev/wallets-react';
 import type {
   BestRouteRequest,
   BlockchainMeta,
