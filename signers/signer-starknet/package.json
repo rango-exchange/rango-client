@@ -22,7 +22,7 @@
     "lint": "eslint \"**/*.{ts,tsx}\""
   },
   "dependencies": {
-    "rango-types": "^0.6.0"
+    "rango-types": "^0.7.0"
   },
   "publishConfig": {
     "access": "public"

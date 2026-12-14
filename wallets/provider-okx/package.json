@@ -28,7 +28,7 @@
     "@rango-dev/signer-ton": "^0.31.1-next.0",
     "@rango-dev/signer-tron": "^0.44.1-next.0",
     "@ton/core": "^0.59.0",
-    "rango-types": "^0.6.0"
+    "rango-types": "^0.7.0"
   },
   "devDependencies": {
     "@hub3js/bip122": "^0.4.0",

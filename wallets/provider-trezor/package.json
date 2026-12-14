@@ -27,7 +27,7 @@
     "@trezor/connect-web": "^9.5.0",
     "bitcoinjs-lib": "^6.1.8",
     "ethers": "^6.13.2",
-    "rango-types": "^0.6.0"
+    "rango-types": "^0.7.0"
   },
   "devDependencies": {
     "@hub3js/bip122": "^0.4.0",
