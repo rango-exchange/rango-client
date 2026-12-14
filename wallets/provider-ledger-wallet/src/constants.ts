@@ -15,6 +15,7 @@ import {
 } from '@hub3js/evm';
 import { isSolanaNamespace } from '@hub3js/solana';
 import { getChainIdFromCaip2ChainId } from '@hub3js/std/utils';
+import { CAIP_HYPERLIQUID_CHAIN_ID } from '@rango-dev/internal-blockchains';
 
 import getSigners from './signer.js';
 
@@ -30,6 +31,8 @@ export const SOLANA_WALLET_STANDARD_MAINNET = 'solana:mainnet';
  * 1 (ETH), 10 (Optimism), 56 (BSC), 137 (Polygon), 146 (Sonic),
  * 324 (zkSync Era), 8453 (Base), 42161 (Arbitrum), 43114 (Avalanche),
  * 59144 (Linea).
+ * Plus Hyperliquid's 1337, which isn't a real chain or on that list: it only lets
+ * Hyperliquid match here, and its actions are signed on Arbitrum.
  */
 export const EVM_SUPPORTED_CHAINS = [
   CAIP_ETHEREUM_CHAIN_ID,
@@ -42,6 +45,7 @@ export const EVM_SUPPORTED_CHAINS = [
   CAIP_AVAX_CHAIN_ID,
   CAIP_LINEA_CHAIN_ID,
   CAIP_ZKSYNC_CHAIN_ID,
+  CAIP_HYPERLIQUID_CHAIN_ID,
 ];
 
 export const metadata: ProviderMetadata = {
