@@ -1,3 +1,4 @@
+import type { ExtendedWalletInfo, ProviderContext } from '../libs/walletsReact';
 import type { ConnectedWallet } from '../store/slices/wallets';
 import type {
   Balance,
@@ -7,10 +8,6 @@ import type {
 } from '../types';
 import type { WalletType } from '@hub3js/core';
 import type { Network } from '@rango-dev/internal-blockchains';
-import type {
-  ExtendedWalletInfo,
-  ProviderContext,
-} from '@rango-dev/wallets-react';
 import type { BlockchainMeta, Token, TransactionType } from 'rango-sdk';
 
 import {

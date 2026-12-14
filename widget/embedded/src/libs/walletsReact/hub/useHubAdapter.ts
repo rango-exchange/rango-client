@@ -1,11 +1,11 @@
-import type { AllProxiedNamespaces, ExtensionLink } from './types.js';
+import type { AllProxiedNamespaces, ExtensionLink } from './types';
 import type {
   ConnectResult,
   EventHandler,
   NamespaceInputForConnect,
   WalletInfo,
-} from '../legacy/mod.js';
-import type { ProviderContext, ProviderProps } from '../types.js';
+} from '../legacy/mod';
+import type { ProviderContext, ProviderProps } from '../types';
 import type { Provider, WalletType } from '@hub3js/core';
 import type { Event } from '@hub3js/core/store';
 import type { Accounts, AccountsWithActiveChain } from '@hub3js/std/types';
@@ -23,16 +23,16 @@ import {
   toBlockchainName,
   WalletEventChannel,
   WalletEventTypes,
-} from '../events.js';
-import { Events } from '../legacy/mod.js';
+} from '../events';
+import { Events } from '../legacy/mod';
 
-import { autoConnect } from './autoConnect.js';
-import { HUB_LAST_CONNECTED_WALLETS } from './constants.js';
-import { reportConnectionFailure } from './errors.js';
-import { createQueue, fromAccountIdToLegacyAddressFormat } from './helpers.js';
-import { LastConnectedWalletsFromStorage } from './lastConnectedWallets.js';
-import { useAutoConnect } from './useAutoConnect.js';
-import { useHubRefs } from './useHubRefs.js';
+import { autoConnect } from './autoConnect';
+import { HUB_LAST_CONNECTED_WALLETS } from './constants';
+import { reportConnectionFailure } from './errors';
+import { createQueue, fromAccountIdToLegacyAddressFormat } from './helpers';
+import { LastConnectedWalletsFromStorage } from './lastConnectedWallets';
+import { useAutoConnect } from './useAutoConnect';
+import { useHubRefs } from './useHubRefs';
 import {
   findProviderByType,
   isEvmNamespace,
@@ -41,7 +41,7 @@ import {
   mapHubEventsToLegacy,
   transformHubResultToLegacyResult,
   tryConvertNamespaceNetworkToChainInfo,
-} from './utils.js';
+} from './utils';
 
 export type UseAdapterParams = Omit<ProviderProps, 'providers'> & {
   providers: Provider[];

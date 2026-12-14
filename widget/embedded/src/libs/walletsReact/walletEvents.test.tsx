@@ -3,12 +3,11 @@ import type {
   ProviderProps,
   WalletEventData,
   WalletEvents,
-} from './index.js';
-import type { Provider as HubProvider } from '@hub3js/core';
+} from './index';
+import type { Provider as HubProvider, ProviderMetadata } from '@hub3js/core';
 import type { EvmBlockchainMeta } from 'rango-types';
 
 import { Hub3Error, NamespaceBuilder, ProviderBuilder } from '@hub3js/core';
-import { garbageWalletMetaData } from '@hub3js/core/test-utils';
 import { act, renderHook } from '@testing-library/react-hooks/dom';
 import { TransactionType } from 'rango-types';
 import React from 'react';
@@ -19,9 +18,17 @@ import {
   useWallets,
   WalletEventChannel,
   WalletEventTypes,
-} from './index.js';
+} from './index';
 
 const LAST_CONNECTED_WALLETS_KEY = 'hub-v1-last-connected-wallets';
+// The same fixture as `@hub3js/core/test-utils`, which the widget's module resolution can't import.
+const garbageWalletMetaData: ProviderMetadata = {
+  name: 'Garbage Wallet',
+  icon: 'https://somewhereininternet.com/icon.svg',
+  extensions: {
+    homepage: 'https://app.rango.exchange',
+  },
+};
 const EVM_ACCOUNT = 'eip155:1:0x000000000000000000000000000000000000dEaD';
 const SOLANA_ACCOUNT =
   'solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp:11111111111111111111111111111111';
@@ -404,7 +411,7 @@ describe('auto-connect', () => {
     );
     const connectEvents = withoutDetection(events);
 
-    expect(connectEvents[0].type).toBe(
+    expect(connectEvents[0]?.type).toBe(
       WalletEventTypes.WALLET_CONNECT_INITIATED
     );
     connectEvents.forEach((event) => {

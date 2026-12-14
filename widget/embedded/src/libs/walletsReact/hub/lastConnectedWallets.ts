@@ -1,7 +1,7 @@
 import type { Namespace } from '@hub3js/namespaces';
 
-import { HUB_LAST_CONNECTED_WALLETS } from './constants.js';
-import { Persistor } from './persistor.js';
+import { HUB_LAST_CONNECTED_WALLETS } from './constants';
+import { Persistor } from './persistor';
 
 export interface NamespaceInput {
   namespace: Namespace;
@@ -111,7 +111,7 @@ export class LastConnectedWalletsFromStorage {
     );
 
     this.#removeWalletsFromHub([providerId]);
-    if (newProviderNamespaces?.length > 0) {
+    if (newProviderNamespaces && newProviderNamespaces.length > 0) {
       this.#addWalletToHub(providerId, newProviderNamespaces);
     }
   }

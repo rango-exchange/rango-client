@@ -2910,6 +2910,14 @@
   resolved "https://registry.yarnpkg.com/@graphql-typed-document-node/core/-/core-3.2.0.tgz#5f3d96ec6b2354ad6d8a28bf216a1d97b5426861"
   integrity sha512-mB9oAsNCm9aM3/SOv4YtBMqZbYj10R7dkq8byBqxGY/ncFwhf2oQzMV+LCRlWoDSEBJ3COiR1yeDvMtsoOsuFQ==
 
+"@hub3js/bip122@^0.3.0":
+  version "0.3.0"
+  resolved "https://registry.yarnpkg.com/@hub3js/bip122/-/bip122-0.3.0.tgz#1158fbd1a791c9073120a6691bdade5f6217ae94"
+  integrity sha512-PMhpx1XdvwTlU5GABV8/0PUR+3wUDlsaQzHZl4jFmW+ncs9y3YyV2mMYsGEY2mSYZekkBAEirRjiRKtuC6V1IQ==
+  dependencies:
+    "@hub3js/std" "^0.5.0"
+    caip "^1.1.1"
+
 "@hub3js/bip122@^0.4.0":
   version "0.4.0"
   resolved "https://registry.yarnpkg.com/@hub3js/bip122/-/bip122-0.4.0.tgz#c5d32e5ed612e881f67116d8e2c3366f6d1ba590"
@@ -2917,6 +2925,15 @@
   dependencies:
     "@hub3js/std" "^0.6.0"
     caip "^1.1.1"
+
+"@hub3js/core@^0.63.0":
+  version "0.63.0"
+  resolved "https://registry.yarnpkg.com/@hub3js/core/-/core-0.63.0.tgz#10100adfdd6612af9ce238dfa0f061af411efae0"
+  integrity sha512-HqNBIaYMBFtf1gM5a4Pu8sULhir8pw1z8C0j3lkYacI1/hI3d4CIut1kK5a6uoUyKmNNBwIC2ooi/IqUkRyW4Q==
+  dependencies:
+    immer "^10.0.4"
+    rango-types "^0.6.0"
+    zustand "^4.5.2"
 
 "@hub3js/core@^0.64.0":
   version "0.64.0"
@@ -2927,6 +2944,24 @@
     rango-types "^0.6.0"
     zustand "^4.5.2"
 
+"@hub3js/evm@^0.6.0":
+  version "0.6.0"
+  resolved "https://registry.yarnpkg.com/@hub3js/evm/-/evm-0.6.0.tgz#c3924e5412b1769290434b51826a53480af49d0f"
+  integrity sha512-qw1ATlT9Wp0IkjAaxuRCWavH21NDTloHmQXFPNAc8jGkwVmAKrTl9/2zB9H+QwWZkDr+7D8lrlwmclcJtfOkFw==
+  dependencies:
+    "@hub3js/std" "^0.5.0"
+    caip "^1.1.1"
+    rango-types "^0.6.0"
+
+"@hub3js/evm@^0.7.0":
+  version "0.7.0"
+  resolved "https://registry.yarnpkg.com/@hub3js/evm/-/evm-0.7.0.tgz#ab78925378fc1b4eb43d01be8b8acf752f8eea15"
+  integrity sha512-b5l7Ps1c+eV2gt3yD8I2pgfGtwBb2oLviaSLmH4oylS7hc3cqh9h3mCwW4m9AfUHq7I/JC8eEsBK9zRcdw81qg==
+  dependencies:
+    "@hub3js/std" "^0.5.0"
+    caip "^1.1.1"
+    rango-types "^0.6.0"
+
 "@hub3js/evm@^0.8.0":
   version "0.8.0"
   resolved "https://registry.yarnpkg.com/@hub3js/evm/-/evm-0.8.0.tgz#609fb53a75983679bb53c577f05361931407548e"
@@ -2935,6 +2970,21 @@
     "@hub3js/std" "^0.6.0"
     caip "^1.1.1"
     rango-types "^0.6.0"
+
+"@hub3js/namespaces@^0.7.0":
+  version "0.7.1"
+  resolved "https://registry.yarnpkg.com/@hub3js/namespaces/-/namespaces-0.7.1.tgz#2d396c3933b237ec1734ff413a79eb78ef2d2a3c"
+  integrity sha512-xIx+kygQlpg+/wPEB/Osxjr53q90OxEZgol3e+59N6W61WYLC1WbtkKSjnoi2Cy2J0AHDEZt8C/sBrVbKWZNgw==
+  dependencies:
+    "@hub3js/bip122" "^0.3.0"
+    "@hub3js/evm" "^0.7.0"
+    "@hub3js/solana" "^0.6.0"
+    "@hub3js/starknet" "^0.5.0"
+    "@hub3js/stellar" "^0.5.0"
+    "@hub3js/sui" "^0.5.0"
+    "@hub3js/tron" "^0.2.0"
+    "@hub3js/tvm" "^0.5.0"
+    "@hub3js/xrpl" "^0.5.0"
 
 "@hub3js/namespaces@^0.8.0":
   version "0.8.0"
@@ -2951,12 +3001,30 @@
     "@hub3js/tvm" "^0.6.0"
     "@hub3js/xrpl" "^0.6.0"
 
+"@hub3js/solana@^0.6.0":
+  version "0.6.0"
+  resolved "https://registry.yarnpkg.com/@hub3js/solana/-/solana-0.6.0.tgz#20c480725db4ddd0c40e24e727d3587e11f37e54"
+  integrity sha512-kFVmHnvFWL9zdiB/QHpIHJVQ0UGO4cKR+sMFQaCTsycni7ZMwBgvcuRInAtM7ZDwpt823ZRadQgsk7z5uwl0Bg==
+  dependencies:
+    "@hub3js/std" "^0.5.0"
+    caip "^1.1.1"
+    rango-types "^0.6.0"
+
 "@hub3js/solana@^0.7.0":
   version "0.7.0"
   resolved "https://registry.yarnpkg.com/@hub3js/solana/-/solana-0.7.0.tgz#d8426f0f897291de27680eceea23123375122040"
   integrity sha512-wlezeks5VFYWAqk+fDAdc2uYgNN5me5jn+8txfC2Gc+oGe3kFk4iaFXt+Jk1fbrxeKYh7HhD+J9/hqOrMaWwqg==
   dependencies:
     "@hub3js/std" "^0.6.0"
+    caip "^1.1.1"
+    rango-types "^0.6.0"
+
+"@hub3js/starknet@^0.5.0":
+  version "0.5.0"
+  resolved "https://registry.yarnpkg.com/@hub3js/starknet/-/starknet-0.5.0.tgz#acb444d9d74871d6a6fbbb1885aa551d8721ee8d"
+  integrity sha512-CUilSgF57CPD5+Ajf+Gg+cpRmW2VG2pjmYK6NJBSYT5IvTjbnZrfbv/0zosw00AeB1hlzCIzWoSO29Nxl0ztTA==
+  dependencies:
+    "@hub3js/std" "^0.5.0"
     caip "^1.1.1"
     rango-types "^0.6.0"
 
@@ -2969,12 +3037,29 @@
     caip "^1.1.1"
     rango-types "^0.6.0"
 
+"@hub3js/std@^0.5.0":
+  version "0.5.0"
+  resolved "https://registry.yarnpkg.com/@hub3js/std/-/std-0.5.0.tgz#a9d966917e29f2db8c0f540a785fde74695de184"
+  integrity sha512-LMYJA04C/hTHfV8CGh9WmW8s9gwK9oWRh5Eosiyl7/T8ORMQX9TOWPbNoVZuS2S78a4Z6XRcrUZs8toI0qqAIw==
+  dependencies:
+    caip "^1.1.1"
+
 "@hub3js/std@^0.6.0":
   version "0.6.0"
   resolved "https://registry.yarnpkg.com/@hub3js/std/-/std-0.6.0.tgz#ad6e82c52345775260583016b9c6b9ff9e1475ea"
   integrity sha512-O0FQsI8qMFCUehVTMqDzbPoqDMKjwqZZ/xtt3sGm92Kc6OU7R9tDWDNY2ofHTWYRGHlI8qOPexc5shs5V0IDrw==
   dependencies:
     caip "^1.1.1"
+
+"@hub3js/stellar@^0.5.0":
+  version "0.5.0"
+  resolved "https://registry.yarnpkg.com/@hub3js/stellar/-/stellar-0.5.0.tgz#b3e55ca7bad07efff3fb6d6ed961f5cc233b26ae"
+  integrity sha512-dFTcSsU+WohSnhTOCtPFQ531/stNV79ezXW1FMKSuztah1+9T+FROGFpD9ewF0Hoxf12DHUVGazkSoCsEQ4ZaQ==
+  dependencies:
+    "@hub3js/std" "^0.5.0"
+    "@stellar/stellar-sdk" "^15.0.1"
+    caip "^1.1.1"
+    rango-types "^0.6.0"
 
 "@hub3js/stellar@^0.6.0":
   version "0.6.0"
@@ -2983,6 +3068,16 @@
   dependencies:
     "@hub3js/std" "^0.6.0"
     "@stellar/stellar-sdk" "^15.0.1"
+    caip "^1.1.1"
+    rango-types "^0.6.0"
+
+"@hub3js/sui@^0.5.0":
+  version "0.5.0"
+  resolved "https://registry.yarnpkg.com/@hub3js/sui/-/sui-0.5.0.tgz#c425a105a55c514097cb494fb3f4d4cff2397f47"
+  integrity sha512-V+05VN8dbAe3MnsV5DG2IJahP3XugE393bsGaIaxMz9aP6OAif8NCPTdsAqraNnJoJjEsajxP20XPXyEpPG/6w==
+  dependencies:
+    "@hub3js/std" "^0.5.0"
+    "@mysten/wallet-standard" "^0.13.26"
     caip "^1.1.1"
     rango-types "^0.6.0"
 
@@ -2996,6 +3091,14 @@
     caip "^1.1.1"
     rango-types "^0.6.0"
 
+"@hub3js/tron@^0.2.0":
+  version "0.2.0"
+  resolved "https://registry.yarnpkg.com/@hub3js/tron/-/tron-0.2.0.tgz#22bce9ba45fa9e9e8366dc12c4773d3a5d700985"
+  integrity sha512-qLFqqreoaB/q+lCPjCH+218oe4m4f2Fb2SfVFVTqBJywvASQj6nxzc60XxSjaSXow5wPdmDVVB7+X0+MkKakDw==
+  dependencies:
+    "@hub3js/std" "^0.5.0"
+    caip "^1.1.1"
+
 "@hub3js/tron@^0.3.0":
   version "0.3.0"
   resolved "https://registry.yarnpkg.com/@hub3js/tron/-/tron-0.3.0.tgz#6a3331e3bddf489cd2ea171368579209b15a48a9"
@@ -3003,6 +3106,15 @@
   dependencies:
     "@hub3js/std" "^0.6.0"
     caip "^1.1.1"
+
+"@hub3js/tvm@^0.5.0":
+  version "0.5.0"
+  resolved "https://registry.yarnpkg.com/@hub3js/tvm/-/tvm-0.5.0.tgz#95e6f42d41975f79464e31ec42b66a7cc5c85454"
+  integrity sha512-DYnm41LrPxbMX8mqKhgTAWZkBt7g2CdvmV5wg+u/brkhcoLkF+G36ZN0TP/qGEtoAiohYkP+hm5Jb/NbbTKPNg==
+  dependencies:
+    "@hub3js/std" "^0.5.0"
+    caip "^1.1.1"
+    rango-types "^0.6.0"
 
 "@hub3js/tvm@^0.6.0":
   version "0.6.0"
@@ -3012,6 +3124,16 @@
     "@hub3js/std" "^0.6.0"
     caip "^1.1.1"
     rango-types "^0.6.0"
+
+"@hub3js/xrpl@^0.5.0":
+  version "0.5.0"
+  resolved "https://registry.yarnpkg.com/@hub3js/xrpl/-/xrpl-0.5.0.tgz#42a0d0e19f0b0a37de563a65329a7b179659b066"
+  integrity sha512-tbthdAufnrOXyvz0I2CyhHRNEGypafavY+aFKXoEk8doQaDlcPhalxQnBnh3p7jcOmQTzhJYkXmc7OlCIH8tVg==
+  dependencies:
+    "@hub3js/std" "^0.5.0"
+    caip "^1.1.1"
+    rango-types "^0.6.0"
+    xrpl "^4.2.0"
 
 "@hub3js/xrpl@^0.6.0":
   version "0.6.0"
@@ -5356,6 +5478,490 @@
   integrity sha512-fyrgCaedtvMg9NK3en0pnOYJdtfwxUcNolezkNPUsoX57X8oQk+NkqcvzHXD2uKNij6GXmWU9NDru2IWjrO4BQ==
   dependencies:
     "@babel/runtime" "^7.13.10"
+
+"@rango-dev/internal-blockchains@^0.3.0":
+  version "0.3.0"
+  resolved "https://registry.yarnpkg.com/@rango-dev/internal-blockchains/-/internal-blockchains-0.3.0.tgz#a70d3f250b705a392d71821f1072115ce379f3d7"
+  integrity sha512-pFeDt0pcEvnS5kUkEB0eM8xo6CEKL+YzBe4F2EXeinX7q0pL/m+mdpb/t3Pw0dFlqrRLKfXKpkZka+KFngcZUg==
+  dependencies:
+    "@hub3js/bip122" "^0.3.0"
+    "@hub3js/evm" "^0.6.0"
+    "@hub3js/solana" "^0.6.0"
+    "@hub3js/starknet" "^0.5.0"
+    "@hub3js/stellar" "^0.5.0"
+    "@hub3js/sui" "^0.5.0"
+    "@hub3js/tron" "^0.2.0"
+    "@hub3js/tvm" "^0.5.0"
+    "@hub3js/xrpl" "^0.5.0"
+    rango-types "^0.6.0"
+
+"@rango-dev/logging-core@^0.16.0":
+  version "0.16.0"
+  resolved "https://registry.yarnpkg.com/@rango-dev/logging-core/-/logging-core-0.16.0.tgz#ba05f1f600a3f1c636882756336f48589c072358"
+  integrity sha512-WXKxfPfvuE1vp65/G5gDMozBr3yZn46mz8NYUSFbUn2sWrmQ7wNCRIXlO7K1Ve8pjCIiProE/Wb025p8dXULjQ==
+  dependencies:
+    "@rango-dev/logging-types" "^0.14.0"
+
+"@rango-dev/logging-types@^0.14.0":
+  version "0.14.0"
+  resolved "https://registry.yarnpkg.com/@rango-dev/logging-types/-/logging-types-0.14.0.tgz#6cfcaba71b2644a4fc616c032a598a0b5a0a6e65"
+  integrity sha512-VQsRcgdNXhkmb5hsIPjdF0oPPd/rrAyS8ooAOZQ+ipj4ceUCEXhadD87WtNZtNv5NXbXANihs81k/ezHqKT6jw==
+
+"@rango-dev/provider-all@^0.67.1":
+  version "0.67.1"
+  resolved "https://registry.yarnpkg.com/@rango-dev/provider-all/-/provider-all-0.67.1.tgz#c57a635ac1ff65f33d76c1f55c06b0557a8827f4"
+  integrity sha512-eYftoNM3rmXx/Mt/GpNAatw5xTq6D0IlwJr5unK6ebP3nmhGlCG+g0u+kCMRN98Nv4qXh8xnJ496oiDzg2tnFg==
+  dependencies:
+    "@rango-dev/provider-binance" "^0.8.1"
+    "@rango-dev/provider-bitget" "^0.62.1"
+    "@rango-dev/provider-braavos" "^0.58.0"
+    "@rango-dev/provider-brave" "^0.67.1"
+    "@rango-dev/provider-coin98" "^0.67.1"
+    "@rango-dev/provider-coinbase" "^0.66.1"
+    "@rango-dev/provider-default" "^0.62.1"
+    "@rango-dev/provider-enkrypt" "^0.65.1"
+    "@rango-dev/provider-exodus" "^0.66.1"
+    "@rango-dev/provider-freighter" "^0.6.0"
+    "@rango-dev/provider-gemwallet" "^0.7.0"
+    "@rango-dev/provider-ledger" "^0.35.1"
+    "@rango-dev/provider-ledger-wallet" "^0.3.1"
+    "@rango-dev/provider-math-wallet" "^0.66.1"
+    "@rango-dev/provider-metamask" "^0.65.1"
+    "@rango-dev/provider-noir-wallet" "^0.4.0"
+    "@rango-dev/provider-okx" "^0.66.1"
+    "@rango-dev/provider-phantom" "^0.65.0"
+    "@rango-dev/provider-rabby" "^0.32.1"
+    "@rango-dev/provider-ready" "^0.64.0"
+    "@rango-dev/provider-safe" "^0.58.1"
+    "@rango-dev/provider-safepal" "^0.66.1"
+    "@rango-dev/provider-slush" "^0.20.0"
+    "@rango-dev/provider-solflare" "^0.31.0"
+    "@rango-dev/provider-taho" "^0.65.1"
+    "@rango-dev/provider-tokenpocket" "^0.65.1"
+    "@rango-dev/provider-tomo" "^0.32.1"
+    "@rango-dev/provider-tonconnect" "^0.26.0"
+    "@rango-dev/provider-trezor" "^0.32.1"
+    "@rango-dev/provider-tron-link" "^0.64.0"
+    "@rango-dev/provider-trustwallet" "^0.65.1"
+    "@rango-dev/provider-unisat" "^0.20.0"
+    "@rango-dev/provider-vultisig" "^0.6.0"
+    "@rango-dev/provider-walletconnect-2" "^0.59.1"
+    "@rango-dev/provider-xverse" "^0.10.0"
+
+"@rango-dev/provider-binance@^0.8.1":
+  version "0.8.1"
+  resolved "https://registry.yarnpkg.com/@rango-dev/provider-binance/-/provider-binance-0.8.1.tgz#8475dfb39a90482ffb1422c9ecf617cdf4130584"
+  integrity sha512-k6KBW3u+bqaDkOBY81krMlK48juspZ1MVzD++dFo53QIXy7xlAXFExzBGQJpnWIt3b/5kImHlzn1keA2iEjIzg==
+  dependencies:
+    "@rango-dev/signer-evm" "^0.47.1"
+    rango-types "^0.6.0"
+
+"@rango-dev/provider-bitget@^0.62.1":
+  version "0.62.1"
+  resolved "https://registry.yarnpkg.com/@rango-dev/provider-bitget/-/provider-bitget-0.62.1.tgz#df99ed8bf703fac31eb6b2988c8ab7025664fe09"
+  integrity sha512-+eYe4f+UHSD1vSTwKAQ+1pAqNgOuEzEkYlfeoXUS+08jUmfSNPo3ObaZ4s0fcUV7Zd4ZmYnI35QQsItQByhMkg==
+  dependencies:
+    "@rango-dev/internal-blockchains" "^0.3.0"
+    "@rango-dev/signer-evm" "^0.47.1"
+    "@rango-dev/signer-tron" "^0.44.0"
+    bitcoinjs-lib "^6.1.7"
+    rango-types "^0.6.0"
+
+"@rango-dev/provider-braavos@^0.58.0":
+  version "0.58.0"
+  resolved "https://registry.yarnpkg.com/@rango-dev/provider-braavos/-/provider-braavos-0.58.0.tgz#2b3ba985cf558580e06bb5c05cd154b2b23d708c"
+  integrity sha512-B2wkBDLaXbCr5DNZ7euc6yEHBBUnCP/AZn0jxCMkDcJ/QHb/EfRQxgo2sb4nqQe5D506lUu+HDePyxS+h+WIDA==
+  dependencies:
+    "@rango-dev/signer-starknet" "^0.45.0"
+    rango-types "^0.6.0"
+
+"@rango-dev/provider-brave@^0.67.1":
+  version "0.67.1"
+  resolved "https://registry.yarnpkg.com/@rango-dev/provider-brave/-/provider-brave-0.67.1.tgz#998f6ac0463f1d3630ddae09aec02b346535e4f6"
+  integrity sha512-88Aey9vwul7ZepRxN0MBaYRariM56QOLtfM4Tip8OkQL1WKmZC/GrRxvUqC8NG9C1JgWum6nMNhwNVJ1JU6qnQ==
+  dependencies:
+    "@rango-dev/signer-evm" "^0.47.1"
+    "@rango-dev/signer-solana" "^0.51.0"
+    rango-types "^0.6.0"
+
+"@rango-dev/provider-coin98@^0.67.1":
+  version "0.67.1"
+  resolved "https://registry.yarnpkg.com/@rango-dev/provider-coin98/-/provider-coin98-0.67.1.tgz#6854e8be892e67db697170c75b45188b019af87c"
+  integrity sha512-aWE4dTCYwdVqu3C8wdF+anZvRME2ZazfrqcRaoP1y7eyEmCk+An0R9g4uT3LbRD79wgxAf1vZCg/yNrlQuizxQ==
+  dependencies:
+    "@rango-dev/signer-evm" "^0.47.1"
+    "@rango-dev/signer-solana" "^0.51.0"
+    "@solana/web3.js" "^1.91.4"
+    bs58 "^5.0.0"
+    rango-types "^0.6.0"
+
+"@rango-dev/provider-coinbase@^0.66.1":
+  version "0.66.1"
+  resolved "https://registry.yarnpkg.com/@rango-dev/provider-coinbase/-/provider-coinbase-0.66.1.tgz#8e21e56124cfaa1a1280e0aaf506d78535bd1555"
+  integrity sha512-WDuD8peSzzqOSsjtiR65MqIKQtCv+jK7c7fhCEYeGfLDK38boE5PWy7bSV+AjDEXI5+3IAjc76Gn3k8h84AJbw==
+  dependencies:
+    "@rango-dev/signer-evm" "^0.47.1"
+    "@rango-dev/signer-solana" "^0.51.0"
+    bs58 "^5.0.0"
+    rango-types "^0.6.0"
+
+"@rango-dev/provider-default@^0.62.1":
+  version "0.62.1"
+  resolved "https://registry.yarnpkg.com/@rango-dev/provider-default/-/provider-default-0.62.1.tgz#f840edc41716dd230d2e2c569f1c56883385cbdf"
+  integrity sha512-M8Qsntv/k/llRTlwds2+GzlKfuMBJYr8YQ68KrA/fiANNCKRbWx8EIDoYO7eWYd6u1hJeiPCP4UQihajdtwdtg==
+  dependencies:
+    "@rango-dev/signer-evm" "^0.47.1"
+    rango-types "^0.6.0"
+
+"@rango-dev/provider-enkrypt@^0.65.1":
+  version "0.65.1"
+  resolved "https://registry.yarnpkg.com/@rango-dev/provider-enkrypt/-/provider-enkrypt-0.65.1.tgz#79f62cabba90b357c06c837ff0e1c8eb1d2d8be4"
+  integrity sha512-zP7C9EdGjEIGEaFyu2HUiofLr4XmcxcgSi7KVPwkLeDlCWf5YNUFENDGO3sN6fdUKZLx2jlczU6ojzHj1CoDmA==
+  dependencies:
+    "@rango-dev/signer-evm" "^0.47.1"
+    rango-types "^0.6.0"
+
+"@rango-dev/provider-exodus@^0.66.1":
+  version "0.66.1"
+  resolved "https://registry.yarnpkg.com/@rango-dev/provider-exodus/-/provider-exodus-0.66.1.tgz#1d184ec16cbc639c2b35b592716cfdc6d1b65d3d"
+  integrity sha512-si6Co0966dkanfUtmn4sbcchSzv93y6CkJXhXB6Ht7NizZbHhrnzeZDuoyZoYuIMXKfjQB/RXDO5gnQekvoILQ==
+  dependencies:
+    "@rango-dev/signer-evm" "^0.47.1"
+    "@rango-dev/signer-solana" "^0.51.0"
+    bs58 "^5.0.0"
+    rango-types "^0.6.0"
+
+"@rango-dev/provider-freighter@^0.6.0":
+  version "0.6.0"
+  resolved "https://registry.yarnpkg.com/@rango-dev/provider-freighter/-/provider-freighter-0.6.0.tgz#be257d2241a755f9f67df18b7a8c4b83161b7277"
+  integrity sha512-ykUpb6FzAKHFcPQc/5gfJYrKwc3ZyimONavsIg5oqJewbAifNRRIb9GmOPlRFVc7s/BZmKxlt8yLTnDSgxEeIA==
+  dependencies:
+    "@stellar/freighter-api" "^6.0.1"
+    "@stellar/stellar-sdk" "^15.0.1"
+    rango-types "^0.6.0"
+
+"@rango-dev/provider-gemwallet@^0.7.0":
+  version "0.7.0"
+  resolved "https://registry.yarnpkg.com/@rango-dev/provider-gemwallet/-/provider-gemwallet-0.7.0.tgz#84d20c28c2584a1053ff0610f3cf532fbac1ebc1"
+  integrity sha512-NLyFcsY3b58gUV4TzU2Cwf0iDBOeCvejQmUaCWqdopCNPAB7atQVxPkPDzVdffq4JBPCbtJ4J07TTF9QqklDag==
+  dependencies:
+    "@gemwallet/api" "^3.8.0"
+    rango-types "^0.6.0"
+    xrpl "^4.2.0"
+
+"@rango-dev/provider-ledger-wallet@^0.3.1":
+  version "0.3.1"
+  resolved "https://registry.yarnpkg.com/@rango-dev/provider-ledger-wallet/-/provider-ledger-wallet-0.3.1.tgz#a4810d7f903a14ed9de686e0c666d87ebe96a39b"
+  integrity sha512-mbzm3i6dJF7ku4PiwQ19YkoH6LT2gIu5hpK6O8CvV/du3bCBhAwrpIdz2xKmMv/rj3Cf+6Is7u1kQFiHOKjJTg==
+  dependencies:
+    "@ledgerhq/ledger-wallet-provider" "^1.4.2"
+    "@rango-dev/signer-evm" "^0.47.1"
+    rango-types "^0.6.0"
+
+"@rango-dev/provider-ledger@^0.35.1":
+  version "0.35.1"
+  resolved "https://registry.yarnpkg.com/@rango-dev/provider-ledger/-/provider-ledger-0.35.1.tgz#58ad58ce77fad7d71e29140b83e4573815bc74aa"
+  integrity sha512-hYe5KUvi6SZU7hJXApToA/Tm3ej21sJoP9ILa5r1nQ5EbeT2MKog5yQsH0/tWwSvcL/GLmxUDrMDZXXRRAxdAg==
+  dependencies:
+    "@ledgerhq/errors" "^6.16.4"
+    "@ledgerhq/hw-app-eth" "^6.36.0"
+    "@ledgerhq/hw-app-solana" "^7.1.6"
+    "@ledgerhq/hw-transport-webhid" "^6.28.6"
+    "@ledgerhq/types-cryptoassets" "^7.11.0"
+    "@ledgerhq/types-devices" "^6.24.0"
+    "@rango-dev/signer-evm" "^0.47.1"
+    "@rango-dev/signer-solana" "^0.51.0"
+    "@solana/web3.js" "^1.91.4"
+    "@types/w3c-web-hid" "^1.0.2"
+    bs58 "^5.0.0"
+    caip "^1.1.1"
+    ethers "^6.13.2"
+    rango-types "^0.6.0"
+
+"@rango-dev/provider-math-wallet@^0.66.1":
+  version "0.66.1"
+  resolved "https://registry.yarnpkg.com/@rango-dev/provider-math-wallet/-/provider-math-wallet-0.66.1.tgz#f068f579dc6a9ff6c08ba9a5e55ee3c285b8ff92"
+  integrity sha512-A7IaJm2lose/xcDx+yWRle2JNAXPnOW/76dvNt4MHQH3y+WkRFaD6z4rLsV9dS8UeVqH5XtV5XenPClx8hMK2A==
+  dependencies:
+    "@rango-dev/signer-evm" "^0.47.1"
+    "@rango-dev/signer-solana" "^0.51.0"
+    rango-types "^0.6.0"
+
+"@rango-dev/provider-metamask@^0.65.1":
+  version "0.65.1"
+  resolved "https://registry.yarnpkg.com/@rango-dev/provider-metamask/-/provider-metamask-0.65.1.tgz#71f13e19aa7c3672a40d464a8010bffcf8ddfdf6"
+  integrity sha512-M3heHciXn05Ai01JI5prSVZtE7QuToG+mM215AHaFFErKXgX6PRkOrQ4ReZRvhe7aAFy01fgNtcGlVZf81L6SQ==
+  dependencies:
+    "@rango-dev/signer-evm" "^0.47.1"
+    "@rango-dev/signer-solana" "^0.51.0"
+    "@wallet-standard/app" "^1.1.0"
+    bs58 "^5.0.0"
+    rango-types "^0.6.0"
+
+"@rango-dev/provider-noir-wallet@^0.4.0":
+  version "0.4.0"
+  resolved "https://registry.yarnpkg.com/@rango-dev/provider-noir-wallet/-/provider-noir-wallet-0.4.0.tgz#f77b986cecdaa60b5c18e57cb6af6239891fa8d5"
+  integrity sha512-/B+L7cNgxowYv1eyHhlfKPGoGQD4Hgr7nMGpsN7vr8EEQh8vb5RNVrPbOjfYBjQf39JR6X+iedC4kaGMIfB+rg==
+  dependencies:
+    "@noir-wallet/sdk" "^0.1.9"
+    "@rango-dev/internal-blockchains" "^0.3.0"
+    bignumber.js "^9.1.1"
+    rango-types "^0.6.0"
+
+"@rango-dev/provider-okx@^0.66.1":
+  version "0.66.1"
+  resolved "https://registry.yarnpkg.com/@rango-dev/provider-okx/-/provider-okx-0.66.1.tgz#cced574b4873c01e5f953ce2faacc85d89e5cf7a"
+  integrity sha512-tJYz2pvSnEx3hiqYRLeDFV3WE2DmHZ4ACDisgulvXXQZMobakOmDNqsEdg084TA49BmS59JvdJch1trk6fKBNg==
+  dependencies:
+    "@rango-dev/internal-blockchains" "^0.3.0"
+    "@rango-dev/signer-evm" "^0.47.1"
+    "@rango-dev/signer-solana" "^0.51.0"
+    "@rango-dev/signer-sui" "^0.13.0"
+    "@rango-dev/signer-ton" "^0.31.0"
+    "@rango-dev/signer-tron" "^0.44.0"
+    "@ton/core" "^0.59.0"
+    rango-types "^0.6.0"
+
+"@rango-dev/provider-phantom@^0.65.0":
+  version "0.65.0"
+  resolved "https://registry.yarnpkg.com/@rango-dev/provider-phantom/-/provider-phantom-0.65.0.tgz#a96bbc7162e0e12ff3d3e0eb54e94dd4861c7fcb"
+  integrity sha512-jfnBkPR4+YW2LFlGU+uNC3trxHFCHI3Iou9v4iu0bZTuGdR6HdsT60qAWJj7AzwgoQU/jh5zgGYNidOafgYcAg==
+  dependencies:
+    "@bitcoinerlab/secp256k1" "^1.2.0"
+    "@mysten/wallet-standard" "^0.13.26"
+    "@rango-dev/internal-blockchains" "^0.3.0"
+    "@rango-dev/signer-solana" "^0.51.0"
+    bitcoinjs-lib "^6.1.7"
+    caip "^1.1.1"
+    rango-types "^0.6.0"
+
+"@rango-dev/provider-rabby@^0.32.1":
+  version "0.32.1"
+  resolved "https://registry.yarnpkg.com/@rango-dev/provider-rabby/-/provider-rabby-0.32.1.tgz#1d3aa72ff143a8ec7cd6840ca4ea42ffeda588cd"
+  integrity sha512-UbkfmmNM/k3wWxyxkqFk+mttSsotMMQfkGpmEqFw5ss04sZUqbwrk1RqCrI1aTa6X9nI+zJQJLeXPkg6FQDEvw==
+  dependencies:
+    "@rango-dev/signer-evm" "^0.47.1"
+    rango-types "^0.6.0"
+
+"@rango-dev/provider-ready@^0.64.0":
+  version "0.64.0"
+  resolved "https://registry.yarnpkg.com/@rango-dev/provider-ready/-/provider-ready-0.64.0.tgz#6bdb85c0448a791aa82a1c4e5dd7dd88ab9457e3"
+  integrity sha512-G7HV7LxNxgccSldeWsSUk6fXInBXTvMi8LAYvgkt1Y4ThWYAt8Chb8JhCSvetI7xIpwpDaXafuq/6n2CguR5dw==
+  dependencies:
+    "@rango-dev/signer-starknet" "^0.45.0"
+    rango-types "^0.6.0"
+
+"@rango-dev/provider-safe@^0.58.1":
+  version "0.58.1"
+  resolved "https://registry.yarnpkg.com/@rango-dev/provider-safe/-/provider-safe-0.58.1.tgz#835322ed92ee5ebe94f47a1085aeb85009ef3e07"
+  integrity sha512-nNY1AB+iq4DVCTppZgb03h0klxqPk3rwe4XGIBAX4l0znyqM8kI4J3RynrkB3qf0MhB07kd2LcR4VpEWHgW+tQ==
+  dependencies:
+    "@rango-dev/signer-evm" "^0.47.1"
+    "@safe-global/safe-apps-provider" "^0.18.6"
+    "@safe-global/safe-apps-sdk" "^9.1.0"
+    ethers "^6.13.2"
+    rango-types "^0.6.0"
+
+"@rango-dev/provider-safepal@^0.66.1":
+  version "0.66.1"
+  resolved "https://registry.yarnpkg.com/@rango-dev/provider-safepal/-/provider-safepal-0.66.1.tgz#cd1f9354dec5fde528c17b6b6ab72b6ab9e45e6d"
+  integrity sha512-EU7Q3lThMFAqwxLNLFulsp4BomV6KNBQ5ribXRfk/qwD4z5G7k1oiIQR602H5ZsdFT+1tXUGGp3DLf3rWUHIfQ==
+  dependencies:
+    "@rango-dev/signer-evm" "^0.47.1"
+    "@rango-dev/signer-solana" "^0.51.0"
+    ethers "^6.13.2"
+    rango-types "^0.6.0"
+
+"@rango-dev/provider-slush@^0.20.0":
+  version "0.20.0"
+  resolved "https://registry.yarnpkg.com/@rango-dev/provider-slush/-/provider-slush-0.20.0.tgz#e6a685a5130c7368fc17f19456d104b5522adf84"
+  integrity sha512-Ym2J+4fgfDsEUMo+dWlnAsZlL5/BqQVim3n0lqpvyiBg8ssmwSrgczzbM69lwgIKHh8gRtOhug8vWrK/+lLYlw==
+  dependencies:
+    "@mysten/sui" "^1.21.2"
+    "@mysten/wallet-standard" "^0.13.26"
+    "@rango-dev/signer-sui" "^0.13.0"
+    rango-types "^0.6.0"
+
+"@rango-dev/provider-solflare@^0.31.0":
+  version "0.31.0"
+  resolved "https://registry.yarnpkg.com/@rango-dev/provider-solflare/-/provider-solflare-0.31.0.tgz#a79f0fc656b92de89e974dd5cfa330fe2c696b3a"
+  integrity sha512-zall73MwUA3qTV5tqsUmuH2qHkaLI9mljcsthyTv4fsBc/qPoBLFM+M5UBFLwob/yRKyfrxO7CqIgdBJ1QnNhg==
+  dependencies:
+    "@rango-dev/signer-solana" "^0.51.0"
+    "@solana/web3.js" "^1.91.4"
+    bs58 "^5.0.0"
+    rango-types "^0.6.0"
+
+"@rango-dev/provider-taho@^0.65.1":
+  version "0.65.1"
+  resolved "https://registry.yarnpkg.com/@rango-dev/provider-taho/-/provider-taho-0.65.1.tgz#c2fb13c41629bde0054eda66a07fd3c1619c20e5"
+  integrity sha512-IaLyq3TV8mw6xzfVe25RUyeEZQ6qd/mSr6TM0lnhcp1lY4T/zxIrCZNFxBRp/CUE/Z2d6YrkfxXxnXLRD9iczA==
+  dependencies:
+    "@rango-dev/signer-evm" "^0.47.1"
+    rango-types "^0.6.0"
+
+"@rango-dev/provider-tokenpocket@^0.65.1":
+  version "0.65.1"
+  resolved "https://registry.yarnpkg.com/@rango-dev/provider-tokenpocket/-/provider-tokenpocket-0.65.1.tgz#c1c9c44e5c2b5f13c76c46bd30b90b8f09eec3bf"
+  integrity sha512-LbX80fCyHQFSFJF7f1UPWfJi2XsgbMXsXd9i9Te4ZWTM1MjnEFwVyNUYVO2ZtSfndWFrOfcfWVkMIM6Ayof71A==
+  dependencies:
+    "@rango-dev/signer-evm" "^0.47.1"
+    rango-types "^0.6.0"
+
+"@rango-dev/provider-tomo@^0.32.1":
+  version "0.32.1"
+  resolved "https://registry.yarnpkg.com/@rango-dev/provider-tomo/-/provider-tomo-0.32.1.tgz#e27ec36c1cc04cb29be14eb00d41d546d7699f5b"
+  integrity sha512-1b+p2+Nabk+k0AS9o0pXy98KSbxhpviAyT/UdkSM/9GRHmfRnRC7M0pMDXbiQmTmWzZ2KOt3jELo9wSWH8mF1Q==
+  dependencies:
+    "@rango-dev/signer-evm" "^0.47.1"
+    rango-types "^0.6.0"
+
+"@rango-dev/provider-tonconnect@^0.26.0":
+  version "0.26.0"
+  resolved "https://registry.yarnpkg.com/@rango-dev/provider-tonconnect/-/provider-tonconnect-0.26.0.tgz#56fc6c38900c0529a97584cd9833887914977979"
+  integrity sha512-NHm1cNUqtvq8tWZeGHZDD1u3uU6zKHzOM+ER7zFzEYUUvIquAG4cr/qzj12LgQ9M8iW3qCuY4jYgkSsyeyiRjg==
+  dependencies:
+    "@rango-dev/signer-ton" "^0.31.0"
+    "@ton/core" "^0.59.0"
+    "@ton/crypto" "^3.3.0"
+    "@tonconnect/ui" "^2.0.9"
+    rango-types "^0.6.0"
+
+"@rango-dev/provider-trezor@^0.32.1":
+  version "0.32.1"
+  resolved "https://registry.yarnpkg.com/@rango-dev/provider-trezor/-/provider-trezor-0.32.1.tgz#5ba42f5ebcf4fccf6fd99c85cb70193c4c58290b"
+  integrity sha512-IrcsoEb3k0tDR1+IbmwDyOBjdrr2HpEleeKA+KCf5VFvUcgYei+sIAuTk9SbdPXLyHStMYvPirnmyRHKSKH6OA==
+  dependencies:
+    "@bitcoinerlab/secp256k1" "^1.2.0"
+    "@rango-dev/internal-blockchains" "^0.3.0"
+    "@rango-dev/signer-evm" "^0.47.1"
+    "@trezor/connect-web" "^9.5.0"
+    bitcoinjs-lib "^6.1.7"
+    ethers "^6.13.2"
+    rango-types "^0.6.0"
+
+"@rango-dev/provider-tron-link@^0.64.0":
+  version "0.64.0"
+  resolved "https://registry.yarnpkg.com/@rango-dev/provider-tron-link/-/provider-tron-link-0.64.0.tgz#539b0ac3bdca8a0ed8633f0e0ee220ce73e2ce92"
+  integrity sha512-qKns7fas7dvdV13dp+IyXkHqkoC/JdR7xL1IN6ghEm8O2baU9VrUlaFyMEeMb8IQavUsE73okf4lHBHNf/GkyA==
+  dependencies:
+    "@rango-dev/signer-tron" "^0.44.0"
+    rango-types "^0.6.0"
+
+"@rango-dev/provider-trustwallet@^0.65.1":
+  version "0.65.1"
+  resolved "https://registry.yarnpkg.com/@rango-dev/provider-trustwallet/-/provider-trustwallet-0.65.1.tgz#c50b4c63cd410ead021296a1906d7ce7930e12bd"
+  integrity sha512-hSwQMhxQftCXYIC2jilDDVUMtXhksvNKVdV84Y/1vRuVgsV2tmUWkvq6wMzGrBQac+rKJnEPc9DmIQhUWegLcg==
+  dependencies:
+    "@rango-dev/signer-evm" "^0.47.1"
+    "@rango-dev/signer-solana" "^0.51.0"
+    bs58 "^5.0.0"
+    rango-types "^0.6.0"
+
+"@rango-dev/provider-unisat@^0.20.0":
+  version "0.20.0"
+  resolved "https://registry.yarnpkg.com/@rango-dev/provider-unisat/-/provider-unisat-0.20.0.tgz#67eafb19fa6fcc9b424453bd95b67b86028819d6"
+  integrity sha512-G68rO0HaF6n8ibZnrOlVxExUlxrW3G9XPdqL/Jg6yygxqixCSCVt2GLynmpMVWOZh2JkbztyaEA6zEvcyrQFqg==
+  dependencies:
+    "@rango-dev/internal-blockchains" "^0.3.0"
+    bitcoinjs-lib "^6.1.7"
+    caip "^1.1.1"
+    rango-types "^0.6.0"
+
+"@rango-dev/provider-vultisig@^0.6.0":
+  version "0.6.0"
+  resolved "https://registry.yarnpkg.com/@rango-dev/provider-vultisig/-/provider-vultisig-0.6.0.tgz#6e84a88763b6ab88446a9c2a77a0567dee3b79c0"
+  integrity sha512-fXIdXKhquXtJCKAUPUcj+b3+e37Mu+cVDTMp7mB62chAEao9znEk8bAggdFYgdiXl7tiI2hF44LNK2vIr8R4PA==
+  dependencies:
+    "@rango-dev/internal-blockchains" "^0.3.0"
+    rango-types "^0.6.0"
+
+"@rango-dev/provider-walletconnect-2@^0.59.1":
+  version "0.59.1"
+  resolved "https://registry.yarnpkg.com/@rango-dev/provider-walletconnect-2/-/provider-walletconnect-2-0.59.1.tgz#0d2015c72718a5391923d83b5e30059420a908f4"
+  integrity sha512-0anIpafbFLuZYFxsohFOTuxKbRvnGAYu/Y6sceqrxs8LAmrP6hfHGO3q9fT6PnNFmgkxQ6MhRi0SV5e+Mon03g==
+  dependencies:
+    "@bitcoinerlab/secp256k1" "^1.2.0"
+    "@rango-dev/internal-blockchains" "^0.3.0"
+    "@rango-dev/logging-core" "^0.16.0"
+    "@rango-dev/signer-evm" "^0.47.1"
+    "@reown/appkit" "1.8.20"
+    "@walletconnect/encoding" "^1.0.2"
+    "@walletconnect/sign-client" "2.23.7"
+    "@walletconnect/universal-provider" "2.23.7"
+    "@walletconnect/utils" "2.23.7"
+    bitcoinjs-lib "^6.1.7"
+    bs58 "^5.0.0"
+    caip "^1.1.1"
+    ethers "^6.13.2"
+    rango-types "^0.6.0"
+
+"@rango-dev/provider-xverse@^0.10.0":
+  version "0.10.0"
+  resolved "https://registry.yarnpkg.com/@rango-dev/provider-xverse/-/provider-xverse-0.10.0.tgz#e55a2210019603bacca62ab94449e16f5e2ba78c"
+  integrity sha512-ii4J12HW9lqtlyy896o8L6kDgJA9X+uZ3MQ13vtmcMSJu9BROPNT4zlLii989tDoGKC0W7nNjhHrK1Ut6ybtfQ==
+  dependencies:
+    "@rango-dev/internal-blockchains" "^0.3.0"
+    rango-types "^0.6.0"
+
+"@rango-dev/signer-solana@^0.51.0":
+  version "0.51.0"
+  resolved "https://registry.yarnpkg.com/@rango-dev/signer-solana/-/signer-solana-0.51.0.tgz#018e4487e08533b0c507020bdadeaf5b961bd576"
+  integrity sha512-d1wdzU/QkLTjzZ1GfId7vCC12wpR5M3O4Fcmtw5t8F+iZYzD2Ix/y6njnI9sUeKBM6GA9xabz9FQAdERfQUUuA==
+  dependencies:
+    "@solana/web3.js" "^1.91.4"
+    bs58 "^5.0.0"
+    promise-retry "^2.0.1"
+    rango-types "^0.6.0"
+
+"@rango-dev/signer-starknet@^0.45.0":
+  version "0.45.0"
+  resolved "https://registry.yarnpkg.com/@rango-dev/signer-starknet/-/signer-starknet-0.45.0.tgz#d1501005b6d768aaddf32245607e18967736529c"
+  integrity sha512-P00RIe5ivtm4NCDU6heU3RhB8UCsN68fW8e9LHxn1z5iF1tfpaoR8zWLoFFl6a5YDlo/rmDDXXyxiakewC66vg==
+  dependencies:
+    rango-types "^0.6.0"
+
+"@rango-dev/signer-sui@^0.13.0":
+  version "0.13.0"
+  resolved "https://registry.yarnpkg.com/@rango-dev/signer-sui/-/signer-sui-0.13.0.tgz#d6852de854366ced24b20b05623090b4eff0dffe"
+  integrity sha512-ab6c/zoy59SYAvsgoE6lEDfpVv4+QwiRV8A7vuI9SO4zWu3+vjol8vnXlsNkg27V8hVaZNIdmlFWhrEhPfXhbw==
+  dependencies:
+    rango-types "^0.6.0"
+
+"@rango-dev/signer-ton@^0.31.0":
+  version "0.31.0"
+  resolved "https://registry.yarnpkg.com/@rango-dev/signer-ton/-/signer-ton-0.31.0.tgz#112784b8df5c1cf754fe94d52970e86258cc1313"
+  integrity sha512-VuF3SZ0h3yMdeZT3bE7U3Q/hCBaaSQ2RBHrzD4aIU2SlCisvf+F6QLhddwk9kqNjV6qskxIS4KXa1DRXSewuWw==
+  dependencies:
+    rango-types "^0.6.0"
+
+"@rango-dev/signer-tron@^0.44.0":
+  version "0.44.0"
+  resolved "https://registry.yarnpkg.com/@rango-dev/signer-tron/-/signer-tron-0.44.0.tgz#ffae65819061929a9c65c56da7863b77477ba162"
+  integrity sha512-T57/AN5d/FX1hI5TxwgJa8UGTJvanufPmonG+1rYLz8NjBSKdM7UTINs0Kj+4UrWUhrUMC470GfW5sL6WC51qg==
+  dependencies:
+    rango-types "^0.6.0"
+
+"@rango-dev/wallets-react@^0.50.1-next.1":
+  version "0.50.1"
+  resolved "https://registry.yarnpkg.com/@rango-dev/wallets-react/-/wallets-react-0.50.1.tgz#ca416cc724713b53bc5a3ee416076650a73d10b6"
+  integrity sha512-rCy522zbylftc+tR9TWc0V5F4Ox6Gu8POIfQWu4B9M6eUGN9zyaFKfax7b4SEZ+VJtAhPacafGl6rOl9Nbri2w==
+  dependencies:
+    "@hub3js/bip122" "^0.3.0"
+    "@hub3js/core" "^0.63.0"
+    "@hub3js/evm" "^0.6.0"
+    "@hub3js/namespaces" "^0.7.0"
+    "@hub3js/solana" "^0.6.0"
+    "@hub3js/std" "^0.5.0"
+    "@hub3js/sui" "^0.5.0"
+    "@hub3js/tron" "^0.2.0"
+    "@hub3js/tvm" "^0.5.0"
+    "@rango-dev/internal-blockchains" "^0.3.0"
+    "@rango-dev/logging-core" "^0.16.0"
+    "@rango-dev/provider-all" "^0.67.1"
+    caip "^1.1.1"
+    rango-types "^0.6.0"
+    ts-results "^3.3.0"
 
 "@reduxjs/toolkit@2.11.2":
   version "2.11.2"
@@ -8059,11 +8665,6 @@
   version "18.3.7"
   resolved "https://registry.yarnpkg.com/@types/react-dom/-/react-dom-18.3.7.tgz#b89ddf2cd83b4feafcc4e2ea41afdfb95a0d194f"
   integrity sha512-MEe3UeoENYVFXzoXEWsvcpg6ZvlrFNlOQ7EOsvhI3CfAXwzPfO8Qwuxd40nepsYKqyyVQnTdEfv68q91yLcKrQ==
-
-"@types/react-dom@^18.0.25":
-  version "18.3.5"
-  resolved "https://registry.yarnpkg.com/@types/react-dom/-/react-dom-18.3.5.tgz#45f9f87398c5dcea085b715c58ddcf1faf65f716"
-  integrity sha512-P4t6saawp+b/dFrUr2cvkVsfvPguwsxtH6dNIYRllMsefqFzkZk5UIjzyDOv5g1dXIPdG4Sp1yCR4Z6RCUsG/Q==
 
 "@types/react-dom@^18.0.8":
   version "18.2.17"

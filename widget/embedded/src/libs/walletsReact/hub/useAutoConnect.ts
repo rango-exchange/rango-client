@@ -1,8 +1,8 @@
-import type { ProviderProps } from '../types.js';
+import type { ProviderProps } from '../types';
 
 import { useEffect, useRef } from 'react';
 
-import { shouldTryAutoConnect } from './helpers.js';
+import { shouldTryAutoConnect } from './helpers';
 
 export function useAutoConnect(
   props: Pick<ProviderProps, 'allBlockChains' | 'autoConnect'> & {

@@ -1,6 +1,6 @@
-import type { AllProxiedNamespaces } from './types.js';
-import type { UseAdapterParams } from './useHubAdapter.js';
-import type { NamespaceInputForConnect } from '../legacy/types.js';
+import type { AllProxiedNamespaces } from './types';
+import type { UseAdapterParams } from './useHubAdapter';
+import type { NamespaceInputForConnect } from '../legacy/types';
 import type { Hub, Provider, WalletType } from '@hub3js/core';
 import type { DefaultNamespaces, Namespace } from '@hub3js/namespaces';
 import type { Accounts, AccountsWithActiveChain } from '@hub3js/std/types';
@@ -12,17 +12,17 @@ import {
   WalletEventChannel,
   type WalletEventEmitter,
   WalletEventTypes,
-} from '../events.js';
+} from '../events';
 
-import { HUB_LAST_CONNECTED_WALLETS } from './constants.js';
-import { reportConnectionFailure } from './errors.js';
-import { runSequentiallyWithoutFailure } from './helpers.js';
-import { LastConnectedWalletsFromStorage } from './lastConnectedWallets.js';
+import { HUB_LAST_CONNECTED_WALLETS } from './constants';
+import { reportConnectionFailure } from './errors';
+import { runSequentiallyWithoutFailure } from './helpers';
+import { LastConnectedWalletsFromStorage } from './lastConnectedWallets';
 import {
   convertNamespaceNetworkToEvmChainId,
   isEvmNamespace,
   transformHubResultToLegacyResult,
-} from './utils.js';
+} from './utils';
 
 function createAutoConnectEventPayload(
   walletName: WalletType,
@@ -150,7 +150,7 @@ async function eagerConnect(
   );
 
   const failedNamespaces: NamespaceInputForConnect[] = targetNamespaces
-    .filter((_, index) => connectNamespacesResult[index].err)
+    .filter((_, index) => connectNamespacesResult[index]?.err)
     .map((targetNamespace) => targetNamespace[0]);
 
   if (failedNamespaces.length > 0) {
@@ -206,7 +206,10 @@ async function tryRunCanEagerConnect(
 
   // 3. Separate success and failed namespaces based on canEagerConnect result
   foundNamespaces.forEach((namespace, index) => {
-    if (canEagerConnectResults[index].ok && canEagerConnectResults[index].val) {
+    if (
+      canEagerConnectResults[index]?.ok &&
+      canEagerConnectResults[index]?.val
+    ) {
       successNamespaces.push(namespace);
     } else {
       failedNamespaces.push(namespace);
@@ -251,11 +254,12 @@ export async function autoConnect(deps: {
 
       const wallet = getHub().get(providerName);
 
-      const lastConnectedNamespaces: NamespaceInputForConnect[] =
-        lastConnectedWallets[providerName].map((namespace) => ({
-          namespace: namespace.namespace,
-          network: namespace.network,
-        }));
+      const lastConnectedNamespaces: NamespaceInputForConnect[] = (
+        lastConnectedWallets[providerName] ?? []
+      ).map((namespace) => ({
+        namespace: namespace.namespace,
+        network: namespace.network,
+      }));
 
       if (!lastConnectedNamespaces.length || !wallet) {
         walletsToRemoveFromPersistence.push(providerName);

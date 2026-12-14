@@ -1,4 +1,4 @@
-import type { WalletConnectOrigin } from '../events.js';
+import type { WalletConnectOrigin } from '../events';
 import type { WalletType } from '@hub3js/core';
 import type { Namespace } from '@hub3js/namespaces';
 

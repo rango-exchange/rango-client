@@ -1,5 +1,5 @@
-import type { AllProxiedNamespaces } from './types.js';
-import type { ProviderProps } from '../types.js';
+import type { AllProxiedNamespaces } from './types';
+import type { ProviderProps } from '../types';
 import type { Accounts, AccountsWithActiveChain } from '@hub3js/std/types';
 import type { Result } from 'ts-results';
 

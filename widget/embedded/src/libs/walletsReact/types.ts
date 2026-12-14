@@ -1,11 +1,11 @@
-import type { Emitter, WalletEvents } from './events.js';
+import type { Emitter, WalletEvents } from './events';
 import type {
   ConnectResult,
   EventHandler,
   ExtendedWalletInfo,
   NamespaceInputForConnect,
   WalletState,
-} from './legacy/types.js';
+} from './legacy/types';
 import type { Provider, WalletType } from '@hub3js/core';
 import type { NamespaceData as HubNamespaceData } from '@hub3js/core/store';
 import type { Namespace } from '@hub3js/namespaces';

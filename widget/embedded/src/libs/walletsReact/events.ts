@@ -4,7 +4,7 @@ import type { BlockchainMeta } from 'rango-types';
 
 import { getBlockChainNameFromId } from '@rango-dev/internal-blockchains';
 
-import { WALLET_DETECTED_SKIPPED_IDS } from './hub/constants.js';
+import { WALLET_DETECTED_SKIPPED_IDS } from './hub/constants';
 
 export const WalletEventChannel = 'walletEvent';
 

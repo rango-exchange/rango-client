@@ -6,5 +6,5 @@ export type {
   NamespaceInputForConnect,
   WalletInfo,
   WalletState,
-} from './types.js';
-export { Events } from './types.js';
+} from './types';
+export { Events } from './types';

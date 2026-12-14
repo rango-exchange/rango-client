@@ -3,7 +3,7 @@ import type { Provider, Store } from '@hub3js/core';
 import { createStore, Hub } from '@hub3js/core';
 import { useRef } from 'react';
 
-import { synchronizeHubWithConfigProviders } from './utils.js';
+import { synchronizeHubWithConfigProviders } from './utils';
 
 export function useHubRefs(providers: Provider[]) {
   const store = useRef<Store | null>(null);

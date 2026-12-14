@@ -4,19 +4,13 @@ A single interface for Web 3.0 wallets that seamlessly integrates 20+ wallets, b
 
 # Getting Started
 
-First, you need to add `@rango-dev/wallets-react` to your project
-
-```
-yarn add @rango-dev/wallets-react
-
-# or using NPM
-npm install @rango-dev/wallets-react
-```
-
-You can only add some specific wallets you need or add all of them at once using:
+You can add all the wallets at once using:
 
 ```
 yarn add @rango-dev/provider-all
+
+# or using NPM
+npm install @rango-dev/provider-all
 ```
 
 If you need some specific wallets, take a look at `/wallets/` directory to see the list of available wallets (starts with `provider-*`).
@@ -27,104 +21,38 @@ yarn add @rango-dev/provider-metamask
 yarn add @rango-dev/provider-phantom
 ```
 
-Then you need to pass them as a list to `wallets-react`. see next section.
-
 # Usage
 
-After adding the dependencies, you can use them. Using all supported wallets (`provider-all`):
+Each wallet is a provider. Build them once and pass them to the widget as `wallets`; the widget connects them, keeps their state and auto connects to the last connected wallets.
+
+Using all supported wallets (`provider-all`):
 
 ```js
-import { Provider } from '@rango-dev/wallets-react';
 import { allProviders, WalletTypes } from '@rango-dev/provider-all';
+import { Widget } from '@rango-dev/widget-embedded';
 
 // Wallets that need a setup (e.g. WalletConnect, Trezor) are only built when it is passed, keyed by wallet id:
 // allProviders({ [WalletTypes.WALLET_CONNECT_2]: { WC_PROJECT_ID }, [WalletTypes.TREZOR]: { manifest } })
 const providers = allProviders().map((build) => build());
 
 export function App() {
-  const blockchains = [...] // An array of blockchains
-  return (
-    <Provider providers={providers} allBlockChains={blockchains}>
-        ...
-    </Provider>
-  );
+  return <Widget config={{ apiKey, wallets: providers }} />;
 }
-
 ```
 
 or some specific wallets:
 
 ```js
-import { Provider } from '@rango-dev/wallets-react';
 import { buildProvider as metamask } from '@rango-dev/provider-metamask';
 import { buildProvider as phantom } from '@rango-dev/provider-phantom';
+import { Widget } from '@rango-dev/widget-embedded';
 
 const providers = [metamask(), phantom()];
 
 export function App() {
-  const blockchains = [...] // An array of blockchains
-  return (
-    <Provider providers={providers} allBlockChains={blockchains}>
-        ...
-    </Provider>
-  );
+  return <Widget config={{ apiKey, wallets: providers }} />;
 }
 ```
-
-and now you can access to wallets by using `useWallets`.
-
-```js
-import { useWallets } from '@rango-dev/wallets-react';
-
-function Example() {
-  const { connect, state, disconnect } = useWallets();
-  const walletState = state('metamask');
-
-  const handleConnectWallet = async () => {
-    if (walletState.connecting) return;
-    try {
-      if (!walletState.connected) {
-        if (walletState.installed) {
-          await connect(type);
-        }
-      } else {
-        disconnect('metamask');
-      }
-    } catch (err) {
-      setError('Error: ' + (err.message || 'Failed to connect wallet'));
-    }
-  };
-
-  return <button onClick={handleConnectWallet}>connect</button>;
-}
-```
-
-# Auto-Connect
-
-With the use of auto-connect, after reloading the app, wallet provider will automatically attempt to connect to the last connected wallets. To use the auto-connect feature, you need to pass the `autoConnect` property to wallet provider:
-
-```js
-import { Provider } from '@rango-dev/wallets-react';
-import { allProviders } from '@rango-dev/provider-all';
-
-const providers = allProviders().map((build) => build());
-
-export function App() {
-  const blockchains = [...] // An array of blockchains
-  return (
-    <Provider providers={providers} allBlockChains={blockchains} autoConnect>
-        ...
-    </Provider>
-  );
-}
-
-```
-
-For better user experience, wallet provider tries to connect to a wallet only when that wallet doesn’t need to open a confirmation pop-up. Please note that only some wallets support this feature for now.
-
-# Example
-
-- Demo for wallets: [Source](https://github.com/rango-exchange/rango-client/tree/next/wallets/demo)
 
 # Wallets API Status
 

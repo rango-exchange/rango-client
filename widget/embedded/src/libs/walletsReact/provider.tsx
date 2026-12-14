@@ -1,9 +1,9 @@
-import type { ProviderProps } from './types.js';
+import type { ProviderProps } from './types';
 
 import React from 'react';
 
-import { WalletContext } from './context.js';
-import { useHubAdapter } from './hub/mod.js';
+import { WalletContext } from './context';
+import { useHubAdapter } from './hub/mod';
 
 function Provider(props: ProviderProps) {
   const api = useHubAdapter(props);

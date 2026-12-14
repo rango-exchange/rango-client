@@ -1,10 +1,10 @@
-import type { AllProxiedNamespaces } from './types.js';
+import type { AllProxiedNamespaces } from './types';
 import type {
   ConnectResult,
   NamespaceInputForConnect,
   EventHandler as WalletEventHandler,
-} from '../legacy/mod.js';
-import type { ProviderProps } from '../types.js';
+} from '../legacy/mod';
+import type { ProviderProps } from '../types';
 import type { UtxoActions } from '@hub3js/bip122';
 import type { Hub, Provider, ProxiedNamespace, WalletType } from '@hub3js/core';
 import type { Event } from '@hub3js/core/store';
@@ -23,15 +23,15 @@ import {
 import { AccountId } from 'caip';
 import { type BlockchainMeta, isEvmBlockchain } from 'rango-types';
 
-import { Events } from '../legacy/mod.js';
+import { Events } from '../legacy/mod';
 
-import { HUB_LAST_CONNECTED_WALLETS } from './constants.js';
+import { HUB_LAST_CONNECTED_WALLETS } from './constants';
 import {
   fromAccountIdToLegacyAddressFormat,
   isConnectResultEvm,
   isConnectResultSolana,
-} from './helpers.js';
-import { LastConnectedWalletsFromStorage } from './lastConnectedWallets.js';
+} from './helpers';
+import { LastConnectedWalletsFromStorage } from './lastConnectedWallets';
 
 export function findProviderByType(
   providers: Provider[],
@@ -85,8 +85,10 @@ export function mapHubEventsToLegacy(
     accounts = getNamespaceState().accounts;
     network = getNamespaceState().network;
 
-    if (metadata.lastConnectAttemptParams[event.provider]) {
-      derivationPath = metadata.lastConnectAttemptParams[event.provider].find(
+    const lastConnectAttemptParams =
+      metadata.lastConnectAttemptParams[event.provider];
+    if (lastConnectAttemptParams) {
+      derivationPath = lastConnectAttemptParams.find(
         (namespace) => namespace.namespace === namespaceId
       )?.derivationPath;
     }

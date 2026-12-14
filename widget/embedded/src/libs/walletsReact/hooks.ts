@@ -1,8 +1,8 @@
-import type { ProviderContext } from './types.js';
+import type { ProviderContext } from './types';
 
 import { useContext } from 'react';
 
-import { WalletContext } from './context.js';
+import { WalletContext } from './context';
 
 export function useWallets(): ProviderContext {
   const context = useContext(WalletContext);
