@@ -1,4 +1,4 @@
-import type { Tokens, WidgetVariant } from '../types';
+import type { AppMode, Tokens, WidgetVariant } from '../types';
 import type { Asset, BlockchainMeta, Token } from 'rango-sdk';
 
 import { getApiKeyFromEnvOrNotSet } from './env';
@@ -7,6 +7,7 @@ import { areTokensEqual } from './wallets';
 export interface Configs {
   API_KEY: string;
   BASE_URL?: string;
+  APP_MODE?: AppMode;
 }
 
 type TokensConfig =
@@ -19,11 +20,13 @@ let configs: Configs = {
   API_KEY: getApiKeyFromEnvOrNotSet(),
 };
 
-export function getConfig(name: keyof Configs) {
+export function getConfig<K extends keyof Configs>(
+  name: K
+): NonNullable<Configs[K]> | '' {
   return configs[name] || '';
 }
 
-export function setConfig(name: keyof Configs, value: any) {
+export function setConfig<K extends keyof Configs>(name: K, value: Configs[K]) {
   configs[name] = value;
 
   return value;

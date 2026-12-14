@@ -8,6 +8,8 @@ export const httpService = () => {
   if (rango) {
     return rango;
   }
-  rango = new RangoClient(getConfig('API_KEY'), getConfig('BASE_URL'));
+  rango = new RangoClient(getConfig('API_KEY'), getConfig('BASE_URL'), {
+    withCredentials: getConfig('APP_MODE') === 'next',
+  });
   return rango;
 };
