@@ -205,12 +205,17 @@ export const createSettingsSlice: StateCreator<
     }));
     emitUiEvent({ type: UiEventTypes.CUSTOM_TOKEN_ADDED, payload: { token } });
   },
-  deleteCustomToken: (token) =>
+  deleteCustomToken: (token) => {
     set((state) => ({
       _customTokens: state._customTokens.filter(
         (customToken) => customToken.address !== token.address
       ),
-    })),
+    }));
+    emitUiEvent({
+      type: UiEventTypes.CUSTOM_TOKEN_DELETED,
+      payload: { token },
+    });
+  },
   customTokens: () => {
     const config = get().config;
 

@@ -51,19 +51,11 @@ export function WidgetProvider(props: PropsWithChildren<PropTypes>) {
     }
   }, [props.config?.signers?.customEthereumRPC]);
 
-  // Not re-created on every config change (e.g. new balances); it reads what it needs from the stores.
-  const content = useMemo(
-    () => (
+  return (
+    <WidgetWallets config={config} onUpdateState={onUpdateState}>
       <QueueManager apiKey={config.apiKey}>
         <WidgetInfo>{props.children}</WidgetInfo>
       </QueueManager>
-    ),
-    [config.apiKey, props.children]
-  );
-
-  return (
-    <WidgetWallets config={config} onUpdateState={onUpdateState}>
-      {content}
     </WidgetWallets>
   );
 }

@@ -4,6 +4,7 @@ import type { ConnectedWallet } from './store/slices/wallets';
 import type {
   BlockchainAndTokenConfig,
   CustomTokenAddedEventPayload,
+  CustomTokenDeletedEventPayload,
   QuoteEventData,
   Tokens,
   UiEventData,
@@ -133,6 +134,7 @@ export type {
   QuoteEventData,
   UiEventData,
   CustomTokenAddedEventPayload,
+  CustomTokenDeletedEventPayload,
   WalletBalances,
   WalletInfoWithExtra,
   UseStatefulConnect,

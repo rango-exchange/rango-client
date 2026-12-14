@@ -10,13 +10,13 @@ export interface WidgetInfoContextInterface {
   setCurrentTabAsActive: () => void;
   history: WidgetHistory;
   connectedWallets: ConnectedWallet[];
-  customTokens: Token[];
   meta: {
     blockchains: BlockchainMeta[];
     tokens: Token[];
     swappers: SwapperMeta[];
     loadingStatus: FetchStatus;
     findToken: FindToken;
+    customTokens: Token[];
   };
   resetLanguage: () => void;
   notifications: {

@@ -20,11 +20,12 @@ export type BalancesStoreOptions = {
 export interface BalancesStore {
   getSnapshot: () => WalletBalances;
   subscribe: (listener: () => void) => () => void;
+  /** The connected accounts. Balances of other accounts are dropped and never set. */
+  setAccounts: (accounts: WalletAccount[]) => void;
   fetch: (
     accounts: WalletAccount[],
     options?: FetchBalancesOptions
   ) => Promise<void>;
-  remove: (accounts: WalletAccount[]) => void;
   removeTokens: (tokens: Asset[]) => void;
 }
 

@@ -1,13 +1,12 @@
-import type { Balance, Wallet, WalletBalances } from '../types';
+import type { BALANCE_SEPARATOR } from '../constants/wallets';
+import type { Balance, WalletBalances } from '../types';
 import type { Asset } from 'rango-types';
 
 import BigNumber from 'bignumber.js';
 import { create } from 'zustand';
 
-import { BALANCE_SEPARATOR } from '../constants/wallets';
-
 import createSelectors from './selectors';
-import { createAssetKey, createBalanceKey } from './utils/wallets';
+import { createAssetKey, createBalanceKey } from './utils/balances';
 
 type WalletAddress = string;
 type TokenAddress = string;
@@ -34,38 +33,19 @@ type BalancesState = {
   loading: boolean;
   /** `false` when the host doesn't pass balances, so the widget doesn't show any. */
   provided: boolean;
-  /** Ignores the balances of wallets that aren't connected. */
-  setBalances: (
-    walletBalances: WalletBalances | undefined,
-    connectedWallets: Pick<Wallet, 'chain' | 'address'>[]
-  ) => void;
+  setBalances: (walletBalances: WalletBalances | undefined) => void;
 };
-
-const createAccountKey = (chain: string, address: string) =>
-  `${chain}${BALANCE_SEPARATOR}${address}`;
 
 export const useBalancesStore = createSelectors(
   create<BalancesState>()((set) => ({
     balances: { byKey: {}, byAsset: {} },
     loading: false,
     provided: false,
-    setBalances: (walletBalances, connectedWallets) => {
-      const connectedAccounts = new Set(
-        connectedWallets.map((wallet) =>
-          createAccountKey(wallet.chain, wallet.address)
-        )
-      );
+    setBalances: (walletBalances) => {
       const byKey: IndexedBalances['byKey'] = {};
       const byAsset: IndexedBalances['byAsset'] = {};
 
       walletBalances?.balances.forEach((balance) => {
-        if (
-          !connectedAccounts.has(
-            createAccountKey(balance.blockchain, balance.address)
-          )
-        ) {
-          return;
-        }
         const assetKey = createAssetKey({
           blockchain: balance.blockchain,
           address: balance.tokenAddress,

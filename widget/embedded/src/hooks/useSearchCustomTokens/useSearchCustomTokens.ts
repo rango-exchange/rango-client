@@ -5,7 +5,7 @@ import { useCallback, useRef, useState } from 'react';
 
 import { httpService } from '../../services/httpService';
 import { useAppStore } from '../../store/AppStore';
-import { createAssetKey } from '../../store/utils/wallets';
+import { createAssetKey } from '../../store/utils/balances';
 import { debounce } from '../../utils/common';
 
 import { DEBOUNCE_DELAY } from './useSearchCustomTokens.constants';

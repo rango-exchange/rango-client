@@ -2,4 +2,10 @@
 export { createBalancesStore } from './store';
 export { useBalances } from './useBalances';
 export { BalancesUpdater, useBalancesUpdater } from './useBalancesUpdater';
-export type { BalancesStore, BalancesStoreOptions } from './types';
+export type {
+  BalancesStore,
+  BalancesStoreOptions,
+  CustomToken,
+  FetchBalancesOptions,
+  WalletAccount,
+} from './types';

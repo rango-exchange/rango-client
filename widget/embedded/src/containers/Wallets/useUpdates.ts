@@ -29,7 +29,7 @@ interface UseUpdates {
 
 export function useUpdates(params: UseUpdatesParams): UseUpdates {
   const {
-    newWalletConnected,
+    addConnectedWallet,
     disconnectWallet,
     disconnectNamespaces,
     blockchains,
@@ -68,7 +68,7 @@ export function useUpdates(params: UseUpdatesParams): UseUpdates {
     );
 
     if (data.length) {
-      void newWalletConnected(data, info.namespace, state.derivationPath);
+      addConnectedWallet(data, info.namespace, state.derivationPath);
     }
   };
 
@@ -77,7 +77,6 @@ export function useUpdates(params: UseUpdatesParams): UseUpdates {
       const supportedChainNames: Network[] | null =
         walletAndSupportedChainsNames(info.supportedBlockchains);
 
-      // After cleaning up balances, it's time to add new accounts.
       if (value) {
         onAccountsEvent([type, event, value, state, info], {
           supportedChainNames,

@@ -41,13 +41,13 @@ export function WidgetInfo(props: React.PropsWithChildren) {
     setCurrentTabAsActive: tabManager.forceClaim,
     history,
     connectedWallets,
-    customTokens,
     meta: {
       blockchains,
       tokens,
       swappers,
       loadingStatus,
       findToken,
+      customTokens,
     },
     resetLanguage,
     notifications: {
