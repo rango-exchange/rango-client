@@ -44,7 +44,7 @@
     "@rango-dev/logging-core": "^0.16.1-next.1",
     "@rango-dev/provider-all": "^0.67.2-next.5",
     "caip": "^1.1.1",
-    "rango-types": "^0.6.0",
+    "rango-types": "^0.7.0",
     "ts-results": "^3.3.0"
   },
   "devDependencies": {
