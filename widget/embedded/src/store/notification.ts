@@ -1,5 +1,5 @@
 import type { RouteEventData, StepEventData } from '../types';
-import type { Notification } from '../types/notification';
+import type { Notification, NotificationSeverity } from '../types/notification';
 import type { HistoryItem } from '@rango-dev/sdk';
 
 import { create } from 'zustand';
@@ -11,6 +11,104 @@ import {
 } from '../utils/notifications';
 
 import createSelectors from './selectors';
+
+const EVENT_STATUSES: Record<string, string[] | null> = {
+  started: null,
+  succeeded: null,
+  failed: null,
+  check_status: null,
+  output_revealed: null,
+  approval_tx_succeeded: null,
+  tx_execution: ['create_tx', 'switch_network', 'send_tx', 'tx_sent'],
+  tx_execution_blocked: [
+    'waiting_for_wallet_connect',
+    'waiting_for_change_wallet_account',
+    'waiting_for_network_change',
+  ],
+};
+
+const SEVERITIES: NotificationSeverity[] = [
+  'error',
+  'success',
+  'warning',
+  'info',
+];
+
+function asRecord(value: unknown): Record<string, unknown> | undefined {
+  return value && typeof value === 'object'
+    ? (value as Record<string, unknown>)
+    : undefined;
+}
+
+function toAsset(value: unknown): Notification['route']['from'] | null {
+  const asset = asRecord(value);
+  if (
+    typeof asset?.blockchain !== 'string' ||
+    typeof asset.symbol !== 'string' ||
+    (asset.address !== null && typeof asset.address !== 'string')
+  ) {
+    return null;
+  }
+  return {
+    blockchain: asset.blockchain,
+    symbol: asset.symbol,
+    address: asset.address,
+  };
+}
+
+function toEvent(value: unknown): Notification['event'] | null {
+  const event = asRecord(value);
+  const type = event?.type;
+  if (
+    typeof type !== 'string' ||
+    !Object.prototype.hasOwnProperty.call(EVENT_STATUSES, type) ||
+    typeof event?.message !== 'string' ||
+    !SEVERITIES.includes(event.messageSeverity as NotificationSeverity)
+  ) {
+    return null;
+  }
+  const message = event.message;
+  const messageSeverity = event.messageSeverity as NotificationSeverity;
+  const statuses = EVENT_STATUSES[type];
+  if (!statuses) {
+    return { type, message, messageSeverity } as Notification['event'];
+  }
+  if (!statuses.includes(event.status as string)) {
+    return null;
+  }
+  return {
+    type,
+    status: event.status,
+    message,
+    messageSeverity,
+  } as Notification['event'];
+}
+
+function toV2Notification(value: unknown): Notification[] {
+  const notification = asRecord(value);
+  const route = asRecord(notification?.route);
+  const event = toEvent(notification?.event);
+  const from = toAsset(route?.from);
+  const to = toAsset(route?.to);
+  if (
+    typeof notification?.requestId !== 'string' ||
+    typeof notification.creationTime !== 'number' ||
+    typeof route?.creationTime !== 'number' ||
+    !event ||
+    !from ||
+    !to
+  ) {
+    return [];
+  }
+  return [
+    {
+      requestId: notification.requestId,
+      creationTime: notification.creationTime,
+      event,
+      route: { creationTime: route.creationTime, from, to },
+    },
+  ];
+}
 
 export interface NotificationState {
   isSynced: boolean;
@@ -118,26 +216,20 @@ export const useNotificationStore = createSelectors(
         name: 'notification',
         skipHydration: true,
         partialize: ({ isSynced, ...otherProps }) => otherProps,
-        version: 1,
+        version: 2,
         migrate: (persistedState, version) => {
           if (version === 0) {
-            /**
-             * Eliminate the persistence of read notifications,
-             * and remove the "read" flag from other notifications to align with the current modifications in the notification store structure.
-             */
-            const oldNotifications = (
-              persistedState as {
-                notifications: (Notification & { read: boolean })[];
-              }
-            ).notifications;
-
-            (persistedState as NotificationState).notifications =
-              oldNotifications
-                .filter(
-                  (notification: Notification & { read: boolean }) =>
-                    !notification.read
-                )
-                .map(({ read, ...otherProps }) => otherProps);
+            return { notifications: [] } as unknown as NotificationState;
+          }
+          if (version === 1) {
+            const { notifications } = (persistedState ?? {}) as {
+              notifications?: unknown;
+            };
+            return {
+              notifications: Array.isArray(notifications)
+                ? notifications.flatMap(toV2Notification)
+                : [],
+            } as unknown as NotificationState;
           }
 
           return persistedState as NotificationState;

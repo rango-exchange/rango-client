@@ -55,6 +55,7 @@
     "crypto-browserify": "^3.12.1",
     "dayjs": "^1.11.7",
     "ethers": "^6.13.2",
+    "idb": "^8.0.4",
     "immer": "^9.0.19",
     "mitt": "^3.0.0",
     "rango-sdk": "^0.7.0",
