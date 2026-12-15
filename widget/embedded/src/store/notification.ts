@@ -1,20 +1,21 @@
+import type { RouteEventData, StepEventData } from '../types';
 import type { Notification } from '../types/notification';
 
-import {
-  type PendingSwapWithQueueID,
-  type Route,
-  type RouteEvent,
-  type StepEvent,
-} from '@rango-dev/queue-manager-rango-preset';
+import { type PendingSwapWithQueueID } from '@rango-dev/queue-manager-rango-preset';
 import { create } from 'zustand';
 import { persist, subscribeWithSelector } from 'zustand/middleware';
+
+import {
+  getRouteEventMessage,
+  getStepEventMessage,
+} from '../utils/notifications';
 
 import createSelectors from './selectors';
 
 export interface NotificationState {
   isSynced: boolean;
   notifications: Notification[];
-  setNotification: (event: RouteEvent | StepEvent, route: Route) => void;
+  setNotification: (data: StepEventData | RouteEventData) => void;
   removeNotification: (requestId: Notification['requestId']) => void;
   getNotifications: () => Notification[];
   syncNotifications: (swaps: PendingSwapWithQueueID[]) => void;
@@ -27,33 +28,42 @@ export const useNotificationStore = createSelectors(
       subscribeWithSelector((set, get) => ({
         isSynced: false,
         notifications: [],
-        setNotification: (event, route) => {
-          const fromStep = route.steps[0];
-          const toStep = route.steps[route.steps.length - 1];
-          if (!fromStep || !toStep) {
+        setNotification: (data) => {
+          const { view } = data;
+          const { requestId, result } = view._storage.data;
+          const fromSwap = result.swaps[0];
+          const toSwap = result.swaps[result.swaps.length - 1];
+          if (!fromSwap || !toSwap) {
+            return;
+          }
+          const message =
+            'step' in data
+              ? getStepEventMessage(data)
+              : getRouteEventMessage(data);
+          if (!message) {
             return;
           }
           const notification: Notification = {
-            event,
+            event: { ...data.event, ...message },
             creationTime: Date.now(),
-            requestId: route.requestId,
+            requestId,
             route: {
-              creationTime: parseInt(route.creationTime),
+              creationTime: view._queue.createdAt,
               from: {
-                blockchain: fromStep.fromBlockchain,
-                address: fromStep.fromSymbolAddress,
-                symbol: fromStep.fromSymbol,
+                blockchain: fromSwap.from.blockchain,
+                address: fromSwap.from.address,
+                symbol: fromSwap.from.symbol,
               },
               to: {
-                blockchain: toStep.toBlockchain,
-                address: toStep.toSymbolAddress,
-                symbol: toStep.toSymbol,
+                blockchain: toSwap.to.blockchain,
+                address: toSwap.to.address,
+                symbol: toSwap.to.symbol,
               },
             },
           };
 
           const excludedList = get().notifications.filter(
-            (notificationItem) => notificationItem.requestId !== route.requestId
+            (notificationItem) => notificationItem.requestId !== requestId
           );
 
           set(() => ({

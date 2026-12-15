@@ -1,6 +1,10 @@
 import { RangoClient as SdkClient } from '@rango-dev/sdk';
+import { buildIndexedDBPersistor } from '@rango-dev/sdk-persistor';
 
 import { getConfig } from '../utils/configs';
+
+import { eventEmitter } from './eventEmitter';
+import { getWallet } from './sdkWallets';
 
 let sdkClient: SdkClient | undefined = undefined;
 
@@ -9,6 +13,12 @@ export const sdk = () => {
     sdkClient = new SdkClient({
       apiKey: getConfig('API_KEY'),
       baseUrl: getConfig('BASE_URL') || undefined,
+      execution: {
+        getWallet,
+        emitter: eventEmitter,
+        pauseOnStart: true,
+        persistor: buildIndexedDBPersistor(),
+      },
     });
   }
   return sdkClient;

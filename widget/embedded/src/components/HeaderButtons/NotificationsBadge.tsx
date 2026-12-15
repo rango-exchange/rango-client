@@ -1,4 +1,3 @@
-import { EventSeverity } from '@rango-dev/queue-manager-rango-preset';
 import { Typography } from '@rango-dev/ui';
 import React from 'react';
 
@@ -14,8 +13,7 @@ export function NotificationsBadge() {
   const notificationsCount = notificationsList.length;
 
   const hasSeverNotification = !!notificationsList.find(
-    (notificationItem) =>
-      notificationItem.event.messageSeverity === EventSeverity.WARNING
+    (notificationItem) => notificationItem.event.messageSeverity === 'warning'
   );
 
   return notificationsCount ? (
