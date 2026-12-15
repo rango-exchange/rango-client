@@ -41,8 +41,6 @@
     "@rango-dev/logging-core": "^0.16.1-next.1",
     "@rango-dev/provider-all": "^0.67.2-next.7",
     "@rango-dev/queue-manager-core": "^0.36.1-next.0",
-    "@rango-dev/queue-manager-rango-preset": "^0.66.2-next.8",
-    "@rango-dev/queue-manager-react": "^0.36.1-next.1",
     "@rango-dev/sdk": "0.0.0-experimental-6af1f17e-20261215",
     "@rango-dev/sdk-adapter-hub3": "0.0.0-experimental-6af1f17e-20261215",
     "@rango-dev/sdk-persistor": "0.0.0-experimental-6af1f17e-20261215",
