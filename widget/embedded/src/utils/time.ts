@@ -1,5 +1,3 @@
-import type { PendingSwap } from 'rango-types';
-
 import { i18n } from '@lingui/core';
 
 const daysOfWeek = [
@@ -23,11 +21,4 @@ export function timeSince(millisecond: number) {
     : `${daysOfWeek[date.getDay()]} ${day} ${month} ${year}`;
 
   return `${formattedDate}, ${new Date(millisecond).toLocaleTimeString()}`;
-}
-
-export function getSwapDate(pendingSwap: PendingSwap) {
-  const time = pendingSwap.finishTime
-    ? timeSince(parseInt(pendingSwap.finishTime))
-    : timeSince(parseInt(pendingSwap.creationTime));
-  return time;
 }

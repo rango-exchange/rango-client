@@ -1,14 +1,19 @@
 import type { FetchStatus, FindToken } from '../store/slices/data';
 import type { ConnectedWallet } from '../store/slices/wallets';
 import type {
-  ConvertedToken,
   QuoteSdkWarning,
   SelectedQuote,
   SwapButtonState,
   Wallet,
 } from '../types';
 import type { WalletType } from '@hub3js/core';
-import type { AnySdkError } from '@rango-dev/sdk';
+import type {
+  AnySdkError,
+  BlockReason,
+  HistoryItem,
+  RouteEvent,
+  StepEvent,
+} from '@rango-dev/sdk';
 import type { ExtendedWalletInfo } from '@rango-dev/wallets-react';
 import type {
   BestRouteRequest,
@@ -17,19 +22,11 @@ import type {
   SwapResult,
   Token,
 } from 'rango-sdk';
-import type { PendingSwap, PendingSwapStep } from 'rango-types';
 
 import { i18n } from '@lingui/core';
-import {
-  getRelatedWalletOrNull,
-  type RouteEvent,
-  RouteEventType,
-  type StepEvent,
-} from '@rango-dev/queue-manager-rango-preset';
 import BigNumber from 'bignumber.js';
-import { PendingSwapNetworkStatus } from 'rango-types';
 
-import { swapButtonTitles } from '../constants/messages';
+import { SWAP_CANCEL_WARNING, swapButtonTitles } from '../constants/messages';
 import { ZERO } from '../constants/numbers';
 import {
   type FeesGroup,
@@ -37,7 +34,8 @@ import {
   PERCENT_MULTIPLIER,
 } from '../constants/quote';
 
-import { tryRefineError } from './errors';
+import { getCurrentStepIndex, getStepWallet } from './historyItem';
+import { getCurrentStepProgressOf, isSwapFailed } from './historyItemSteps';
 import { isValidTokenAddress } from './meta';
 import { getQuoteChains } from './wallets';
 
@@ -257,31 +255,6 @@ export function createQuoteRequestBody(params: {
   return requestBody;
 }
 
-export function getWalletsForNewSwap(selectedWallets: Wallet[]) {
-  const wallets = selectedWallets.reduce(
-    (
-      selectedWalletsMap: {
-        [p: string]: {
-          address: string;
-          walletType: WalletType;
-          derivationPath?: string;
-        };
-      },
-      selectedWallet
-    ) => (
-      (selectedWalletsMap[selectedWallet.chain] = {
-        address: selectedWallet.address,
-        walletType: selectedWallet.walletType,
-        derivationPath: selectedWallet.derivationPath,
-      }),
-      selectedWalletsMap
-    ),
-    {}
-  );
-
-  return wallets;
-}
-
 export function getUsdInputFrom(quote: SelectedQuote): BigNumber | undefined {
   const inputAmount = quote.requestAmount;
   const inputTokenUsdPrice = quote.swaps[0]?.from.usdPrice;
@@ -308,82 +281,53 @@ export function getPercentageChange(input: string, output: string) {
     .toNumber();
 }
 
-export function isNetworkStatusInWarningState(
-  pendingSwapStep: PendingSwapStep | null
-): boolean {
-  return (
-    !!pendingSwapStep &&
-    pendingSwapStep.networkStatus !== null &&
-    pendingSwapStep.networkStatus !== PendingSwapNetworkStatus.NetworkChanged
-  );
-}
-
-export function getSwapMessages(
-  pendingSwap: PendingSwap,
-  currentStep: PendingSwapStep | null,
-  getWalletInfo?: (type: WalletType) => ExtendedWalletInfo
-): {
+export type SwapMessages = {
   shortMessage: string;
   detailedMessage: { content: string; long: boolean };
-} {
-  const textForRemove = 'bellow button or';
-  let message = pendingSwap.extraMessage;
-  let detailedMessage = pendingSwap.extraMessageDetail;
+};
 
-  if (pendingSwap.networkStatusExtraMessageDetail?.includes(textForRemove)) {
-    pendingSwap.networkStatusExtraMessageDetail =
-      pendingSwap.networkStatusExtraMessageDetail.replace(textForRemove, '');
+function getProgressMessageOf(item: HistoryItem): string {
+  const symbol =
+    item._storage.data.result?.swaps[getCurrentStepIndex(item)]?.from.symbol ??
+    '';
+  switch (getCurrentStepProgressOf(item)) {
+    case 'approval_signing':
+      return `Confirm approval of ${symbol} in your wallet`;
+    case 'approval_waiting':
+      return `Waiting for approval of ${symbol} coin`;
+    case 'tx_signing':
+      return 'Executing transaction ...';
+    case null:
+      return '';
+  }
+}
+
+export function getSwapMessagesOf(
+  item: HistoryItem,
+  getWalletInfo?: (type: WalletType) => ExtendedWalletInfo | undefined
+): SwapMessages {
+  const { failure } = item._storage;
+  const blockReason = item._queue.blocked?.reason;
+  if (!failure && blockReason) {
+    return {
+      shortMessage: getBlockedMessage(item, blockReason, getWalletInfo),
+      detailedMessage: { content: '', long: false },
+    };
+  }
+  if (!failure) {
+    return {
+      shortMessage: getProgressMessageOf(item),
+      detailedMessage: { content: '', long: false },
+    };
   }
 
-  const networkWarningState = isNetworkStatusInWarningState(currentStep);
-
-  if (networkWarningState) {
-    message = pendingSwap.networkStatusExtraMessage || '';
-    detailedMessage = pendingSwap.networkStatusExtraMessageDetail || '';
-
-    const currentStepWallet = currentStep
-      ? getRelatedWalletOrNull(pendingSwap, currentStep)
-      : null;
-    const walletType = currentStepWallet?.walletType;
-    const walletName = walletType ? getWalletInfo?.(walletType)?.name : null;
-    // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
-    switch (currentStep?.networkStatus) {
-      case PendingSwapNetworkStatus.WaitingForConnectingWallet:
-        message = walletName
-          ? i18n.t('Connect {wallet}', {
-              wallet: walletName,
-            })
-          : message;
-        break;
-      case PendingSwapNetworkStatus.WaitingForQueue:
-        message =
-          message || i18n.t('Waiting for other running tasks to be finished');
-        break;
-      case PendingSwapNetworkStatus.WaitingForNetworkChange:
-        message = message || i18n.t('Waiting for changing wallet network');
-        break;
-      case PendingSwapNetworkStatus.NetworkChangeFailed:
-        message =
-          message ||
-          i18n.t(
-            'The network switch could not be completed. Please try again, or switch the network manually in your wallet.'
-          );
-        break;
-      default:
-        message = message || '';
-        break;
-    }
-  }
-  detailedMessage = detailedMessage || '';
-  message = message || '';
-  const refined = tryRefineError(message) ?? tryRefineError(detailedMessage);
-  if (refined) {
-    detailedMessage = [message, detailedMessage].filter(Boolean).join('\n');
-    message = refined.message;
-  }
-
+  const { message } = failure;
+  const detailedMessage =
+    failure.reasonCode === 'USER_CANCEL'
+      ? SWAP_CANCEL_WARNING
+      : failure.detail ?? '';
   const isRpc =
-    message?.indexOf('code') !== -1 && message?.indexOf('reason') !== -1;
+    message.indexOf('code') !== -1 && message.indexOf('reason') !== -1;
 
   return {
     shortMessage: message,
@@ -391,30 +335,31 @@ export function getSwapMessages(
   };
 }
 
-export function getLastConvertedTokenInFailedSwap(
-  pendingSwap: PendingSwap
-): ConvertedToken {
-  let resultToken: ConvertedToken = null;
-  if (pendingSwap.status === 'failed') {
-    const lastSuccessStep = pendingSwap.steps
-      .slice()
-      .reverse()
-      .filter((step) => step.status === 'success')[0];
-
-    if (lastSuccessStep) {
-      resultToken = {
-        blockchain: lastSuccessStep.toBlockchain,
-        symbol: lastSuccessStep.toSymbol,
-        outputAmount: lastSuccessStep.outputAmount,
-        address: lastSuccessStep.toSymbolAddress,
-      };
+function getBlockedMessage(
+  item: HistoryItem,
+  blockReason: BlockReason['reason'],
+  getWalletInfo?: (type: WalletType) => ExtendedWalletInfo | undefined
+): string {
+  switch (blockReason) {
+    case 'NOT_CONNECTED':
+    case 'ACCOUNT_MISMATCH': {
+      const walletId = getStepWallet(item)?.walletId;
+      const walletName = walletId
+        ? getWalletInfo?.(walletId)?.name ?? walletId
+        : '';
+      return walletName
+        ? i18n.t('Connect {wallet}', { wallet: walletName })
+        : i18n.t('Connect');
     }
+    case 'NETWORK_MISMATCH':
+      return i18n.t(
+        'The network switch could not be completed. Please try again, or switch the network manually in your wallet.'
+      );
   }
-  return resultToken;
 }
 
-export function shouldRetrySwap(pendingSwap: PendingSwap) {
-  return pendingSwap.status === 'failed';
+export function shouldRetrySwapOf(item: HistoryItem): boolean {
+  return isSwapFailed(item);
 }
 
 export function isConfirmSwapDisabled(
@@ -464,8 +409,5 @@ export function isTokensIdentical(tokenA: Token, tokenB: Token) {
 }
 
 export function isSwapFinished(event: RouteEvent | StepEvent) {
-  return (
-    event.type === RouteEventType.FAILED ||
-    event.type === RouteEventType.SUCCEEDED
-  );
+  return event.type === 'failed' || event.type === 'succeeded';
 }

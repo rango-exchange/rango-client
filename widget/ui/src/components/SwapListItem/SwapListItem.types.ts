@@ -1,6 +1,10 @@
-import type { PendingSwapStep } from 'rango-types';
-
 export type Status = 'running' | 'failed' | 'success';
+
+/** The step a swap is on: only its source and destination blockchains are read. */
+export interface CurrentStep {
+  fromBlockchain: string;
+  toBlockchain: string;
+}
 
 export interface SwapListItemProps {
   requestId: string;
@@ -11,7 +15,7 @@ export interface SwapListItemProps {
   onlyShowTime?: boolean;
   className: string;
   tooltipContainer?: HTMLElement;
-  currentStep: PendingSwapStep | null;
+  currentStep: CurrentStep | null;
 }
 
 export interface LoadingProps {

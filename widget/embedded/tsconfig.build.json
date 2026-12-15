@@ -10,6 +10,12 @@
   "compilerOptions": {
     "outDir": "dist",
     "downlevelIteration": true,
+    // "moduleResolution": "node" ignores package "exports", so map the hub3 adapter's subpaths to its built output
+    "paths": {
+      "@rango-dev/sdk-adapter-hub3/*": [
+        "../../node_modules/@rango-dev/sdk-adapter-hub3/dist/*"
+      ]
+    },
     "lib": ["dom", "esnext"],
     // match output dir to input dir. e.g. dist/index instead of dist/src/index
     "rootDir": "./src",

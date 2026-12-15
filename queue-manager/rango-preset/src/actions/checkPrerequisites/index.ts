@@ -1,1 +1,0 @@
-export { checkPrerequisites } from './checkPrerequisites';
