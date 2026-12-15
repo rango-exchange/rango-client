@@ -1,11 +1,5 @@
 import type { Context } from '@hub3js/core';
-import type {
-  AllowanceParams,
-  Chain,
-  ChainId,
-  EvmActions,
-  EvmRpcUrls,
-} from '@hub3js/evm';
+import type { Chain, ChainId, EvmActions, EvmRpcUrls } from '@hub3js/evm';
 
 import { NamespaceBuilder } from '@hub3js/core';
 import {
@@ -18,7 +12,6 @@ import {
 import { disconnect as disconnectAction } from '@hub3js/std/actions';
 import * as commonBuilders from '@hub3js/std/builders';
 import { standardizeAndThrowError } from '@hub3js/std/operators';
-import { erc20Abi } from 'viem';
 
 import { WALLET_ID } from '../constants.js';
 import { getProvider } from '../ledgerProvider.js';
@@ -116,41 +109,20 @@ const getChainId = builders
   .action(actions.getChainId(getProvider))
   .build();
 
-// `readContract` is the public client's, see `LEDGER_PUBLIC_ACTIONS`.
+// One `eth_call` through the Ledger provider (unwrapped by `getProvider`).
 const getAllowance = builders
   .getAllowance()
-  .action(
-    async (
-      context: Context<EvmActions>,
-      params: AllowanceParams
-    ): Promise<string> => {
-      const allowance = (await context.action('readContract', {
-        address: params.token,
-        abi: erc20Abi,
-        functionName: 'allowance',
-        args: [params.owner, params.spender],
-      })) as bigint;
-      return allowance.toString();
-    }
-  )
+  .action(actions.getAllowance(getProvider))
   .build();
 
 /*
- * viem's public actions that only use the reads the Ledger provider forwards
- * to its node: `eth_blockNumber`, `eth_getBalance`, `eth_getCode`,
- * `eth_estimateGas` and `eth_call`. It rejects every other read, e.g.
- * `eth_getTransactionReceipt`, with 4200 (unsupported method).
- *
- * Ledger's list (`BROADCASTED_TO_NODE_RPC_METHODS`), as of the latest release
- * (`@ledgerhq/ledger-wallet-provider` 2.0.2):
- * https://github.com/LedgerHQ/ledger-button-public/blob/cc33f953aa/packages/ledger-wallet-provider-evm/src/utils/supportedRpcMethods.ts
- * `eth_getTransactionReceipt` is added on their develop branch, so the receipt
- * actions can move here once it's released.
- *
- * `readContract` is left out and read from our RPC: the Ledger provider
- * resolves the reads it forwards to its node with the whole JSON-RPC response
- * instead of its `result` (seen in `@ledgerhq/ledger-wallet-provider` 1.4.2),
- * which viem can't decode.
+ * Reads served by the Ledger provider; every other read uses our RPC.
+ * Ledger forwards eth_blockNumber, eth_getBalance, eth_getCode,
+ * eth_estimateGas and eth_call, plus eth_getTransactionReceipt, which the
+ * dApp config Ledger serves for our `dAppIdentifier` enables. Everything else
+ * is rejected with 4200, so `waitForTransactionReceipt` (needs
+ * eth_getTransactionByHash / eth_getBlockByNumber) stays on our RPC.
+ * Responses are unwrapped by `getProvider`, see `ledgerProvider.ts`.
  */
 const LEDGER_PUBLIC_ACTIONS: ReadonlyArray<keyof EvmActions> = [
   'getBalance',
@@ -160,7 +132,9 @@ const LEDGER_PUBLIC_ACTIONS: ReadonlyArray<keyof EvmActions> = [
   'estimateGas',
   'estimateContractGas',
   'call',
+  'readContract',
   'simulateContract',
+  'getTransactionReceipt',
 ];
 
 const buildEvm = (rpcUrls?: EvmRpcUrls) => {
