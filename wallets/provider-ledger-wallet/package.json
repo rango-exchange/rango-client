@@ -1,6 +1,6 @@
 {
   "name": "@rango-dev/provider-ledger-wallet",
-  "version": "0.3.2-next.4",
+  "version": "0.3.2-next.5",
   "license": "MIT",
   "type": "module",
   "source": "./src/mod.ts",
@@ -27,7 +27,7 @@
     "@ledgerhq/ledger-wallet-provider-core": "2.0.4",
     "@ledgerhq/ledger-wallet-provider-evm": "1.0.3",
     "@ledgerhq/ledger-wallet-provider-solana": "1.0.3",
-    "@rango-dev/internal-blockchains": "^0.3.1-next.4",
+    "@rango-dev/internal-blockchains": "^0.3.1-next.5",
     "@rango-dev/signer-solana": "^0.51.1-next.1",
     "@wallet-standard/app": "^1.1.0",
     "bs58": "^5.0.0",
