@@ -1,9 +1,10 @@
 import type { PersistedQueue } from '@rango-dev/queue-manager-core';
 import type { PendingSwap } from 'rango-types';
 
-import { DB_NAME, Persistor, Status } from '@rango-dev/queue-manager-core';
+import { Status } from '@rango-dev/queue-manager-core';
 import { v4 as uuid } from 'uuid';
 
+import { DB_NAME, IndexedDBPersistor } from './persistor';
 import { SwapActionTypes } from './types';
 
 const MIGRATED_KEY = 'migratedToQueueManager';
@@ -19,8 +20,8 @@ function migrated(): boolean {
 
 async function hasQueueManagerOnIDB(): Promise<boolean> {
   try {
-    return (await (window.indexedDB as any).databases())
-      .map((db: any) => db.name)
+    return (await window.indexedDB.databases())
+      .map((db) => db.name)
       .includes(DB_NAME);
   } catch {
     return false;
@@ -108,10 +109,10 @@ async function migration(): Promise<boolean> {
   });
 
   // Getting an instance from persistor, so we can directly put our data inside it.
-  const persistor = new Persistor();
+  const persistor = new IndexedDBPersistor();
 
   const promises = convertedSwaps.map(async (queue) =>
-    persistor.insertQueue(queue)
+    persistor.add(queue.id, queue)
   );
   await Promise.all(promises);
 

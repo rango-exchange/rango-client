@@ -8,6 +8,7 @@ import type { PropsWithChildren } from 'react';
 import { convertEvmBlockchainMetaToEvmChainInfo } from '@rango-dev/internal-blockchains';
 import {
   checkWaitingForNetworkChange,
+  IndexedDBPersistor,
   makeQueueDefinition,
 } from '@rango-dev/queue-manager-rango-preset';
 import { Provider as ManagerProvider } from '@rango-dev/queue-manager-react';
@@ -41,6 +42,8 @@ function QueueManager(props: PropsWithChildren<{ apiKey?: string }>) {
       },
     });
   }, [props.apiKey]);
+
+  const persistor = useMemo(() => new IndexedDBPersistor(), []);
 
   const { blockchains, connectedWallets } = useAppStore();
   const blockchainsList = blockchains();
@@ -111,6 +114,7 @@ function QueueManager(props: PropsWithChildren<{ apiKey?: string }>) {
     <ManagerProvider
       queuesDefs={[swapQueueDef]}
       context={context}
+      persistor={persistor}
       onPersistedDataLoaded={(manager) => {
         // Other tabs only show swaps; the active one checks them, also when a tab becomes active (`useQueueManager`).
         if (useUiStore.getState().isActiveTab) {
