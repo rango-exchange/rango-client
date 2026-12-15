@@ -5,7 +5,7 @@ import { i18n } from '@lingui/core';
 import { Alert, Button, Divider, InfoIcon } from '@rango-dev/ui';
 import React from 'react';
 
-import { QuoteErrorType, QuoteWarningType } from '../../types';
+import { isRequestFailedError } from '../../utils/sdkErrorsAndWarnings';
 import { NoResult } from '../NoResult';
 
 import { HighValueLossWarningModal } from './HighValueLossWarningModal';
@@ -20,6 +20,7 @@ import { UnknownPriceWarningModal } from './UnknownPriceWarningModal';
 export function QuoteWarningsAndErrors(props: PropTypes) {
   const {
     warning,
+    settingsWarning,
     error,
     couldChangeSettings,
     showWarningModal,
@@ -40,17 +41,12 @@ export function QuoteWarningsAndErrors(props: PropTypes) {
     onConfirm: onConfirmWarningModal,
   };
 
-  const showNoResultMessage =
-    error?.type === QuoteErrorType.NO_RESULT ||
-    error?.type === QuoteErrorType.REQUEST_FAILED;
+  const modalWarning = settingsWarning || warning;
 
-  const alertInfo = makeAlerts(
-    warning,
-    error?.type === QuoteErrorType.BRIDGE_LIMIT ||
-      error?.type === QuoteErrorType.INSUFFICIENT_SLIPPAGE
-      ? error
-      : null
-  );
+  const showNoResultMessage =
+    !!error && (error.type === 'NO_RESULT' || isRequestFailedError(error));
+
+  const alertInfo = makeAlerts(warning, error);
   if (alertInfo && !couldChangeSettings) {
     alertInfo.action = null;
   }
@@ -59,13 +55,7 @@ export function QuoteWarningsAndErrors(props: PropTypes) {
 
   const onclickActionButton = (action: ActionType) => {
     if (action === 'change-slippage') {
-      const quoteError =
-        error?.type === QuoteErrorType.BRIDGE_LIMIT ||
-        error?.type === QuoteErrorType.INSUFFICIENT_SLIPPAGE
-          ? error
-          : null;
-      const requestedSlippage = getRequiredSlippage(warning, quoteError);
-      onChangeSlippage?.(requestedSlippage);
+      onChangeSlippage?.(getRequiredSlippage(warning));
     } else if (action === 'change-settings') {
       onChangeSettings();
     }
@@ -115,25 +105,25 @@ export function QuoteWarningsAndErrors(props: PropTypes) {
         </Alerts>
       )}
 
-      {warning && (
+      {modalWarning && (
         <>
-          {warning.type === QuoteWarningType.HIGH_VALUE_LOSS && (
+          {modalWarning.type === 'HIGH_VALUE_LOSS' && (
             <HighValueLossWarningModal
               {...warningModalHandlers}
-              warning={warning}
+              warning={modalWarning}
             />
           )}
 
-          {(warning.type === QuoteWarningType.HIGH_SLIPPAGE ||
-            warning.type === QuoteWarningType.INSUFFICIENT_SLIPPAGE) && (
-            <SlippageWarningModal {...warningModalHandlers} warning={warning} />
-          )}
-
-          {warning.type === QuoteWarningType.UNKNOWN_PRICE && (
-            <UnknownPriceWarningModal
+          {(modalWarning.type === 'HIGH_SLIPPAGE' ||
+            modalWarning.type === 'INSUFFICIENT_SLIPPAGE') && (
+            <SlippageWarningModal
               {...warningModalHandlers}
-              warning={warning}
+              warning={modalWarning}
             />
+          )}
+
+          {modalWarning.type === 'UNKNOWN_PRICE' && (
+            <UnknownPriceWarningModal {...warningModalHandlers} />
           )}
         </>
       )}

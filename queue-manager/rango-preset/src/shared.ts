@@ -397,7 +397,10 @@ function mapSwapStepToPendingSwapStep(
 
 export function calculatePendingSwap(params: {
   inputAmount: string;
-  bestRoute: NonNullable<ConfirmRouteResponse['result']>;
+  bestRoute: Pick<
+    NonNullable<ConfirmRouteResponse['result']>,
+    'requestId' | 'result'
+  >;
   wallets: { [p: string]: WalletTypeAndAddress };
   settings: SwapSavedSettings;
   validateBalanceOrFee: boolean;

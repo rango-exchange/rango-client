@@ -19,11 +19,7 @@ import {
 import BigNumber from 'bignumber.js';
 import React, { useRef, useState } from 'react';
 
-import {
-  GAS_FEE_MAX,
-  ROUTE_TIME_MAX,
-  SECONDS_IN_MINUTE,
-} from '../../constants/quote';
+import { errorMessages } from '../../constants/errors';
 import {
   GAS_FEE_MAX_DECIMALS,
   GAS_FEE_MIN_DECIMALS,
@@ -39,7 +35,6 @@ import {
   FooterStepAlarm,
 } from '../../containers/QuoteInfo/QuoteInfo.styles';
 import { useAppStore } from '../../store/AppStore';
-import { QuoteErrorType, QuoteWarningType } from '../../types';
 import { getContainer, getExpanded } from '../../utils/common';
 import {
   getBlockchainShortNameFor,
@@ -55,7 +50,11 @@ import {
   getPriceImpactLevel,
   sortTags,
 } from '../../utils/quote';
-import { getTotalFeeInUsd, getUsdFeeOfStep } from '../../utils/swap';
+import {
+  getBridgeLimitMessages,
+  getRecommendedSlippagesByIndex,
+} from '../../utils/sdkErrorsAndWarnings';
+import { getUsdFeeOfStep } from '../../utils/swap';
 
 import {
   AllRoutesButton,
@@ -123,6 +122,11 @@ export function Quote(props: QuoteProps) {
   );
   const priceImpactWarningLevel = getPriceImpactLevel(priceImpact ?? 0);
 
+  const recommendedSlippages =
+    warning?.type === 'INSUFFICIENT_SLIPPAGE'
+      ? getRecommendedSlippagesByIndex(warning.metadata)
+      : {};
+
   const getQuoteSteps = (
     swaps: SwapResult[],
     internalSwap?: boolean
@@ -130,16 +134,15 @@ export function Quote(props: QuoteProps) {
     return swaps.map((swap, index) => {
       let stepState: 'error' | 'warning' | undefined = undefined;
       const hasBridgeLimitError =
-        error?.type === QuoteErrorType.BRIDGE_LIMIT &&
-        error.swap.swapperId === swap.swapperId;
+        error?.type === 'BRIDGE_LIMIT' &&
+        error.metadata.swap.swapperId === swap.swapperId;
 
       const hasSlippageError =
-        error?.type === QuoteErrorType.INSUFFICIENT_SLIPPAGE &&
-        !!error.recommendedSlippages?.[index];
+        error?.type === 'UNKNOWN_SLIPPAGE' &&
+        error.metadata.swapIndex === index;
 
-      const hasSlippageWarning =
-        warning?.type === QuoteWarningType.INSUFFICIENT_SLIPPAGE &&
-        !!warning.recommendedSlippages?.[index];
+      const recommendedSlippage = recommendedSlippages[index];
+      const hasSlippageWarning = !!recommendedSlippage;
 
       const stepHasError = hasBridgeLimitError || hasSlippageError;
       const stepHasWarning = hasSlippageWarning;
@@ -236,7 +239,10 @@ export function Quote(props: QuoteProps) {
                           size="xsmall"
                           variant="body"
                           color="neutral900">
-                          {error.fromAmountRangeError}
+                          {
+                            getBridgeLimitMessages(error.metadata)
+                              .fromAmountRangeError
+                          }
                         </Typography>
                         <Divider direction="vertical" size={2} />
                         <Typography
@@ -258,7 +264,16 @@ export function Quote(props: QuoteProps) {
                         </Typography>
                       </div>
                     )}
-                    {(hasSlippageError || hasSlippageWarning) &&
+                    {hasSlippageError && !hasBridgeLimitError && (
+                      <Typography
+                        size="xsmall"
+                        variant="body"
+                        color="neutral900">
+                        {errorMessages().unknownSlippageError}
+                      </Typography>
+                    )}
+                    {hasSlippageWarning &&
+                      !hasSlippageError &&
                       !hasBridgeLimitError && (
                         <div>
                           <Typography
@@ -268,16 +283,7 @@ export function Quote(props: QuoteProps) {
                             {i18n.t({
                               id: 'Minimum suggested slippage: {minRequiredSlippage}',
                               values: {
-                                ...(error?.type ===
-                                  QuoteErrorType.INSUFFICIENT_SLIPPAGE && {
-                                  minRequiredSlippage:
-                                    error.recommendedSlippages?.[index],
-                                }),
-                                ...(warning?.type ===
-                                  QuoteWarningType.INSUFFICIENT_SLIPPAGE && {
-                                  minRequiredSlippage:
-                                    warning.recommendedSlippages?.[index],
-                                }),
+                                minRequiredSlippage: recommendedSlippage,
                               },
                             })}
                           </Typography>
@@ -320,16 +326,11 @@ export function Quote(props: QuoteProps) {
   const showAllRoutesButton = !!onClickAllRoutes;
   const totalDurationSeconds = totalArrivalTime(quote?.swaps);
   const totalTime = roundedSecondsToString(totalDurationSeconds);
-  const totalFee = getTotalFeeInUsd(quote?.swaps ?? [], findToken);
-  const fee = numberToString(
-    totalFee,
-    GAS_FEE_MIN_DECIMALS,
-    GAS_FEE_MAX_DECIMALS
-  );
 
-  const feeWarning = totalFee.gte(new BigNumber(GAS_FEE_MAX));
-  const timeWarning =
-    totalDurationSeconds / SECONDS_IN_MINUTE >= ROUTE_TIME_MAX;
+  const feeWarning = quote.warnings.some(({ type }) => type === 'HIGH_FEE');
+  const timeWarning = quote.warnings.some(
+    ({ type }) => type === 'LONG_DURATION'
+  );
   const inputValueRef = useRef<HTMLSpanElement | null>(null);
   const isInputValueTruncated = useIsTruncated(input.value, inputValueRef);
   const outputValueRef = useRef<HTMLSpanElement | null>(null);
@@ -350,8 +351,6 @@ export function Quote(props: QuoteProps) {
   return fullExpandedMode ? (
     <FullExpandedQuote
       selected={selected}
-      fee={fee}
-      time={totalTime}
       tooltipContainer={getExpanded()}
       steps={steps}
       tags={sortedQuoteTags}

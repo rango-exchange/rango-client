@@ -1,11 +1,11 @@
-import type { RequestOptions } from 'rango-sdk';
-
 import { useRef, useState } from 'react';
+
+import { isRetryableError } from '../utils/sdkErrorsAndWarnings';
 
 type UseFetchOptions<TRequest, TResponse> = {
   request: (
     requestBody: TRequest,
-    options?: RequestOptions
+    options: { signal: AbortSignal }
   ) => Promise<TResponse>;
 };
 export type UseFetchResult<TRequest, TResponse> = {
@@ -44,9 +44,8 @@ export function useFetch<TRequest, TResponse>({
 
       abortController.current = null;
       return res;
-      // eslint-disable-next-line no-useless-catch
     } catch (error) {
-      if (retryOnFail) {
+      if (retryOnFail && isRetryableError(error)) {
         return await retryFetch(requestBody);
       }
       throw error;

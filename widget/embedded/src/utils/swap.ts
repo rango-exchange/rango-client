@@ -2,19 +2,17 @@ import type { FetchStatus, FindToken } from '../store/slices/data';
 import type { ConnectedWallet } from '../store/slices/wallets';
 import type {
   ConvertedToken,
-  QuoteError,
-  QuoteWarning,
-  RecommendedSlippages,
+  QuoteSdkWarning,
   SelectedQuote,
   SwapButtonState,
   Wallet,
 } from '../types';
 import type { WalletType } from '@hub3js/core';
+import type { AnySdkError } from '@rango-dev/sdk';
 import type { ExtendedWalletInfo } from '@rango-dev/wallets-react';
 import type {
   BestRouteRequest,
   BlockchainMeta,
-  RecommendedSlippage,
   SwapFee,
   SwapResult,
   Token,
@@ -31,178 +29,17 @@ import {
 import BigNumber from 'bignumber.js';
 import { PendingSwapNetworkStatus } from 'rango-types';
 
-import { errorMessages } from '../constants/errors';
 import { swapButtonTitles } from '../constants/messages';
 import { ZERO } from '../constants/numbers';
 import {
   type FeesGroup,
-  HIGH_FEE_THRESHOLD_USD,
-  HIGH_VALUE_LOSS_CRITERIA,
   type NameOfFees,
-  OUTPUT_CHANGE_WARNING_CRITERIA,
   PERCENT_MULTIPLIER,
 } from '../constants/quote';
-import {
-  BALANCE_MAX_DECIMALS,
-  BALANCE_MIN_DECIMALS,
-  TOKEN_AMOUNT_MAX_DECIMALS,
-  TOKEN_AMOUNT_MIN_DECIMALS,
-} from '../constants/routing';
 
 import { tryRefineError } from './errors';
-import { getBlockchainShortNameFor, isValidTokenAddress } from './meta';
-import { numberToString } from './numbers';
-import { getRequiredBalanceOfWallet } from './quote';
+import { isValidTokenAddress } from './meta';
 import { getQuoteChains } from './wallets';
-
-export function getOutputRatio(
-  inputUsdValue: BigNumber | null,
-  outputUsdValue: BigNumber | null
-) {
-  if (
-    !inputUsdValue ||
-    !outputUsdValue ||
-    inputUsdValue.lte(ZERO) ||
-    outputUsdValue.lte(ZERO)
-  ) {
-    return 0;
-  }
-  return outputUsdValue
-    .div(inputUsdValue)
-    .minus(1)
-    .multipliedBy(PERCENT_MULTIPLIER)
-    .toNumber();
-}
-
-export function hasHighValueLoss(
-  inputUsdValue: BigNumber | null,
-  priceImpact: number
-): boolean {
-  if (!inputUsdValue) {
-    return false;
-  }
-
-  const formattedPriceImpact = parseInt(priceImpact.toFixed(2) || '0');
-
-  return HIGH_VALUE_LOSS_CRITERIA.some(
-    ({ threshold, minInput }) =>
-      formattedPriceImpact <= threshold &&
-      inputUsdValue.gte(new BigNumber(minInput))
-  );
-}
-
-export function hasLimitError(swaps: SwapResult[]): boolean {
-  return (
-    (swaps || []).filter((swap) => {
-      const minimum = !!swap.fromAmountMinValue
-        ? new BigNumber(swap.fromAmountMinValue)
-        : null;
-      const maximum = !!swap.fromAmountMaxValue
-        ? new BigNumber(swap.fromAmountMaxValue)
-        : null;
-      const isExclusive = swap.fromAmountRestrictionType === 'EXCLUSIVE';
-      if (isExclusive) {
-        return minimum?.gte(swap.fromAmount) || maximum?.lte(swap.fromAmount);
-      }
-      return minimum?.gt(swap.fromAmount) || maximum?.lt(swap.fromAmount);
-    }).length > 0
-  );
-}
-
-export function getLimitErrorMessage(swaps: SwapResult[]): {
-  swap?: SwapResult;
-  fromAmountRangeError: string;
-  recommendation: string;
-} {
-  const swap = (swaps || []).filter((swap) => {
-    const minimum = !!swap.fromAmountMinValue
-      ? new BigNumber(swap.fromAmountMinValue)
-      : null;
-    const maximum = !!swap.fromAmountMaxValue
-      ? new BigNumber(swap.fromAmountMaxValue)
-      : null;
-    const isExclusive = swap.fromAmountRestrictionType === 'EXCLUSIVE';
-    if (isExclusive) {
-      return minimum?.gte(swap.fromAmount) || maximum?.lte(swap.fromAmount);
-    }
-    return minimum?.gt(swap.fromAmount) || maximum?.lt(swap.fromAmount);
-  })[0];
-
-  if (!swap) {
-    return {
-      swap: undefined,
-      fromAmountRangeError: '',
-      recommendation: '',
-    };
-  }
-  const minimum = !!swap.fromAmountMinValue
-    ? new BigNumber(swap.fromAmountMinValue)
-    : null;
-  const maximum = !!swap.fromAmountMaxValue
-    ? new BigNumber(swap.fromAmountMaxValue)
-    : null;
-  const isExclusive = swap.fromAmountRestrictionType === 'EXCLUSIVE';
-
-  let fromAmountRangeError = '';
-  let recommendation = '';
-  if (!isExclusive && !!minimum && minimum.gt(swap.fromAmount)) {
-    fromAmountRangeError = i18n.t({
-      id: 'Required: >= {min} {symbol}',
-      values: {
-        min: numberToString(
-          minimum,
-          TOKEN_AMOUNT_MIN_DECIMALS,
-          TOKEN_AMOUNT_MAX_DECIMALS
-        ),
-        symbol: swap.from.symbol,
-      },
-    });
-    recommendation = errorMessages().bridgeLimitErrors.increaseAmount;
-  } else if (isExclusive && !!minimum && minimum.gte(swap.fromAmount)) {
-    fromAmountRangeError = i18n.t({
-      id: 'Required: > {min} {symbol}',
-      values: {
-        min: numberToString(
-          minimum,
-          TOKEN_AMOUNT_MIN_DECIMALS,
-          TOKEN_AMOUNT_MAX_DECIMALS
-        ),
-        symbol: swap.from.symbol,
-      },
-    });
-    recommendation = errorMessages().bridgeLimitErrors.increaseAmount;
-  }
-
-  if (!isExclusive && !!maximum && maximum.lt(swap.fromAmount)) {
-    fromAmountRangeError = i18n.t({
-      id: 'Required: <= {max} {symbol}',
-      values: {
-        max: numberToString(
-          maximum,
-          TOKEN_AMOUNT_MIN_DECIMALS,
-          TOKEN_AMOUNT_MAX_DECIMALS
-        ),
-        symbol: swap.from.symbol,
-      },
-    });
-    recommendation = errorMessages().bridgeLimitErrors.decreaseAmount;
-  } else if (isExclusive && !!maximum && maximum.lte(swap.fromAmount)) {
-    fromAmountRangeError = i18n.t({
-      id: 'Required: < {max} {symbol}',
-      values: {
-        max: numberToString(
-          maximum,
-          TOKEN_AMOUNT_MIN_DECIMALS,
-          TOKEN_AMOUNT_MAX_DECIMALS
-        ),
-        symbol: swap.from.symbol,
-      },
-    });
-    recommendation = errorMessages().bridgeLimitErrors.decreaseAmount;
-  }
-
-  return { swap, fromAmountRangeError, recommendation };
-}
 
 export function getSwapButtonState(params: {
   fetchMetaStatus: FetchStatus;
@@ -210,8 +47,8 @@ export function getSwapButtonState(params: {
   fetchingQuote: boolean;
   inputAmount: string;
   quote: SelectedQuote | null;
-  warning: QuoteWarning | null;
-  error: QuoteError | null;
+  warning: QuoteSdkWarning | null;
+  error: AnySdkError | null;
   needsToWarnEthOnPath: boolean;
 }): SwapButtonState {
   const {
@@ -300,17 +137,6 @@ export function getUsdFeeOfStep(
   return totalFeeInUsd;
 }
 
-export function getTotalFeeInUsd(
-  swaps: SwapResult[],
-  findToken: FindToken
-): BigNumber {
-  return swaps.reduce(
-    (totalFee: BigNumber, step) =>
-      totalFee.plus(getUsdFeeOfStep(step, findToken)),
-    ZERO
-  );
-}
-
 export function getUsdFee(fee: SwapFee): BigNumber {
   let totalFeeInUsd = ZERO;
   const price = new BigNumber(fee.price || 0);
@@ -342,113 +168,6 @@ export function getFeesGroup(swaps: SwapResult[]): FeesGroup {
       return result;
     },
     { payable: {}, nonePayable: {} } as FeesGroup
-  );
-}
-
-export function hasHighFee(totalFeeInUsd: BigNumber | null) {
-  if (!totalFeeInUsd) {
-    return false;
-  }
-  return !totalFeeInUsd.lt(new BigNumber(HIGH_FEE_THRESHOLD_USD));
-}
-
-export function hasSlippageError(
-  slippages: (RecommendedSlippage | null)[] | undefined
-) {
-  return (slippages?.filter((s) => !!s?.error)?.length || 0) > 0;
-}
-
-export function checkSlippageErrors(
-  swaps: SwapResult[]
-): RecommendedSlippages | null {
-  const recommendedSlippages = new Map<number, string>();
-  swaps.forEach((swap, index) => {
-    if (swap.recommendedSlippage?.error) {
-      recommendedSlippages.set(index, swap.recommendedSlippage.slippage);
-    }
-  });
-  if (recommendedSlippages.size > 0) {
-    return Object.fromEntries(recommendedSlippages);
-  }
-  return null;
-}
-
-export function checkSlippageWarnings(
-  quote: SelectedQuote,
-  userSlippage: number
-): RecommendedSlippages | null {
-  const recommendedSlippages = new Map<number, string>();
-  quote?.swaps.forEach((swap, index) => {
-    if (
-      swap.recommendedSlippage?.slippage &&
-      parseFloat(swap.recommendedSlippage.slippage) > userSlippage
-    ) {
-      recommendedSlippages.set(index, swap.recommendedSlippage.slippage);
-    }
-  });
-  if (recommendedSlippages.size > 0) {
-    return Object.fromEntries(recommendedSlippages);
-  }
-  return null;
-}
-
-export function getMinRequiredSlippage(swaps: SwapResult[]): string | null {
-  const slippages = swaps.map((slippage) => slippage.recommendedSlippage);
-  return (
-    slippages
-      ?.map((s) => s?.slippage || '0')
-      ?.filter((s) => parseFloat(s) > 0)
-      ?.sort((a, b) => parseFloat(b) - parseFloat(a))
-      ?.find(() => true) || null
-  );
-}
-
-export function hasProperSlippage(
-  userSlippage: string,
-  minRequiredSlippage: string | null
-) {
-  if (!minRequiredSlippage) {
-    return true;
-  }
-  return parseFloat(userSlippage) >= parseFloat(minRequiredSlippage);
-}
-
-export function hasEnoughBalance(
-  quote: SelectedQuote,
-  selectedWallets: Wallet[]
-) {
-  const fee = quote.validationStatus;
-
-  if (fee === null || fee.length === 0) {
-    return true;
-  }
-
-  for (const wallet of selectedWallets) {
-    const requiredAssets = getRequiredBalanceOfWallet(wallet, fee);
-    if (!requiredAssets) {
-      continue;
-    }
-
-    const enoughBalanceInWallet = requiredAssets
-      .map((asset) => asset.ok)
-      .reduce((previous, current) => previous && current);
-    if (!enoughBalanceInWallet) {
-      return false;
-    }
-  }
-
-  return true;
-}
-
-export function hasEnoughBalanceAndProperSlippage(
-  quote: SelectedQuote,
-  selectedWallets: Wallet[],
-  userSlippage: string,
-  minRequiredSlippage: string | null
-): boolean {
-  return (
-    hasEnoughBalance(quote, selectedWallets) &&
-    hasProperSlippage(userSlippage, minRequiredSlippage)
   );
 }
 
@@ -587,87 +306,6 @@ export function getPercentageChange(input: string, output: string) {
     .minus(1)
     .multipliedBy(PERCENT_MULTIPLIER)
     .toNumber();
-}
-
-export function isOutputAmountChangedExcessively(
-  previousQuote: SelectedQuote,
-  currentQuote: SelectedQuote
-) {
-  const usdInput = getUsdInputFrom(previousQuote);
-  const previousUsdOutput = getUsdOutputFrom(previousQuote);
-  const currentUsdOutput = getUsdOutputFrom(currentQuote);
-  if (!usdInput || !previousUsdOutput || !currentUsdOutput) {
-    return false;
-  }
-
-  const percentageChange = getPercentageChange(
-    previousUsdOutput.toString(),
-    currentUsdOutput.toString()
-  );
-
-  return OUTPUT_CHANGE_WARNING_CRITERIA.some(
-    ({ threshold, minInput }) =>
-      percentageChange <= threshold && usdInput.isGreaterThanOrEqualTo(minInput)
-  );
-}
-
-export function generateBalanceWarnings(
-  quote: SelectedQuote,
-  selectedWallets: Wallet[],
-  blockchains: BlockchainMeta[]
-) {
-  const fee = quote.validationStatus;
-  const requiredWallets = getQuoteChains({ filter: 'required', quote });
-  const walletsSortedByRequiredWallets = selectedWallets.sort(
-    (selectedWallet1, selectedWallet2) =>
-      requiredWallets.indexOf(selectedWallet1.chain) -
-      requiredWallets.indexOf(selectedWallet2.chain)
-  );
-
-  return walletsSortedByRequiredWallets
-    .flatMap((wallet) => getRequiredBalanceOfWallet(wallet, fee) || [])
-    .filter((asset) => !asset.ok)
-    .map((asset) => {
-      const symbol = asset.asset.symbol;
-      const currentAmount = numberToString(
-        new BigNumber(asset.currentAmount.amount).shiftedBy(
-          -asset.currentAmount.decimals
-        ),
-        BALANCE_MIN_DECIMALS,
-        BALANCE_MAX_DECIMALS
-      );
-      const requiredAmount = numberToString(
-        new BigNumber(asset.requiredAmount.amount).shiftedBy(
-          -asset.requiredAmount.decimals
-        ),
-        BALANCE_MIN_DECIMALS,
-        BALANCE_MAX_DECIMALS
-      );
-      let reason = '';
-      if (asset.reason === 'FEE') {
-        reason = i18n.t(' for network fee');
-      }
-      if (asset.reason === 'INPUT_ASSET') {
-        reason = i18n.t(' for swap');
-      }
-      if (asset.reason === 'FEE_AND_INPUT_ASSET') {
-        reason = i18n.t(' for input and network fee');
-      }
-      const warningMessage = i18n.t({
-        id: `Needs ≈ {requiredAmount} {symbol}{reason}, but you have {currentAmount} {symbol} in your {blockchain} wallet.`,
-        values: {
-          requiredAmount,
-          symbol,
-          reason,
-          currentAmount,
-          blockchain: getBlockchainShortNameFor(
-            asset.asset.blockchain,
-            blockchains
-          ),
-        },
-      });
-      return warningMessage;
-    });
 }
 
 export function isNetworkStatusInWarningState(

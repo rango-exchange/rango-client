@@ -1,10 +1,11 @@
-import type { QuoteError, QuoteWarning, SelectedQuote } from '../../types';
+import type { QuoteSdkWarning, SelectedQuote } from '../../types';
 import type { TokenData } from '../TokenList/TokenList.types';
+import type { AnySdkError } from '@rango-dev/sdk';
 import type { SwapResultAsset } from 'rango-sdk';
 
 export interface PropTypes {
-  quoteError: QuoteError | null;
-  quoteWarning: QuoteWarning | null;
+  quoteError: AnySdkError | null;
+  quoteWarning: QuoteSdkWarning | null;
   fromToken: TokenData;
   toToken: TokenData;
   quote: SelectedQuote | null;
@@ -17,9 +18,9 @@ export type Tokens = {
 };
 
 export type SlippageColorParams = {
-  error: { quoteError: QuoteError | null; slippageError: string | null };
+  error: { quoteError: AnySdkError | null; slippageError: string | null };
   warning: {
-    quoteWarning: QuoteWarning | null;
+    quoteWarning: QuoteSdkWarning | null;
     slippageWarning: string | null;
   };
   isDarkTheme: boolean;
