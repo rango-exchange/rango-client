@@ -6,12 +6,13 @@ import type {
   WalletInfoWithExtra,
 } from '../types';
 import type { WalletType } from '@hub3js/core';
+import type { Namespace } from '@hub3js/namespaces';
 import type { Network } from '@rango-dev/internal-blockchains';
 import type {
   ExtendedWalletInfo,
   ProviderContext,
 } from '@rango-dev/wallets-react';
-import type { BlockchainMeta, Token, TransactionType } from 'rango-sdk';
+import type { BlockchainMeta, Token } from 'rango-sdk';
 
 import {
   getBlockChainNameFromId,
@@ -26,6 +27,7 @@ import {
 } from '@rango-dev/ui';
 import BigNumber from 'bignumber.js';
 import { isAddress as isEvmAddress } from 'ethers';
+import { TransactionType } from 'rango-sdk';
 
 import { ZERO } from '../constants/numbers';
 import {
@@ -34,7 +36,10 @@ import {
   USD_VALUE_MAX_DECIMALS,
   USD_VALUE_MIN_DECIMALS,
 } from '../constants/routing';
-import { EXCLUDED_WALLETS } from '../constants/wallets';
+import {
+  EXCLUDED_WALLETS,
+  HYPERLIQUID_SELECTED_WALLET_KEY,
+} from '../constants/wallets';
 
 import { isBlockchainTypeInCategory, removeDuplicateFrom } from './common';
 import { numberToString } from './numbers';
@@ -540,4 +545,38 @@ export function checkIsWalletPartiallyConnected(
       (namespace) => !walletState.namespaces?.get(namespace.value)?.connected
     )
   );
+}
+
+export function getNamespaceOfBlockchain(
+  blockchain: string,
+  blockchainsMeta: BlockchainMeta[]
+): Namespace | null {
+  if (blockchain === HYPERLIQUID_SELECTED_WALLET_KEY) {
+    return 'EVM';
+  }
+  const meta = blockchainsMeta.find(({ name }) => name === blockchain);
+  switch (meta?.type) {
+    case TransactionType.EVM:
+    case TransactionType.HYPERLIQUID:
+      return 'EVM';
+    case TransactionType.TRANSFER:
+      return 'UTXO';
+    case TransactionType.SOLANA:
+      return 'Solana';
+    case TransactionType.TRON:
+      return 'Tron';
+    case TransactionType.STARKNET:
+      return 'Starknet';
+    case TransactionType.TON:
+      return 'Ton';
+    case TransactionType.SUI:
+      return 'Sui';
+    case TransactionType.XRPL:
+      return 'XRPL';
+    case TransactionType.STELLAR:
+      return 'Stellar';
+    case TransactionType.COSMOS:
+    case undefined:
+      return null;
+  }
 }

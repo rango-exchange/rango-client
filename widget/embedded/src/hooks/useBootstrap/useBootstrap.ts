@@ -8,6 +8,7 @@ import {
   unsubscribeRefuelQuoteStore,
   unsubscribeSwapQuoteStore,
 } from '../../store/quote';
+import { loadSwapHistory } from '../../store/swapHistory';
 import { tabManager } from '../../store/ui';
 import { useForceAutoConnect } from '../useForceAutoConnect';
 import { useSubscribeToWidgetEvents } from '../useSubscribeToWidgetEvents';
@@ -26,6 +27,7 @@ export function useBootstrap() {
 
   useEffect(() => {
     tabManager.init();
+    void loadSwapHistory();
 
     if (!useNotificationStore.persist.hasHydrated()) {
       void useNotificationStore.persist.rehydrate();

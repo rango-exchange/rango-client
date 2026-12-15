@@ -16,8 +16,12 @@ import type {
   WidgetVariant,
 } from './types';
 import type { WalletType } from '@hub3js/core';
-import type { PendingSwapWithQueueID } from '@rango-dev/queue-manager-rango-preset';
-import type { ExecutionEvents, RouteEvent, StepEvent } from '@rango-dev/sdk';
+import type {
+  ExecutionEvents,
+  HistoryItem,
+  RouteEvent,
+  StepEvent,
+} from '@rango-dev/sdk';
 import type {
   EventHandler as HandleWalletsUpdate,
   ProviderInterface,
@@ -25,7 +29,6 @@ import type {
   WalletInfo,
   WalletState,
 } from '@rango-dev/wallets-react';
-import type { PendingSwap, PendingSwapStep } from 'rango-types';
 
 import { Networks, readAccountAddress } from '@rango-dev/internal-blockchains';
 import {
@@ -33,7 +36,6 @@ import {
   Events as WalletEvents,
   WalletEventTypes,
 } from '@rango-dev/wallets-react';
-import { PendingSwapNetworkStatus } from 'rango-types';
 
 import {
   isOnDerivationPath,
@@ -91,6 +93,7 @@ export type {
   StepEvent,
   StepEventData,
   ExecutionEvents,
+  HistoryItem,
   HandleWalletsUpdate,
   ConnectedWallet,
   Tokens,
@@ -133,13 +136,7 @@ export {
 };
 
 // Internal type exports for Rango
-export type {
-  WalletState,
-  WalletInfo,
-  PendingSwap,
-  PendingSwapWithQueueID,
-  PendingSwapStep,
-};
+export type { WalletState, WalletInfo };
 
 // Internal function and enum exports for Rango
-export { readAccountAddress, Networks, WalletEvents, PendingSwapNetworkStatus };
+export { readAccountAddress, Networks, WalletEvents };

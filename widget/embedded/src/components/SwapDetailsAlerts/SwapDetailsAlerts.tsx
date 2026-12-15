@@ -4,7 +4,10 @@ import { i18n } from '@lingui/core';
 import { Alert, IconButton, LinkIcon } from '@rango-dev/ui';
 import React, { Fragment } from 'react';
 
-import { isNetworkStatusInWarningState } from '../../utils/swap';
+import {
+  getStepExplorerUrlsOf,
+  getStepStatusOf,
+} from '../../utils/historyItemSteps';
 
 import { FailedAlert } from './SwapDetailsAlerts.Failed';
 import { Alerts } from './SwapDetailsAlerts.styles';
@@ -14,29 +17,25 @@ export function SwapDetailsAlerts(props: SwapAlertsProps) {
   const {
     switchNetworkIsAvailable,
     handleSwitchNetworkClick,
-    showNetworkModal,
+    blockReason,
     setNetworkModal,
     message,
-    step,
-    hasAlreadyProceededToSign,
+    item,
+    index,
   } = props;
 
-  const hasWarning = isNetworkStatusInWarningState(step);
-  const waitingForApproval =
-    step.status === 'waitingForApproval' && !hasWarning;
-  const inProgress = step.status === 'running' && !hasWarning;
-  const waitingProgress =
-    (inProgress && !hasAlreadyProceededToSign) ||
-    (waitingForApproval && !step.explorerUrl?.length);
+  const status = getStepStatusOf(item, index);
+  const explorerUrls = getStepExplorerUrlsOf(item, index);
+  const inProgress = status === 'running';
+  const waitingProgress = inProgress && !!message.shortMessage;
 
   return (
     <Alerts>
-      {step.explorerUrl?.map((explorerUrl, index, urls) => {
-        const key = index + explorerUrl.url;
-        const lastUrl = index === urls.length - 1;
-        const loading =
-          ((lastUrl && inProgress) || waitingForApproval) && !waitingProgress;
-        const error = lastUrl && step.status === 'failed';
+      {explorerUrls.map((explorerUrl, urlIndex, urls) => {
+        const key = urlIndex + explorerUrl.url;
+        const lastUrl = urlIndex === urls.length - 1;
+        const loading = lastUrl && inProgress;
+        const error = lastUrl && status === 'failed';
 
         return (
           <Fragment key={key}>
@@ -74,17 +73,17 @@ export function SwapDetailsAlerts(props: SwapAlertsProps) {
           title={message.shortMessage}
         />
       )}
-      {step.status !== 'failed' && hasWarning && (
+      {status === 'blocked' && !!message.shortMessage && (
         <WarningAlert
           switchNetworkIsAvailable={switchNetworkIsAvailable}
           handleSwitchNetworkClick={handleSwitchNetworkClick}
-          showNetworkModal={showNetworkModal}
+          blockReason={blockReason}
           setNetworkModal={setNetworkModal}
           message={message}
         />
       )}
 
-      {step.status === 'failed' && <FailedAlert message={message} />}
+      {status === 'failed' && <FailedAlert message={message} />}
     </Alerts>
   );
 }
