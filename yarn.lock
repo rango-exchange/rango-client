@@ -2535,7 +2535,7 @@
     rango-types "^0.6.0"
     zustand "^4.5.2"
 
-"@hub3js/evm@1.0.1", "@hub3js/evm@^0.8.1-next.1", "@hub3js/evm@^1.0.1":
+"@hub3js/evm@^0.8.1-next.1", "@hub3js/evm@^1.0.1":
   version "1.0.1"
   resolved "https://registry.yarnpkg.com/@hub3js/evm/-/evm-1.0.1.tgz#51757b3290570a90bb12f980c2287681aab8726d"
   integrity sha512-+SWtrsbHBlXr6UbtfwtRhBJ41+xCtNqhjfBjILq2h9RPw3EituV8x6tND7SOwygTSEOkiGoE0qWP8M9wSO5QZA==
