@@ -1,3 +1,11 @@
+# [0.66.0](https://github.com/rango-exchange/rango-client/compare/provider-phantom@0.65.0...provider-phantom@0.66.0) (2026-12-16)
+
+
+### Features
+
+* adopt the viem-based hub3 evm namespace ([4912a96](https://github.com/rango-exchange/rango-client/commit/4912a964416cda49be60309cc6be4e89ffb774c0))
+* **provider-phantom:** support hyperevm, robinhood, bnb and arc chains ([f32fc20](https://github.com/rango-exchange/rango-client/commit/f32fc2023bb88482a8a20a6d4287220ac7530acc))
+* **wallets:** convert connect errors to hub3 error types ([8a68d54](https://github.com/rango-exchange/rango-client/commit/8a68d549e5e568dc197195690ad24febaae5be63))
 # [0.65.0](https://github.com/rango-exchange/rango-client/compare/provider-phantom@0.64.2...provider-phantom@0.65.0) (2026-10-17)
 
 

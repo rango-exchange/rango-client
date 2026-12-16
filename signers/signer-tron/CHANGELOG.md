@@ -1,3 +1,4 @@
+# [0.45.0](https://github.com/rango-exchange/rango-client/compare/signer-tron@0.44.0...signer-tron@0.45.0) (2026-12-16)
 # [0.44.0](https://github.com/rango-exchange/rango-client/compare/signer-tron@0.43.0...signer-tron@0.44.0) (2026-10-17)
 
 

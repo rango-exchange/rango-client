@@ -1,3 +1,4 @@
+# [0.52.0](https://github.com/rango-exchange/rango-client/compare/signer-solana@0.51.0...signer-solana@0.52.0) (2026-12-16)
 # [0.51.0](https://github.com/rango-exchange/rango-client/compare/signer-solana@0.50.0...signer-solana@0.51.0) (2026-10-17)
 
 

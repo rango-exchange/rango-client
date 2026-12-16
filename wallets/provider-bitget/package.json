@@ -1,6 +1,6 @@
 {
   "name": "@rango-dev/provider-bitget",
-  "version": "0.62.2-next.4",
+  "version": "0.63.0",
   "license": "MIT",
   "type": "module",
   "source": "./src/mod.ts",
@@ -22,8 +22,8 @@
     "lint": "eslint \"**/*.{ts,tsx}\""
   },
   "dependencies": {
-    "@rango-dev/internal-blockchains": "^0.3.1-next.5",
-    "@rango-dev/signer-tron": "^0.44.1-next.1",
+    "@rango-dev/internal-blockchains": "^0.4.0",
+    "@rango-dev/signer-tron": "^0.45.0",
     "bitcoinjs-lib": "^6.1.8",
     "rango-types": "^0.7.0"
   },

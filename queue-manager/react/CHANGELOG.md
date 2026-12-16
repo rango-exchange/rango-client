@@ -1,3 +1,9 @@
+# [0.37.0](https://github.com/rango-exchange/rango-client/compare/queue-manager-react@0.36.0...queue-manager-react@0.37.0) (2026-12-16)
+
+
+### Bug Fixes
+
+* enable auto-connect by default; only the active tab reacts to wallet changes ([234bb07](https://github.com/rango-exchange/rango-client/commit/234bb076903a5e1f656a59b6f29d5a9b83b0991b))
 # [0.36.0](https://github.com/rango-exchange/rango-client/compare/queue-manager-react@0.35.0...queue-manager-react@0.36.0) (2026-10-17)
 # [0.35.0](https://github.com/rango-exchange/rango-client/compare/queue-manager-react@0.34.0...queue-manager-react@0.35.0) (2026-09-16)
 

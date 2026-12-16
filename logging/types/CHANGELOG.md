@@ -1,3 +1,9 @@
+# [0.15.0](https://github.com/rango-exchange/rango-client/compare/logging-types@0.14.0...logging-types@0.15.0) (2026-12-16)
+
+
+### Features
+
+* **wallets-react:** log plain and unexpected connection failures ([4eea19d](https://github.com/rango-exchange/rango-client/commit/4eea19d1c4cfde8f140b54a7ab7691e4c9af2ef5))
 # [0.14.0](https://github.com/rango-exchange/rango-client/compare/logging-types@0.13.0...logging-types@0.14.0) (2026-10-17)
 # [0.13.0](https://github.com/rango-exchange/rango-client/compare/logging-types@0.12.0...logging-types@0.13.0) (2026-09-16)
 

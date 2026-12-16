@@ -1,3 +1,4 @@
+# [0.48.0](https://github.com/rango-exchange/rango-client/compare/signer-evm@0.47.1...signer-evm@0.48.0) (2026-12-16)
 ## [0.47.1](https://github.com/rango-exchange/rango-client/compare/signer-evm@0.47.0...signer-evm@0.47.1) (2026-11-01)
 
 
