@@ -1,3 +1,9 @@
+# [0.18.0](https://github.com/rango-exchange/rango-client/compare/logging-sentry@0.17.0...logging-sentry@0.18.0) (2026-12-16)
+
+
+### Features
+
+* **wallets-react:** log plain and unexpected connection failures ([4eea19d](https://github.com/rango-exchange/rango-client/commit/4eea19d1c4cfde8f140b54a7ab7691e4c9af2ef5))
 # [0.17.0](https://github.com/rango-exchange/rango-client/compare/logging-sentry@0.16.0...logging-sentry@0.17.0) (2026-10-17)
 # [0.16.0](https://github.com/rango-exchange/rango-client/compare/logging-sentry@0.15.0...logging-sentry@0.16.0) (2026-09-16)
 

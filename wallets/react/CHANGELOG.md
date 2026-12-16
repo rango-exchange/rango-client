@@ -1,3 +1,20 @@
+# [0.51.0](https://github.com/rango-exchange/rango-client/compare/wallets-react@0.50.1...wallets-react@0.51.0) (2026-12-16)
+
+
+### Bug Fixes
+
+* enable auto-connect by default; only the active tab reacts to wallet changes ([234bb07](https://github.com/rango-exchange/rango-client/commit/234bb076903a5e1f656a59b6f29d5a9b83b0991b))
+* **wallets-react:** await namespace disconnects in hub adapter ([80267ec](https://github.com/rango-exchange/rango-client/commit/80267ecff0870aea72065058bdff5960e52d8b89))
+* **wallets-react:** make disconnectAll work when destructured from useWallets ([fa7cfbd](https://github.com/rango-exchange/rango-client/commit/fa7cfbd9cdf74c2c8651802412b6139ee81d753b))
+* **wallets-react:** skip autoconnect when provider is not installed ([9d15f94](https://github.com/rango-exchange/rango-client/commit/9d15f9421aff8146723a679c902096ca42fe82ed))
+
+
+### Features
+
+* adopt the viem-based hub3 evm namespace ([4912a96](https://github.com/rango-exchange/rango-client/commit/4912a964416cda49be60309cc6be4e89ffb774c0))
+* remove legacy provider-ledger in favor of provider-ledger-wallet ([ea1177b](https://github.com/rango-exchange/rango-client/commit/ea1177b32bb7d4b9badfc3e6641783f3699fd07b))
+* **wallets-react:** log plain and unexpected connection failures ([4eea19d](https://github.com/rango-exchange/rango-client/commit/4eea19d1c4cfde8f140b54a7ab7691e4c9af2ef5))
+* **wallets:** convert connect errors to hub3 error types ([8a68d54](https://github.com/rango-exchange/rango-client/commit/8a68d549e5e568dc197195690ad24febaae5be63))
 ## [0.50.1](https://github.com/rango-exchange/rango-client/compare/wallets-react@0.50.0...wallets-react@0.50.1) (2026-11-01)
 # [0.50.0](https://github.com/rango-exchange/rango-client/compare/wallets-react@0.49.1...wallets-react@0.50.0) (2026-10-17)
 

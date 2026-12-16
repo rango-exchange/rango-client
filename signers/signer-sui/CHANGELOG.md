@@ -1,3 +1,4 @@
+# [0.14.0](https://github.com/rango-exchange/rango-client/compare/signer-sui@0.13.0...signer-sui@0.14.0) (2026-12-16)
 # [0.13.0](https://github.com/rango-exchange/rango-client/compare/signer-sui@0.12.0...signer-sui@0.13.0) (2026-10-17)
 
 

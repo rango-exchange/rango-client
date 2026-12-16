@@ -1,6 +1,6 @@
 {
   "name": "@rango-dev/provider-binance",
-  "version": "0.8.2-next.4",
+  "version": "0.9.0",
   "license": "MIT",
   "type": "module",
   "source": "./src/mod.ts",
@@ -22,7 +22,7 @@
     "lint": "eslint \"**/*.{ts,tsx}\""
   },
   "dependencies": {
-    "@rango-dev/internal-blockchains": "^0.3.1-next.5",
+    "@rango-dev/internal-blockchains": "^0.4.0",
     "rango-types": "^0.7.0"
   },
   "devDependencies": {

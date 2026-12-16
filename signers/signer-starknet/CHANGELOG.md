@@ -1,3 +1,4 @@
+# [0.46.0](https://github.com/rango-exchange/rango-client/compare/signer-starknet@0.45.0...signer-starknet@0.46.0) (2026-12-16)
 # [0.45.0](https://github.com/rango-exchange/rango-client/compare/signer-starknet@0.44.0...signer-starknet@0.45.0) (2026-10-17)
 
 

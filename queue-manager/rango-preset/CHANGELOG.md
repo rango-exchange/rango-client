@@ -1,3 +1,16 @@
+# [0.67.0](https://github.com/rango-exchange/rango-client/compare/queue-manager-rango-preset@0.66.1...queue-manager-rango-preset@0.67.0) (2026-12-16)
+
+
+### Bug Fixes
+
+* enable auto-connect by default; only the active tab reacts to wallet changes ([234bb07](https://github.com/rango-exchange/rango-client/commit/234bb076903a5e1f656a59b6f29d5a9b83b0991b))
+
+
+### Features
+
+* adopt the viem-based hub3 evm namespace ([4912a96](https://github.com/rango-exchange/rango-client/commit/4912a964416cda49be60309cc6be4e89ffb774c0))
+* **wallets:** convert connect errors to hub3 error types ([8a68d54](https://github.com/rango-exchange/rango-client/commit/8a68d549e5e568dc197195690ad24febaae5be63))
+* **widget:** send credentials with sdk requests when appMode is next ([8ac689a](https://github.com/rango-exchange/rango-client/commit/8ac689a9c659acce508335ff1084e31684d0d4b4))
 ## [0.66.1](https://github.com/rango-exchange/rango-client/compare/queue-manager-rango-preset@0.66.0...queue-manager-rango-preset@0.66.1) (2026-11-01)
 # [0.66.0](https://github.com/rango-exchange/rango-client/compare/queue-manager-rango-preset@0.65.1...queue-manager-rango-preset@0.66.0) (2026-10-17)
 

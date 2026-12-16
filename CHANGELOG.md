@@ -1,3 +1,33 @@
+# 0.65.0 (2026-12-16)
+_includes `@rango-dev/widget-embedded@0.66.0`_
+
+
+
+### Bug Fixes
+
+* enable auto-connect by default; only the active tab reacts to wallet changes ([234bb07](https://github.com/rango-exchange/rango-client/commit/234bb076903a5e1f656a59b6f29d5a9b83b0991b))
+* **playground:** show item titles instead of ids in multi-select chips ([879a390](https://github.com/rango-exchange/rango-client/commit/879a390cbfe5baa76cca1151be542af367135db6))
+* **provider-ledger-wallet:** await ledger disconnect before resolving ([6c3f0a5](https://github.com/rango-exchange/rango-client/commit/6c3f0a55374a8d79455bc67c0d08737121a1c6e3))
+* **provider-ledger-wallet:** read allowance and receipts through ledger ([df65d4a](https://github.com/rango-exchange/rango-client/commit/df65d4ae1a7db1a59a0337e72ebd9d8cf916ccd4))
+* **provider-ledger-wallet:** unwrap json-rpc responses from ledger provider ([feb8caa](https://github.com/rango-exchange/rango-client/commit/feb8caa5bf2e1ec47a7ea11572aaab95cf7ab16d))
+* **wallets-react:** await namespace disconnects in hub adapter ([80267ec](https://github.com/rango-exchange/rango-client/commit/80267ecff0870aea72065058bdff5960e52d8b89))
+* **wallets-react:** make disconnectAll work when destructured from useWallets ([fa7cfbd](https://github.com/rango-exchange/rango-client/commit/fa7cfbd9cdf74c2c8651802412b6139ee81d753b))
+* **wallets-react:** skip autoconnect when provider is not installed ([9d15f94](https://github.com/rango-exchange/rango-client/commit/9d15f9421aff8146723a679c902096ca42fe82ed))
+* **widget-app:** ignore unsafe fields in url config ([134a9c0](https://github.com/rango-exchange/rango-client/commit/134a9c0fcf47b7d20c3e2f104e255b9f34773917))
+* **widget-app:** reject non-object url config ([a113da5](https://github.com/rango-exchange/rango-client/commit/a113da595a5b9b90b499f15a6f46a5126fe88aa1))
+
+
+### Features
+
+* add solana to ledger wallet ([89ae5a1](https://github.com/rango-exchange/rango-client/commit/89ae5a15427a4087fa466f40b17a6e0267c18f0d))
+* adopt the viem-based hub3 evm namespace ([4912a96](https://github.com/rango-exchange/rango-client/commit/4912a964416cda49be60309cc6be4e89ffb774c0))
+* migrate varial(formerly freighter) wallet ([fba8349](https://github.com/rango-exchange/rango-client/commit/fba83491ca12fc9767e9c7bf658d01ac483229ce))
+* **provider-phantom:** support hyperevm, robinhood, bnb and arc chains ([f32fc20](https://github.com/rango-exchange/rango-client/commit/f32fc2023bb88482a8a20a6d4287220ac7530acc))
+* remove legacy provider-ledger in favor of provider-ledger-wallet ([ea1177b](https://github.com/rango-exchange/rango-client/commit/ea1177b32bb7d4b9badfc3e6641783f3699fd07b))
+* **wallets-react:** log plain and unexpected connection failures ([4eea19d](https://github.com/rango-exchange/rango-client/commit/4eea19d1c4cfde8f140b54a7ab7691e4c9af2ef5))
+* **wallets:** convert connect errors to hub3 error types ([8a68d54](https://github.com/rango-exchange/rango-client/commit/8a68d549e5e568dc197195690ad24febaae5be63))
+* **wallets:** support hyperliquid on okx, binance, ledger wallet and taho, and hyperevm on okx ([d89660b](https://github.com/rango-exchange/rango-client/commit/d89660bdd5a0a6ba2fb208ecd3fe4d6f4d5db874))
+* **widget:** send credentials with sdk requests when appMode is next ([8ac689a](https://github.com/rango-exchange/rango-client/commit/8ac689a9c659acce508335ff1084e31684d0d4b4))
 ## 0.64.1 (2026-11-01)
 _includes `@rango-dev/widget-embedded@0.65.1`_
 
