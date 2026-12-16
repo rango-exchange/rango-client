@@ -5,10 +5,12 @@ import React, { useRef } from 'react';
 import { Route, Routes, useSearchParams } from 'react-router-dom';
 
 import {
+  RPC_URLS,
   TON_CONNECT_MANIFEST_URL,
   TREZOR_MANIFEST,
   WC_PROJECT_ID,
 } from './constants';
+import { isConfigObject, removeUnsafeConfigKeys } from './utils';
 
 export function App() {
   const [searchParams] = useSearchParams();
@@ -20,12 +22,16 @@ export function App() {
   if (!configRef.current) {
     if (!!configParam) {
       try {
-        config = JSON.parse(configParam, (_, value) => {
+        const parsedConfig: unknown = JSON.parse(configParam, (_, value) => {
           if (typeof value === 'string' && value[0] === '$') {
             return value.replace('$', '#');
           }
           return value;
         });
+        if (!isConfigObject(parsedConfig)) {
+          throw new Error('Widget config should be an object.');
+        }
+        config = removeUnsafeConfigKeys(parsedConfig);
       } catch (error) {
         console.error('Widget config param is invalid!', error);
       }
@@ -41,6 +47,11 @@ export function App() {
         walletConnectProjectId: WC_PROJECT_ID,
         trezorManifest: TREZOR_MANIFEST,
         tonConnect: { manifestUrl: TON_CONNECT_MANIFEST_URL },
+        ledgerWallet: {
+          dAppIdentifier: process.env.REACT_APP_LEDGER_WALLET_IDENTIFIER || '',
+          apiKey: process.env.REACT_APP_LEDGER_WALLET_API_KEY || '',
+        },
+        rpcUrls: RPC_URLS,
       };
     }
     if (!!config) {

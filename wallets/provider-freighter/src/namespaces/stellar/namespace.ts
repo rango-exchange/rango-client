@@ -1,12 +1,17 @@
 import type { StellarActions } from '@hub3js/stellar';
 
-import { ActionBuilder, NamespaceBuilder } from '@hub3js/core';
+import {
+  ActionBuilder,
+  getErrorMessage,
+  Hub3Error,
+  NamespaceBuilder,
+} from '@hub3js/core';
 import * as commonBuilders from '@hub3js/std/builders';
 import { standardizeAndThrowError } from '@hub3js/std/operators';
 import { builders, utils } from '@hub3js/stellar';
-import * as freighterApi from '@stellar/freighter-api';
+import * as varialApi from '@stellar/varial-sdk';
 
-import { WALLET_ID } from '../../constants.js';
+import { VARIAL_DECLINED_ERROR_CODE, WALLET_ID } from '../../constants.js';
 
 import { changeAccountSubscriberBuilder } from './hooks.js';
 
@@ -16,13 +21,30 @@ const [changeAccountSubscriber, changeAccountCleanup] =
 const connect = builders
   .connect()
   .action(async function () {
-    const result = await freighterApi.requestAccess();
+    try {
+      const result = await varialApi.requestAccess();
 
-    if (result.error) {
-      throw result.error;
+      if (result.error) {
+        throw result.error;
+      }
+
+      return [utils.formatAddressToCAIP(result.address)];
+    } catch (error) {
+      const isDeclined =
+        typeof error === 'object' &&
+        error !== null &&
+        'code' in error &&
+        error.code === VARIAL_DECLINED_ERROR_CODE;
+
+      if (isDeclined) {
+        throw new Hub3Error(
+          'PROVIDER_USER_REJECTED_REQUEST',
+          getErrorMessage(error),
+          { cause: error }
+        );
+      }
+      throw error;
     }
-
-    return [utils.formatAddressToCAIP(result.address)];
   })
   .before(changeAccountSubscriber)
   .or(changeAccountCleanup)
@@ -33,7 +55,7 @@ const canEagerConnect = new ActionBuilder<StellarActions, 'canEagerConnect'>(
   'canEagerConnect'
 )
   .action(async function () {
-    const result = await freighterApi.getAddress();
+    const result = await varialApi.getAddress();
     return !!result.address;
   })
   .build();

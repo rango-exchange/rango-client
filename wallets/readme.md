@@ -35,9 +35,14 @@ After adding the dependencies, you can use them. Using all supported wallets (`p
 
 ```js
 import { Provider } from '@rango-dev/wallets-react';
-import { allProviders } from '@rango-dev/provider-all';
+import { allProviders, toNamespacesRPCUrls } from '@rango-dev/provider-all';
 
-const providers = allProviders().map((build) => build());
+// Optional. Wallets without an RPC of their own (Ledger, Trezor) read each EVM
+// chain through these urls, keyed by chain id. No url is built in.
+const rpcURLs = toNamespacesRPCUrls({
+  evm: { 1: ['https://your-ethereum-rpc'], 56: ['https://your-bsc-rpc'] },
+});
+const providers = allProviders().map((build) => build(rpcURLs));
 
 export function App() {
   const blockchains = [...] // An array of blockchains
@@ -56,8 +61,16 @@ or some specific wallets:
 import { Provider } from '@rango-dev/wallets-react';
 import { buildProvider as metamask } from '@rango-dev/provider-metamask';
 import { buildProvider as phantom } from '@rango-dev/provider-phantom';
+import { mainnet } from 'viem/chains';
 
-const providers = [metamask(), phantom()];
+// RPC endpoints per namespace, shared by every provider. They're optional:
+// wallets with their own RPC (e.g. MetaMask) don't need them, while wallets
+// without one (Ledger, Trezor) read from them and reject reads on chains
+// without urls.
+const rpcURLs = {
+  evm: [{ chain: mainnet, rpcUrls: ['https://your-ethereum-rpc'] }],
+};
+const providers = [metamask(rpcURLs), phantom()];
 
 export function App() {
   const blockchains = [...] // An array of blockchains
@@ -138,9 +151,7 @@ For better user experience, wallet provider tries to connect to a wallet only wh
 | [Brave](provider-brave/readme.md)                   | ✅  | ❌   | ✅     | ❌  | ❌   | ❌  | ❌       | ❌      |
 | [CoinBase](provider-coinbase/readme.md)             | ✅  | ❌   | ✅     | ❌  | ❌   | ❌  | ❌       | ❌      |
 | [Enkrypt](provider-enkrypt/readme.md)               | ✅  | 🚧   | 🚧     | ❌  | ❌   | ❌  | ❌       | ❌      |
-| [Exodus](provider-exodus/readme.md)                 | ⚠️  | 🚧   | ✅     | ❌  | ❌   | ❌  | ❌       | ❌      |
-| [Ledger](provider-ledger/readme.md)                 | ⚠️  | ❌   | ✅     | ❌  | ❌   | ❌  | ❌       | ❌      |
-| [Ledger Wallet](provider-ledger-wallet/readme.md)   | ⚠️  | ❌   | ❌     | ❌  | ❌   | ❌  | ❌       | ❌      |
+| [Ledger Wallet](provider-ledger-wallet/readme.md)   | ⚠️  | ❌   | ✅     | ❌  | ❌   | ❌  | ❌       | ❌      |
 | [MathWallet](provider-math-wallet/readme.md)        | ✅  | 🚧   | ✅     | ❌  | ❌   | ❌  | ❌       | ❌      |
 | [MetaMask](provider-metamask/readme.md)             | ✅  | ❌   | ✅     | ❌  | ❌   | ❌  | ❌       | ❌      |
 | [Phantom](provider-phantom/readme.md)               | ⚠️  | ❌   | ✅     | ❌  | ❌   | ❌  | ❌       | ❌      |
@@ -161,7 +172,7 @@ For better user experience, wallet provider tries to connect to a wallet only wh
 | [GemWallet](provider-gemwallet/readme.md)           | ❌  | ❌   | ❌     | ❌  | ❌   | ✅  | ❌       | ❌      |
 | [Vultisig](provider-vultisig/readme.md)             | ❌  | ⚠️   | ❌     | ❌  | ❌   | ❌  | ❌       | ❌      |
 | [TonConnect](provider-tonconnect/readme.md)         | ❌  | ❌   | ❌     | ✅  | ❌   | ❌  | ❌       | ❌      |
-| [Freighter](provider-freighter/readme.md)           | ❌  | ❌   | ❌     | ❌  | ❌   | ❌  | ❌       | ✅      |
+| [Varial](provider-freighter/readme.md)              | ❌  | ❌   | ❌     | ❌  | ❌   | ❌  | ❌       | ✅      |
 | [Trezor](provider-trezor/readme.md)                 | ⚠️  | ❌   | ❌     | ❌  | ❌   | ❌  | ❌       | ❌      |
 | [Safe](provider-safe/readme.md)                     | ✅  | ❌   | ❌     | ❌  | ❌   | ❌  | ❌       | ❌      |
 | [Noir Wallet](provider-noir-wallet/readme.md)       | ❌  | ⚠️   | ❌     | ❌  | ❌   | ❌  | ❌       | ❌      |
@@ -177,9 +188,7 @@ For better user experience, wallet provider tries to connect to a wallet only wh
 | Braavos       | ✅             | ❌             | ✅           | Injected                  | ✅            |
 | CoinBase      | ⚠️             | ✅             | ✅           | Injected                  | ❌            |
 | Enkrypt       | ✅             | ✅             | ✅           | Injected                  | ✅            |
-| Exodus        | ❌             | ✅             | ⚠️           | Injected                  | ❌            |
-| Ledger        | ✅             | ❌             | ❌           | Transport                 | ✅            |
-| Ledger Wallet | ✅             | ✅             | ✅           | Ledger Wallet             | ✅            |
+| Ledger Wallet | ✅             | ✅             | ⚠️           | Ledger Wallet             | ✅            |
 | MathWallet    | ❌             | ❌             | ⚠️           | Injected                  | ❌            |
 | MetaMask      | ✅             | ✅             | ✅           | Injected                  | ✅            |
 | OKX           | ⚠️             | ✅             | ⚠️           | Wallet Standard, Injected | ✅            |
@@ -200,7 +209,7 @@ For better user experience, wallet provider tries to connect to a wallet only wh
 | GemWallet     | ✅             | ❌             | ⚠️           | Injected                  | ❌            |
 | Vultisig      | ❌             | ❌             | ✅           | Injected                  | ❌            |
 | TonConnect    | ❌             | ❌             | ✅           | TonConnect                | ❌            |
-| Freighter     | ✅             | ❌             | ✅           | Injected                  | ✅            |
+| Varial        | ✅             | ❌             | ✅           | Injected                  | ✅            |
 | Trezor        | ❌             | ❌             | ❌           | Transport                 | ✅            |
 | Safe          | ⚠️             | ⚠️             | ✅           | Safe App                  | ✅            |
 | Noir Wallet   | ✅             | ❌             | ✅           | Injected                  | ❌            |

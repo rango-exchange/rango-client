@@ -20,9 +20,7 @@ import {
   isEvmNamespace,
 } from '@hub3js/evm';
 import { getChainIdFromCaip2ChainId } from '@hub3js/std/utils';
-
-import getSigners from './signer.js';
-import { getInstanceOrThrow } from './utils.js';
+import { CAIP_HYPERLIQUID_CHAIN_ID } from '@rango-dev/internal-blockchains';
 
 export const WALLET_ID = 'binance';
 export const EVM_SUPPORTED_CHAINS = [
@@ -42,6 +40,7 @@ export const EVM_SUPPORTED_CHAINS = [
   CAIP_BSC_CHAIN_ID,
   CAIP_SCROLL_CHAIN_ID,
   CAIP_AVAX_CHAIN_ID,
+  CAIP_HYPERLIQUID_CHAIN_ID,
 ];
 
 export const metadata: ProviderMetadata = {
@@ -72,10 +71,6 @@ export const metadata: ProviderMetadata = {
           },
         ],
       },
-    },
-    {
-      name: 'signers',
-      value: { getSigners: async () => getSigners(getInstanceOrThrow()) },
     },
   ],
 };

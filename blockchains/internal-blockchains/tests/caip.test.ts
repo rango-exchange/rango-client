@@ -126,10 +126,18 @@ describe('convertBlockchainMetaToCaip', () => {
       expect(caip?.startsWith(`${CAIP_EVM_NAMESPACE}:`)).toBe(true);
     });
 
-    it('returns null without a chainId, rather than a bare namespace', () => {
-      expect(
-        convertBlockchainMetaToCaip(meta(TransactionType.HYPERLIQUID, null))
-      ).toBeNull();
+    /*
+     * Fixed, so it can't drift from the `CAIP_HYPERLIQUID_CHAIN_ID` providers list to
+     * opt into Hyperliquid.
+     */
+    it('returns the fixed id whatever chainId meta reports', () => {
+      for (const chainId of [null, '1337', '0x539']) {
+        expect(
+          convertBlockchainMetaToCaip(
+            meta(TransactionType.HYPERLIQUID, chainId)
+          )
+        ).toBe(CAIP_CHAINS.HYPERLIQUID);
+      }
     });
   });
 

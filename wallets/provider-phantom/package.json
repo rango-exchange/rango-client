@@ -1,6 +1,6 @@
 {
   "name": "@rango-dev/provider-phantom",
-  "version": "0.65.0",
+  "version": "0.65.1-next.7",
   "license": "MIT",
   "type": "module",
   "source": "./src/mod.ts",
@@ -24,27 +24,27 @@
   "dependencies": {
     "@bitcoinerlab/secp256k1": "^1.2.0",
     "@mysten/wallet-standard": "^0.13.26",
-    "@rango-dev/internal-blockchains": "^0.3.0",
-    "@rango-dev/signer-solana": "^0.51.0",
-    "bitcoinjs-lib": "^6.1.7",
+    "@rango-dev/internal-blockchains": "^0.3.1-next.5",
+    "@rango-dev/signer-solana": "^0.51.1-next.1",
+    "bitcoinjs-lib": "^6.1.8",
     "caip": "^1.1.1",
-    "rango-types": "^0.6.0"
+    "rango-types": "^0.7.0"
   },
   "devDependencies": {
-    "@hub3js/bip122": "^0.3.0",
-    "@hub3js/core": "^0.63.0",
-    "@hub3js/evm": "^0.6.0",
-    "@hub3js/namespaces": "^0.7.0",
-    "@hub3js/solana": "^0.6.0",
-    "@hub3js/std": "^0.5.0"
+    "@hub3js/bip122": "^0.4.0",
+    "@hub3js/core": "^0.64.0",
+    "@hub3js/evm": "^1.0.1",
+    "@hub3js/namespaces": "0.8.1-next.1",
+    "@hub3js/solana": "^0.7.0",
+    "@hub3js/std": "^0.6.0"
   },
   "peerDependencies": {
-    "@hub3js/bip122": "^0.3.0",
-    "@hub3js/core": "^0.63.0",
-    "@hub3js/evm": "^0.6.0",
-    "@hub3js/namespaces": "^0.7.0",
-    "@hub3js/solana": "^0.6.0",
-    "@hub3js/std": "^0.5.0"
+    "@hub3js/bip122": "^0.4.0",
+    "@hub3js/core": "^0.64.0",
+    "@hub3js/evm": "^1.0.1",
+    "@hub3js/namespaces": "0.8.1-next.1",
+    "@hub3js/solana": "^0.7.0",
+    "@hub3js/std": "^0.6.0"
   },
   "publishConfig": {
     "access": "public"

@@ -1,7 +1,6 @@
 import type { PropTypes } from './WidgetProvider.types';
 import type { PropsWithChildren } from 'react';
 
-import { setEvmSignerConfig } from '@rango-dev/signer-evm';
 import { setSolanaSignerConfig } from '@rango-dev/signer-solana';
 import React, { useEffect, useMemo } from 'react';
 
@@ -45,20 +44,15 @@ export function WidgetProvider(props: PropsWithChildren<PropTypes>) {
     initConfig({
       API_KEY: config?.apiKey || getApiKeyFromEnvOrThrow(),
       BASE_URL: config?.apiUrl || DEFAULT_BASE_URL,
+      APP_MODE: config?.__UNSTABLE_OR_INTERNAL__?.appMode,
     });
-  }, [config.apiKey, config.apiUrl]);
+  }, [config.apiKey, config.apiUrl, config.__UNSTABLE_OR_INTERNAL__?.appMode]);
 
   useEffect(() => {
     if (props.config?.signers?.customSolanaRPC) {
       setSolanaSignerConfig('customRPC', props.config.signers.customSolanaRPC);
     }
   }, [props.config?.signers?.customSolanaRPC]);
-
-  useEffect(() => {
-    if (props.config?.signers?.customEthereumRPC) {
-      setEvmSignerConfig('customRPC', props.config.signers.customEthereumRPC);
-    }
-  }, [props.config?.signers?.customEthereumRPC]);
 
   return (
     <WidgetWallets

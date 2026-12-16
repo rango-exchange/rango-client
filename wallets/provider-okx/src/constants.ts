@@ -4,6 +4,7 @@ import {
   CAIP_BITCOIN_CHAIN_ID,
   isChainSupported as isBip122ChainSupported,
 } from '@hub3js/bip122';
+import { EIP1193_USER_REJECTED_REQUEST } from '@hub3js/core';
 import {
   CAIP_ARBITRUM_CHAIN_ID,
   CAIP_AVAX_CHAIN_ID,
@@ -14,6 +15,7 @@ import {
   CAIP_FANTOM_CHAIN_ID,
   CAIP_GNOSIS_CHAIN_ID,
   CAIP_HARMONY_CHAIN_ID,
+  CAIP_HYPEREVM_CHAIN_ID,
   CAIP_MOONBEAM_CHAIN_ID,
   CAIP_MOONRIVER_CHAIN_ID,
   CAIP_OPTIMISM_CHAIN_ID,
@@ -25,6 +27,7 @@ import { getChainIdFromCaip2ChainId } from '@hub3js/std/utils';
 import { isSuiNamespace } from '@hub3js/sui';
 import { isTronNamespace } from '@hub3js/tron';
 import { isTvmNamespace } from '@hub3js/tvm';
+import { CAIP_HYPERLIQUID_CHAIN_ID } from '@rango-dev/internal-blockchains';
 
 import getSigners from './signer.js';
 import { getInstanceOrThrow } from './utils.js';
@@ -36,7 +39,7 @@ export const TON_CONNECT_USER_REJECTED_CODE = 300;
 
 export const TRON_OK_REQUEST_CODE = 200;
 // EIP-1193 user-rejected-request code returned by `tron_requestAccounts`.
-export const TRON_USER_REJECTION_CODE = 4001;
+export const TRON_USER_REJECTION_CODE = EIP1193_USER_REJECTED_REQUEST;
 
 export const WALLET_NAME_IN_WALLET_STANDARD = 'OKX Wallet';
 
@@ -54,6 +57,8 @@ export const EVM_SUPPORTED_CHAINS = [
   CAIP_MOONRIVER_CHAIN_ID,
   CAIP_HARMONY_CHAIN_ID,
   CAIP_AVAX_CHAIN_ID,
+  CAIP_HYPEREVM_CHAIN_ID,
+  CAIP_HYPERLIQUID_CHAIN_ID,
 ];
 
 export const metadata: ProviderMetadata = {

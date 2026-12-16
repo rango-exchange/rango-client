@@ -1,6 +1,6 @@
 {
   "name": "@rango-dev/provider-freighter",
-  "version": "0.6.0",
+  "version": "0.6.1-next.4",
   "license": "MIT",
   "type": "module",
   "source": "./src/mod.ts",
@@ -22,19 +22,21 @@
     "lint": "eslint \"**/*.{ts,tsx}\""
   },
   "dependencies": {
-    "@stellar/freighter-api": "^6.0.1",
     "@stellar/stellar-sdk": "^15.0.1",
-    "rango-types": "^0.6.0"
+    "@stellar/varial-sdk": "^7.0.0",
+    "rango-types": "^0.7.0"
   },
   "devDependencies": {
-    "@hub3js/core": "^0.63.0",
-    "@hub3js/std": "^0.5.0",
-    "@hub3js/stellar": "^0.5.0"
+    "@hub3js/core": "^0.64.0",
+    "@hub3js/namespaces": "0.8.1-next.1",
+    "@hub3js/std": "^0.6.0",
+    "@hub3js/stellar": "^0.6.0"
   },
   "peerDependencies": {
-    "@hub3js/core": "^0.63.0",
-    "@hub3js/std": "^0.5.0",
-    "@hub3js/stellar": "^0.5.0"
+    "@hub3js/core": "^0.64.0",
+    "@hub3js/namespaces": "0.8.1-next.1",
+    "@hub3js/std": "^0.6.0",
+    "@hub3js/stellar": "^0.6.0"
   },
   "publishConfig": {
     "access": "public"

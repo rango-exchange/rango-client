@@ -15,6 +15,7 @@ import {
 } from '../events.js';
 
 import { HUB_LAST_CONNECTED_WALLETS } from './constants.js';
+import { reportConnectionFailure } from './errors.js';
 import { runSequentiallyWithoutFailure } from './helpers.js';
 import { LastConnectedWalletsFromStorage } from './lastConnectedWallets.js';
 import {
@@ -117,6 +118,11 @@ async function eagerConnect(
           });
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
         } catch (e: any) {
+          reportConnectionFailure(e, {
+            walletType: type,
+            namespace: info.namespace,
+            origin: 'auto',
+          });
           emitter?.emit(WalletEventChannel, {
             type: WalletEventTypes.WALLET_CONNECT_FAILED,
             payload: eventPayload,
@@ -253,6 +259,15 @@ export async function autoConnect(deps: {
 
       if (!lastConnectedNamespaces.length || !wallet) {
         walletsToRemoveFromPersistence.push(providerName);
+        return;
+      }
+
+      /*
+       * The wallet may not be injected yet when the page loads. Skip it instead of
+       * trying (and failing) to connect, and keep it in storage for the next load.
+       */
+      const [getWalletState] = wallet.state();
+      if (!getWalletState().installed) {
         return;
       }
 

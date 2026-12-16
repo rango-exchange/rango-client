@@ -7,7 +7,7 @@ import type {
 import type { Provider as HubProvider } from '@hub3js/core';
 import type { EvmBlockchainMeta } from 'rango-types';
 
-import { NamespaceBuilder, ProviderBuilder } from '@hub3js/core';
+import { Hub3Error, NamespaceBuilder, ProviderBuilder } from '@hub3js/core';
 import { garbageWalletMetaData } from '@hub3js/core/test-utils';
 import { act, renderHook } from '@testing-library/react-hooks/dom';
 import { TransactionType } from 'rango-types';
@@ -282,7 +282,7 @@ describe('manual connect', () => {
 
   test('emits nothing for namespaces cancelled after a rejection', async () => {
     const { events, emitter } = createRecordingEmitter();
-    const rejection = Object.assign(new Error('User rejected'), { code: 4001 });
+    const rejection = new Hub3Error('PROVIDER_USER_REJECTED_REQUEST');
     const wallet = buildWallet('manual-cancelled', {
       evm: { connect: rejectWith(rejection) },
       solana: {},
@@ -342,11 +342,18 @@ describe('disconnect', () => {
     });
     events.length = 0;
 
+    let disconnectSettled = false;
+    let disconnectPromise: Promise<void> = Promise.resolve();
     await act(async () => {
-      await result.current.disconnect('disconnect-wallet');
+      disconnectPromise = result.current
+        .disconnect('disconnect-wallet')
+        .then(() => {
+          disconnectSettled = true;
+        });
     });
 
     // Both events fire before the pending EVM disconnect settles.
+    expect(disconnectSettled).toBe(false);
     expect(events).toEqual([
       {
         type: WalletEventTypes.WALLET_DISCONNECTED,
@@ -360,8 +367,11 @@ describe('disconnect', () => {
 
     await act(async () => {
       finishEvmDisconnect();
+      await disconnectPromise;
     });
 
+    // `disconnect` only resolves once every namespace has disconnected.
+    expect(disconnectSettled).toBe(true);
     expect(events).toHaveLength(2);
   });
 });
@@ -391,7 +401,6 @@ describe('auto-connect', () => {
     renderWallets({
       providers: [buildWallet(walletId, namespaces)],
       allBlockChains,
-      autoConnect: true,
       emitter,
     });
 
@@ -510,7 +519,7 @@ describe('detection', () => {
   test('skips wallets that always report themselves installed', () => {
     const { events, emitter } = createRecordingEmitter();
     renderWallets({
-      providers: [buildWallet('ledger'), buildWallet('detected-regular')],
+      providers: [buildWallet('trezor'), buildWallet('detected-regular')],
       allBlockChains,
       emitter,
     });

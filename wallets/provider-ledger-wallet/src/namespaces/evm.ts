@@ -1,8 +1,15 @@
 import type { Context } from '@hub3js/core';
-import type { Chain, ChainId, EvmActions } from '@hub3js/evm';
+import type { Chain, ChainId, EvmActions, EvmRpcUrls } from '@hub3js/evm';
 
 import { NamespaceBuilder } from '@hub3js/core';
-import { actions, builders, utils } from '@hub3js/evm';
+import {
+  actions,
+  builders,
+  utils,
+  viemPublicAdapter,
+  viemWalletAdapter,
+} from '@hub3js/evm';
+import { disconnect as disconnectAction } from '@hub3js/std/actions';
 import * as commonBuilders from '@hub3js/std/builders';
 import { standardizeAndThrowError } from '@hub3js/std/operators';
 
@@ -63,8 +70,12 @@ const disconnect = commonBuilders
    * Tell the Ledger provider to clear its cached account/chain (see
    * `LedgerEIP1193Provider.disconnect`) so a later reconnect starts clean.
    * It must never make our own disconnect flow fail, hence the guard.
+   *
+   * This lives in the action rather than a `before` hook because hub3 doesn't
+   * await `before` hooks. Awaiting it here makes callers wait for Ledger's
+   * session reset to finish before, e.g., connecting another namespace.
    */
-  .before(async () => {
+  .action(async (context: Context<EvmActions>) => {
     try {
       /*
        * hub3 types `disconnect` as `() => void`, but the Ledger provider's
@@ -75,6 +86,8 @@ const disconnect = commonBuilders
     } catch (error) {
       console.error('[ledger-wallet] provider.disconnect failed', error);
     }
+
+    disconnectAction(context);
   })
   .after(changeAccountCleanup)
   .build();
@@ -96,24 +109,60 @@ const getChainId = builders
   .action(actions.getChainId(getProvider))
   .build();
 
+// One `eth_call` through the Ledger provider (unwrapped by `getProvider`).
 const getAllowance = builders
   .getAllowance()
   .action(actions.getAllowance(getProvider))
   .build();
 
-const getTransactionReceipt = builders
-  .getTransactionReceipt()
-  .action(actions.getTransactionReceipt(getProvider))
-  .build();
+/*
+ * Reads served by the Ledger provider; every other read uses our RPC.
+ * Ledger forwards eth_blockNumber, eth_getBalance, eth_getCode,
+ * eth_estimateGas and eth_call, plus eth_getTransactionReceipt, which the
+ * dApp config Ledger serves for our `dAppIdentifier` enables. Everything else
+ * is rejected with 4200, so `waitForTransactionReceipt` (needs
+ * eth_getTransactionByHash / eth_getBlockByNumber) stays on our RPC.
+ * Responses are unwrapped by `getProvider`, see `ledgerProvider.ts`.
+ */
+const LEDGER_PUBLIC_ACTIONS: ReadonlyArray<keyof EvmActions> = [
+  'getBalance',
+  'getBlockNumber',
+  'getCode',
+  'getBytecode',
+  'estimateGas',
+  'estimateContractGas',
+  'call',
+  'readContract',
+  'simulateContract',
+  'getTransactionReceipt',
+];
 
-const evm = new NamespaceBuilder<EvmActions>('EVM', WALLET_ID)
-  .action(connect)
-  .action(disconnect)
-  .action(canEagerConnect)
-  .action(canSwitchNetwork)
-  .action(getChainId)
-  .action(getAllowance)
-  .action(getTransactionReceipt)
-  .build();
+const buildEvm = (rpcUrls?: EvmRpcUrls) => {
+  const publicActions = viemPublicAdapter(rpcUrls);
+  const publicActionNames = new Set(publicActions.map(([name]) => name));
 
-export { evm };
+  return (
+    new NamespaceBuilder<EvmActions>('EVM', WALLET_ID)
+      // Every public action from our RPC, for the reads Ledger doesn't serve.
+      .action(publicActions)
+      /*
+       * Wallet actions, and the reads Ledger serves, come from the wallet (on
+       * the chain it's on). Its other reads are left to the actions above.
+       */
+      .action(
+        viemWalletAdapter(getProvider).filter(
+          ([name]) =>
+            !publicActionNames.has(name) || LEDGER_PUBLIC_ACTIONS.includes(name)
+        )
+      )
+      .action(connect)
+      .action(disconnect)
+      .action(canEagerConnect)
+      .action(canSwitchNetwork)
+      .action(getChainId)
+      .action(getAllowance)
+      .build()
+  );
+};
+
+export { buildEvm };

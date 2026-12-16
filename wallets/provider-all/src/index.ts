@@ -1,4 +1,5 @@
 import type { Provider } from '@hub3js/core';
+import type { NamespacesRPCUrls } from '@hub3js/namespaces';
 
 import { buildProvider as binance } from '@rango-dev/provider-binance';
 import { buildProvider as bitget } from '@rango-dev/provider-bitget';
@@ -8,10 +9,8 @@ import { buildProvider as coin98 } from '@rango-dev/provider-coin98';
 import { buildProvider as coinbase } from '@rango-dev/provider-coinbase';
 import { buildProvider as defaultInjected } from '@rango-dev/provider-default';
 import { buildProvider as enkrypt } from '@rango-dev/provider-enkrypt';
-import { buildProvider as exodus } from '@rango-dev/provider-exodus';
 import { buildProvider as freighter } from '@rango-dev/provider-freighter';
 import { buildProvider as gemwallet } from '@rango-dev/provider-gemwallet';
-import { buildProvider as ledger } from '@rango-dev/provider-ledger';
 import { buildProvider as ledgerWallet } from '@rango-dev/provider-ledger-wallet';
 import { buildProvider as mathwallet } from '@rango-dev/provider-math-wallet';
 import { buildProvider as metamask } from '@rango-dev/provider-metamask';
@@ -37,10 +36,14 @@ import { buildProvider as walletconnect2 } from '@rango-dev/provider-walletconne
 import { buildProvider as xverse } from '@rango-dev/provider-xverse';
 
 export { WalletTypes } from './walletTypes.js';
+export { toNamespacesRPCUrls } from './rpcUrls.js';
+export type { RpcUrlsConfig } from './rpcUrls.js';
 
 // Providers register different namespaces, so the list is typed loosely instead of `Provider<unknown>`.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const allProviders = (): (() => Provider<any>)[] => {
+type BuildProvider = (rpcURLs?: NamespacesRPCUrls) => Provider<any>;
+
+export const allProviders = (): BuildProvider[] => {
   return [
     safe,
     defaultInjected,
@@ -60,14 +63,12 @@ export const allProviders = (): (() => Provider<any>)[] => {
     coin98,
     coinbase,
     freighter,
-    exodus,
     mathwallet,
     okx,
     tokenPocket,
     tomo,
     taho,
     braavos,
-    ledger,
     ledgerWallet,
     rabby,
     trezor,

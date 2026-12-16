@@ -61,6 +61,7 @@ export enum SwapActionTypes {
   CHECK_TRON_APPROVE_TRANSACTION_STATUS = 'CHECK_TRON_APPROVE_TRANSACTION_STATUS',
 
   EXECUTE_TRANSACTION = 'EXECUTE_TRANSACTION',
+  EXECUTE_EVM_TRANSACTION = 'EXECUTE_EVM_TRANSACTION',
   EXECUTE_XRPL_TRANSACTION = 'EXECUTE_XRPL_TRANSACTION',
   EXECUTE_STELLAR_TRANSACTION = 'EXECUTE_STELLAR_TRANSACTION',
   EXECUTE_HYPERLIQUID_TRANSACTION = 'EXECUTE_HYPERLIQUID_TRANSACTION',
@@ -112,6 +113,11 @@ export type LastConnectedWallet = {
 };
 
 export interface UseQueueManagerParams {
+  /**
+   * Whether this tab runs the queue. Wallet changes in other tabs are ignored, and swaps waiting
+   * for a wallet or network are checked again when the tab becomes active.
+   */
+  isActive: boolean;
   lastConnectedWallet: LastConnectedWallet | null;
   disconnectedWallet: WalletType | undefined;
   clearDisconnectedWallet: () => void;

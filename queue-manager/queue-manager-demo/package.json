@@ -16,18 +16,18 @@
   },
   "devDependencies": {
     "process": "^0.11.10",
-    "rango-sdk": "^0.6.0"
+    "rango-sdk": "^0.7.0"
   },
   "dependencies": {
-    "@rango-dev/internal-blockchains": "^0.3.0",
-    "@rango-dev/provider-all": "^0.67.1",
-    "@rango-dev/queue-manager-rango-preset": "^0.66.1",
-    "@rango-dev/queue-manager-react": "^0.36.0",
-    "@rango-dev/wallets-react": "^0.50.1",
+    "@rango-dev/internal-blockchains": "^0.3.1-next.5",
+    "@rango-dev/provider-all": "^0.67.2-next.10",
+    "@rango-dev/queue-manager-rango-preset": "^0.66.2-next.12",
+    "@rango-dev/queue-manager-react": "^0.36.1-next.1",
+    "@rango-dev/wallets-react": "^0.50.2-next.11",
     "bignumber.js": "^9.1.1",
     "crypto-browserify": "^3.12.1",
     "ethers": "^6.13.2",
-    "rango-sdk-basic": "^0.6.0",
-    "rango-types": "^0.6.0"
+    "rango-sdk-basic": "^0.7.0",
+    "rango-types": "^0.7.0"
   }
 }

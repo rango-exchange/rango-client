@@ -10,7 +10,7 @@ import type { Provider, WalletType } from '@hub3js/core';
 import type { Event } from '@hub3js/core/store';
 import type { Accounts, AccountsWithActiveChain } from '@hub3js/std/types';
 
-import { utils } from '@hub3js/evm';
+import { Hub3Error } from '@hub3js/core';
 import {
   getSupportedChainsFromNamespace,
   getSupportedChainsFromProvider,
@@ -24,17 +24,16 @@ import {
   WalletEventChannel,
   WalletEventTypes,
 } from '../events.js';
-import { withErrorLoggingApi } from '../helpers.js';
 import { Events } from '../legacy/mod.js';
 
 import { autoConnect } from './autoConnect.js';
 import { HUB_LAST_CONNECTED_WALLETS } from './constants.js';
+import { reportConnectionFailure } from './errors.js';
 import { createQueue, fromAccountIdToLegacyAddressFormat } from './helpers.js';
 import { LastConnectedWalletsFromStorage } from './lastConnectedWallets.js';
 import { useAutoConnect } from './useAutoConnect.js';
 import { useHubRefs } from './useHubRefs.js';
 import {
-  findProviderByType,
   isEvmNamespace,
   isSolanaNamespace,
   isUtxoNamespace,
@@ -74,8 +73,9 @@ export function useHubAdapter(params: UseAdapterParams): ProviderContext {
   };
 
   const queueTask = createQueue({
+    // Once the user rejects one of a wallet's namespaces, or the wallet is locked, its remaining queued namespaces are abandoned.
     onError: (error, actions) => {
-      if (utils.isUserRejectionError(error)) {
+      if (error instanceof Hub3Error && error.type !== 'PROVIDER_UNEXPECTED') {
         actions.removeCurrentKeyFromQueue();
       }
     },
@@ -124,7 +124,6 @@ export function useHubAdapter(params: UseAdapterParams): ProviderContext {
   }, [params.allBlockChains, params.configs?.walletOptions]);
 
   useAutoConnect({
-    autoConnect: params.autoConnect,
     allBlockChains: params.allBlockChains,
     autoConnectHandler: () => {
       void autoConnect({
@@ -259,6 +258,14 @@ export function useHubAdapter(params: UseAdapterParams): ProviderContext {
 
           const connectNamespaceProcess = async () =>
             connectNamespacePromise()
+              .catch((error: unknown) => {
+                reportConnectionFailure(error, {
+                  walletType: type,
+                  namespace: namespaceInput.namespace,
+                  origin: 'manual',
+                });
+                throw error;
+              })
               .then<ConnectResult>(transformHubResultToLegacyResult)
               .then((connectResult) => {
                 return {
@@ -358,34 +365,45 @@ export function useHubAdapter(params: UseAdapterParams): ProviderContext {
         );
       }
 
-      wallet.getAll().forEach((namespace) => {
-        const namespaceShouldBeDisconnected =
-          !namespaces || namespaces.includes(namespace.namespaceId);
-        const namespaceIsConnected = namespace.state()[0]().connected;
-        if (namespaceShouldBeDisconnected && namespaceIsConnected) {
+      /*
+       * Wait for every namespace to finish disconnecting, so callers (e.g.
+       * single-namespace wallets switching namespace) don't start a new
+       * connect while the previous disconnect is still in flight.
+       */
+      const disconnectPromises = Array.from(wallet.getAll().values())
+        .filter((namespace) => {
+          const namespaceShouldBeDisconnected =
+            !namespaces || namespaces.includes(namespace.namespaceId);
+          const namespaceIsConnected = namespace.state()[0]().connected;
+          return namespaceShouldBeDisconnected && namespaceIsConnected;
+        })
+        .map(async (namespace) => {
           dataRef.current.emitter?.emit(WalletEventChannel, {
             type: WalletEventTypes.WALLET_DISCONNECTED,
             payload: { walletName: type, namespace: namespace.namespaceId },
           });
           return namespace.disconnect();
-        }
-      });
+        });
 
-      if (params.autoConnect) {
-        if (namespaces) {
-          lastConnectedWalletsFromStorage.removeNamespacesFromWallet(
-            type,
-            namespaces
-          );
-        } else {
-          lastConnectedWalletsFromStorage.removeWallets([type]);
-        }
+      /*
+       * `allSettled` keeps a failing namespace from rejecting the whole call
+       * or skipping the storage cleanup below.
+       */
+      await Promise.allSettled(disconnectPromises);
+
+      if (namespaces) {
+        lastConnectedWalletsFromStorage.removeNamespacesFromWallet(
+          type,
+          namespaces
+        );
+      } else {
+        lastConnectedWalletsFromStorage.removeWallets([type]);
       }
     },
     async disconnectAll() {
       const disconnectPromises: Promise<void>[] = Array.from(
         getHub().getAll().values()
-      ).map(async (provider) => this.disconnect(provider.id));
+      ).map(async (provider) => api.disconnect(provider.id));
 
       return await Promise.allSettled(disconnectPromises);
     },
@@ -553,7 +571,12 @@ export function useHubAdapter(params: UseAdapterParams): ProviderContext {
       );
     },
     hubProvider(type) {
-      const provider = findProviderByType(params.providers, type);
+      /*
+       * Return the instance registered in the hub, which holds the store. A
+       * provider list can be rebuilt with the same ids, and the hub keeps the
+       * instances it registered first, so a rebuilt one would have no store.
+       */
+      const provider = getHub().get(type);
 
       if (!provider) {
         throw new Error(
@@ -565,5 +588,5 @@ export function useHubAdapter(params: UseAdapterParams): ProviderContext {
     },
   };
 
-  return withErrorLoggingApi(api);
+  return api;
 }

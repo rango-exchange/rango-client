@@ -6,10 +6,8 @@ import { WALLET_ID as COIN98 } from '@rango-dev/provider-coin98';
 import { WALLET_ID as COINBASE } from '@rango-dev/provider-coinbase';
 import { WALLET_ID as DEFAULT } from '@rango-dev/provider-default';
 import { WALLET_ID as ENKRYPT } from '@rango-dev/provider-enkrypt';
-import { WALLET_ID as EXODUS } from '@rango-dev/provider-exodus';
 import { WALLET_ID as FREIGHTER } from '@rango-dev/provider-freighter';
 import { WALLET_ID as GEMWALLET } from '@rango-dev/provider-gemwallet';
-import { WALLET_ID as LEDGER } from '@rango-dev/provider-ledger';
 import { WALLET_ID as LEDGER_WALLET } from '@rango-dev/provider-ledger-wallet';
 import { WALLET_ID as MATH } from '@rango-dev/provider-math-wallet';
 import { WALLET_ID as META_MASK } from '@rango-dev/provider-metamask';
@@ -52,11 +50,9 @@ export const WalletTypes = {
   BRAVE,
   BRAAVOS,
   MATH,
-  EXODUS,
   OKX,
   ENKRYPT,
   TAHO,
-  LEDGER,
   LEDGER_WALLET,
   RABBY,
   TOMO,

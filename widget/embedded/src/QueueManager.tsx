@@ -36,6 +36,7 @@ function QueueManager(props: PropsWithChildren<{ apiKey?: string }>) {
     return makeQueueDefinition({
       API_KEY: props.apiKey || getConfig('API_KEY'),
       BASE_URL: getConfig('BASE_URL'),
+      APP_MODE: getConfig('APP_MODE') || undefined,
       emitter: {
         emit: eventEmitter.emit,
       },
@@ -112,7 +113,10 @@ function QueueManager(props: PropsWithChildren<{ apiKey?: string }>) {
       queuesDefs={[swapQueueDef]}
       context={context}
       onPersistedDataLoaded={(manager) => {
-        checkWaitingForNetworkChange(manager);
+        // Other tabs only show swaps; the active one checks them, also when a tab becomes active (`useQueueManager`).
+        if (useUiStore.getState().isActiveTab) {
+          checkWaitingForNetworkChange(manager);
+        }
       }}
       isPaused={!isActiveTab}>
       {props.children}

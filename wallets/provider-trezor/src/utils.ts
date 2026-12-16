@@ -1,9 +1,11 @@
 import type { TrezorConnect } from '@trezor/connect-web';
 
-import { getEthereumRpcUrl } from '@rango-dev/signer-evm';
-import { JsonRpcProvider } from 'ethers';
+import { Hub3Error } from '@hub3js/core';
 
-import { ETHEREUM_CHAIN_ID } from './constants.js';
+import {
+  ETHEREUM_CHAIN_ID,
+  TREZOR_USER_CANCELLATION_CODES,
+} from './constants.js';
 import { getDerivationPath } from './state.js';
 
 type DeviceAccounts = {
@@ -12,21 +14,16 @@ type DeviceAccounts = {
   derivationPath: string;
 };
 
-/**
- * Trezor EVM is Ethereum-only today and has no injected provider, so a single
- * JSON-RPC provider over the Ethereum endpoint serves both the signer (nonce +
- * broadcast) and the read-only namespace actions (allowance, receipt).
- *
- * NOTE: If Trezor EVM support ever expands beyond Ethereum, this must select
- * the RPC per chain instead of the single Ethereum endpoint.
- */
-let evmRpcProvider: { url: string; provider: JsonRpcProvider } | undefined;
-export function getEvmRpcProvider(): JsonRpcProvider {
-  const url = getEthereumRpcUrl();
-  if (evmRpcProvider?.url !== url) {
-    evmRpcProvider = { url, provider: new JsonRpcProvider(url) };
-  }
-  return evmRpcProvider.provider;
+// Trezor resolves a failed connect call instead of throwing; its `code`, not its `error` text, says whether the user cancelled.
+export function throwTrezorConnectionError(payload: {
+  error: string;
+  code?: string;
+}): never {
+  const type =
+    payload.code && TREZOR_USER_CANCELLATION_CODES.includes(payload.code)
+      ? 'PROVIDER_USER_REJECTED_REQUEST'
+      : 'PROVIDER_UNEXPECTED';
+  throw new Hub3Error(type, payload.error, { cause: payload });
 }
 
 export const trezorErrorMessages: { [statusCode: string]: string } = {
@@ -55,7 +52,7 @@ export async function getEthereumAccounts(): Promise<DeviceAccounts> {
   });
 
   if (!result.success) {
-    throw new Error(result.payload.error);
+    throwTrezorConnectionError(result.payload);
   }
 
   return {
