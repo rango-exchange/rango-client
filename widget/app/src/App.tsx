@@ -12,6 +12,10 @@ import {
 } from './constants';
 import { isConfigObject, removeUnsafeConfigKeys } from './utils';
 
+const ledgerWalletDappIdentifier =
+  process.env.REACT_APP_LEDGER_WALLET_IDENTIFIER || '';
+const ledgerWalletApiKey = process.env.REACT_APP_LEDGER_WALLET_API_KEY || '';
+
 export function App() {
   const [searchParams] = useSearchParams();
   const configRef = useRef<WidgetConfig>();
@@ -47,10 +51,14 @@ export function App() {
         walletConnectProjectId: WC_PROJECT_ID,
         trezorManifest: TREZOR_MANIFEST,
         tonConnect: { manifestUrl: TON_CONNECT_MANIFEST_URL },
-        ledgerWallet: {
-          dAppIdentifier: process.env.REACT_APP_LEDGER_WALLET_IDENTIFIER || '',
-          apiKey: process.env.REACT_APP_LEDGER_WALLET_API_KEY || '',
-        },
+        ...(ledgerWalletDappIdentifier && ledgerWalletApiKey
+          ? {
+              ledgerWallet: {
+                dAppIdentifier: ledgerWalletDappIdentifier,
+                apiKey: ledgerWalletApiKey,
+              },
+            }
+          : {}),
         rpcUrls: RPC_URLS,
       };
     }
