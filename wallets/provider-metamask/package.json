@@ -30,7 +30,7 @@
   "devDependencies": {
     "@hub3js/core": "^0.64.0",
     "@hub3js/evm": "^1.0.1",
-    "@hub3js/namespaces": "0.8.1-next.1",
+    "@hub3js/namespaces": "0.8.1-next.5",
     "@hub3js/solana": "^0.7.0",
     "@hub3js/std": "^0.6.0",
     "@solana/wallet-standard-features": "^1.3.0",
@@ -40,7 +40,7 @@
   "peerDependencies": {
     "@hub3js/core": "^0.64.0",
     "@hub3js/evm": "^1.0.1",
-    "@hub3js/namespaces": "0.8.1-next.1",
+    "@hub3js/namespaces": "0.8.1-next.5",
     "@hub3js/solana": "^0.7.0",
     "@hub3js/std": "^0.6.0"
   },
