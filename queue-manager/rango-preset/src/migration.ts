@@ -111,9 +111,7 @@ async function migration(): Promise<boolean> {
   // Getting an instance from persistor, so we can directly put our data inside it.
   const persistor = new IndexedDBPersistor();
 
-  const promises = convertedSwaps.map(async (queue) =>
-    persistor.add(queue.id, queue)
-  );
+  const promises = convertedSwaps.map(async (queue) => persistor.add(queue));
   await Promise.all(promises);
 
   // Mark as the data has been successfully migrated.

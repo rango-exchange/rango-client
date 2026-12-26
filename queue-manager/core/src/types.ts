@@ -22,7 +22,7 @@ export type QueueType = Queue;
 /** Where `Manager` stores its queues. Supplied by the host. */
 export interface Persistor {
   /** Stores a new queue. If the id already exists, keeps the existing record. */
-  add(id: string, data: PersistedQueue): Promise<void>;
+  add(data: PersistedQueue): Promise<void>;
   /**
    * Merges `data` into the record. Does nothing if the id is missing.
    * Must not reject.

@@ -263,7 +263,7 @@ class Manager {
        * Persist initial queue
        * Note: we need to first insert the queue, and then it can be updated by internal events.
        */
-      await this.persistor.add(queue_id, {
+      await this.persistor.add({
         id: queue_id,
         createdAt,
         name: createdQueue.name,

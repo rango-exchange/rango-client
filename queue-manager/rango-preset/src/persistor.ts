@@ -20,9 +20,9 @@ export class IndexedDBPersistor implements Persistor {
   private db: Promise<IDBPDatabase<Database>> | undefined;
 
   // Inserts the queue, unless a record with the same id already exists.
-  async add(id: string, data: PersistedQueue): Promise<void> {
+  async add(data: PersistedQueue): Promise<void> {
     const db = await this.getDB();
-    const queueRecord = await db.get(OBJECT_STORE_NAME, id);
+    const queueRecord = await db.get(OBJECT_STORE_NAME, data.id);
     if (!queueRecord) {
       await db.add(OBJECT_STORE_NAME, data);
     }
