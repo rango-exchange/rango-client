@@ -30,15 +30,19 @@ export class IndexedDBPersistor implements Persistor {
 
   // Merges into an existing record; does nothing if the record is missing.
   async update(id: string, data: Partial<PersistedQueue>): Promise<void> {
-    const db = await this.getDB();
-    const currentRecord = await db.get(OBJECT_STORE_NAME, id);
-    if (!currentRecord) {
-      return;
+    try {
+      const db = await this.getDB();
+      const currentRecord = await db.get(OBJECT_STORE_NAME, id);
+      if (!currentRecord) {
+        return;
+      }
+      await db.put(OBJECT_STORE_NAME, {
+        ...currentRecord,
+        ...data,
+      });
+    } catch (e) {
+      console.error("Couldn't persist the queue update.", e);
     }
-    await db.put(OBJECT_STORE_NAME, {
-      ...currentRecord,
-      ...data,
-    });
   }
 
   async delete(id: string): Promise<void> {
