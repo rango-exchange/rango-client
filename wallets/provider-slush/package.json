@@ -23,7 +23,7 @@
   },
   "dependencies": {
     "@mysten/sui": "^1.21.2",
-    "@mysten/wallet-standard": "^0.13.26",
+    "@mysten/wallet-standard": "^0.23.0",
     "@rango-dev/signer-sui": "^0.14.0",
     "rango-types": "^0.7.0"
   },
