@@ -263,15 +263,23 @@ class Manager {
        * Persist initial queue
        * Note: we need to first insert the queue, and then it can be updated by internal events.
        */
-      await this.persistor.add({
-        id: queue_id,
-        createdAt,
-        name: createdQueue.name,
-        status: createdQueue.status,
-        tasks: list.tasks,
-        state: list.state,
-        storage: list.getStorage(),
-      });
+      try {
+        await this.persistor.add({
+          id: queue_id,
+          createdAt,
+          name: createdQueue.name,
+          status: createdQueue.status,
+          tasks: list.tasks,
+          state: list.state,
+          storage: list.getStorage(),
+        });
+      } catch (e) {
+        if (this.get(queue_id)?.list === list) {
+          this.queues.delete(queue_id);
+          this.events.onDeleteQueue(queue_id);
+        }
+        throw e;
+      }
 
       // adding initial tasks
       def.run.forEach((action) => {
