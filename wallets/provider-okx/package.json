@@ -27,7 +27,7 @@
     "@rango-dev/signer-sui": "^0.14.0",
     "@rango-dev/signer-ton": "^0.32.0",
     "@rango-dev/signer-tron": "^0.45.0",
-    "@ton/core": "^0.59.0",
+    "@ton/core": "^0.63.0",
     "rango-types": "^0.7.0"
   },
   "devDependencies": {

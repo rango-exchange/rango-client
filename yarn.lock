@@ -7177,12 +7177,10 @@
     "@babel/runtime" "^7.12.5"
     react-error-boundary "^3.1.0"
 
-"@ton/core@^0.59.0":
-  version "0.59.0"
-  resolved "https://registry.yarnpkg.com/@ton/core/-/core-0.59.0.tgz#58da9fcaa58e5a0c705b63baf1e86cab6e196689"
-  integrity sha512-LSIkGst7BoY7fMWshejzcH0UJnoW21JGlRrW0ch+6A7Xb/7EuekxgdKym7fHxcry6OIf6FoeFg97lJ960N/Ghg==
-  dependencies:
-    symbol.inspect "1.0.1"
+"@ton/core@^0.63.0":
+  version "0.63.1"
+  resolved "https://registry.yarnpkg.com/@ton/core/-/core-0.63.1.tgz#eb7e9f96860e290cc9fea7b90df2cf0c3cc95629"
+  integrity sha512-hDWMjlKzc18W2E4OeV3hUP8ohRJNHPD4Wd1+AQJj8zshZyCRT0usrvnExgbNUTo/vntDqCGMzgYWbXxyaA+L4g==
 
 "@ton/crypto-primitives@2.1.0":
   version "2.1.0"
@@ -16479,11 +16477,6 @@ svgo@^3.0.2:
     csso "^5.0.5"
     picocolors "^1.0.0"
     sax "^1.5.0"
-
-symbol.inspect@1.0.1:
-  version "1.0.1"
-  resolved "https://registry.yarnpkg.com/symbol.inspect/-/symbol.inspect-1.0.1.tgz#e13125b8038c4996eb0dfa1567332ad4dcd0763f"
-  integrity sha512-YQSL4duoHmLhsTD1Pw8RW6TZ5MaTX5rXJnqacJottr2P2LZBF/Yvrc3ku4NUpMOm8aM0KOCqM+UAkMA5HWQCzQ==
 
 tailwindcss@^4.1.17:
   version "4.3.2"
