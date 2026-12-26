@@ -1,6 +1,5 @@
 import type { SelectedQuote } from '../types';
 
-import { i18n } from '@lingui/core';
 import { Button, Divider, styled, WarningIcon } from '@rango-dev/ui';
 import BigNumber from 'bignumber.js';
 import React, { useEffect, useState } from 'react';
@@ -12,14 +11,17 @@ import { QuoteWarningsAndErrors } from '../components/QuoteWarningsAndErrors';
 import { SameTokensWarning } from '../components/SameTokensWarning';
 import { SlippageWarningsAndErrors } from '../components/SlippageWarningsAndErrors/SlippageWarningsAndErrors';
 import { SwapMetrics } from '../components/SwapMetrics';
+import { TradingBlockAlert } from '../components/TradingBlockAlert';
 import { navigationRoutes } from '../constants/navigationRoutes';
 import { SLIPPAGES } from '../constants/swapSettings';
 import { ExpandedQuotes } from '../containers/ExpandedQuotes';
 import { Inputs } from '../containers/Inputs';
 import { QuoteInfo } from '../containers/QuoteInfo';
+import { useNow } from '../hooks/useNow';
 import useScreenDetect from '../hooks/useScreenDetect';
 import { useSwapInput } from '../hooks/useSwapInput';
 import { useSwapMode } from '../hooks/useSwapMode';
+import { useModeStrategy } from '../modes';
 import { useAppStore } from '../store/AppStore';
 import { useQuoteStore } from '../store/quote';
 import { useUiStore } from '../store/ui';
@@ -79,6 +81,9 @@ export function Home() {
   const [showQuoteWarningModal, setShowQuoteWarningModal] = useState(false);
   const currentSlippage = customSlippage !== null ? customSlippage : slippage;
   const { swapMode } = useSwapMode();
+  const { strategy, context } = useModeStrategy();
+  const now = useNow(swapMode === 'stocks');
+  const tradingBlock = strategy.tradingBlock({ ...context, now });
 
   const slippageValidation = getSlippageValidation(currentSlippage);
 
@@ -172,7 +177,7 @@ export function Home() {
       onHandleNavigation(navigationRoutes.fromSwap);
     } else {
       onHandleNavigation(
-        swapMode === 'swap'
+        swapMode !== 'refuel'
           ? navigationRoutes.toSwap
           : navigationRoutes.toSwap + '/' + navigationRoutes.blockchains
       );
@@ -189,6 +194,9 @@ export function Home() {
   }, [hasInputs]);
 
   const handleSwapButtonClick = () => {
+    if (tradingBlock) {
+      return;
+    }
     if (swapButtonState.action === 'connect-wallet') {
       emitPreventableEvent({ type: UiEventTypes.CLICK_CONNECT_WALLET }, () => {
         onHandleNavigation(navigationRoutes.wallets);
@@ -212,28 +220,40 @@ export function Home() {
       <Layout
         height="auto"
         footer={
-          // eslint-disable-next-line jsx-id-attribute-enforcement/missing-ids
-          <Button
-            id={`widget-swap-${swapButtonState.action}-btn`}
-            type="primary"
-            size="large"
-            disabled={swapButtonState.disabled || !isActiveTab}
-            prefix={
-              swapButtonState.action === 'confirm-warning' && <WarningIcon />
-            }
-            fullWidth
-            onClick={handleSwapButtonClick}>
-            {swapButtonState.title}
-          </Button>
+          <>
+            {tradingBlock && (
+              <>
+                <TradingBlockAlert
+                  id="widget-home-trading-block-alert"
+                  tradingBlock={tradingBlock}
+                />
+                <Divider size={10} />
+              </>
+            )}
+            {/* eslint-disable-next-line jsx-id-attribute-enforcement/missing-ids */}
+            <Button
+              id={`widget-swap-${swapButtonState.action}-btn`}
+              type="primary"
+              size="large"
+              disabled={
+                !!tradingBlock || swapButtonState.disabled || !isActiveTab
+              }
+              prefix={
+                !tradingBlock &&
+                swapButtonState.action === 'confirm-warning' && <WarningIcon />
+              }
+              fullWidth
+              onClick={handleSwapButtonClick}>
+              {tradingBlock?.buttonTitle ?? swapButtonState.title}
+            </Button>
+          </>
         }
         header={{
           onWallet: () => {
             onHandleNavigation(navigationRoutes.wallets);
           },
           hasBackButton: false,
-          title:
-            config.title ||
-            (swapMode === 'swap' ? i18n.t('Swap') : i18n.t('Refuel')),
+          title: strategy.title({ ...context, fromToken, toToken }),
           suffix: (
             <HeaderButtons
               hidden={isExpandable ? ['refresh'] : undefined}

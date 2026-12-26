@@ -2,12 +2,15 @@ import type { Asset } from 'rango-sdk';
 
 import { useEffect, useRef } from 'react';
 
+import { getDefaultStocksToken, getInitialTradeDirection } from '../modes';
 import { useAppStore } from '../store/AppStore';
 import { useQuoteStore } from '../store/quote';
 import {
   isBlockchainExcludedInConfig,
   isTokenExcludedInConfig,
 } from '../utils/configs';
+
+import { useSwapMode } from './useSwapMode';
 
 export function useSyncStoresWithConfig() {
   const {
@@ -21,9 +24,19 @@ export function useSyncStoresWithConfig() {
     toToken,
     fromBlockchain,
     toBlockchain,
+    setTradeDirection,
+    tradeDirection,
+    claimForMode,
   } = useQuoteStore()();
+  const { swapMode } = useSwapMode();
 
-  const config = useAppStore().config;
+  // Runs first, so the selection left by the other mode sharing the quote store is cleared before config and url apply.
+  useEffect(() => {
+    claimForMode(swapMode);
+  }, [swapMode]);
+
+  const appStore = useAppStore();
+  const config = appStore.config;
   const fetchMetaStatus = useAppStore().fetchStatus;
   const blockchains = useAppStore().blockchains();
   const { findToken } = useAppStore();
@@ -125,6 +138,56 @@ export function useSyncStoresWithConfig() {
     config?.to?.blockchain,
     fetchMetaStatus,
   ]);
+
+  const stocksConfig = config.__UNSTABLE_OR_INTERNAL__?.stocks;
+  const prevStocksMeta = useRef(stocksConfig?.meta);
+
+  // The initial direction comes from the config; afterwards only the switch button changes it.
+  useEffect(() => {
+    if (swapMode !== 'stocks' || fetchMetaStatus !== 'success') {
+      return;
+    }
+    const direction = getInitialTradeDirection(appStore, config.from?.token);
+    setTradeDirection(direction);
+
+    if (direction === 'buy' && !config.to?.token) {
+      const defaultStocksToken = getDefaultStocksToken(appStore);
+      if (defaultStocksToken) {
+        setToToken({ token: defaultStocksToken, meta: { blockchains } });
+      }
+    }
+  }, [
+    swapMode,
+    fetchMetaStatus,
+    config?.from?.token?.symbol,
+    config?.from?.token?.address,
+    config?.from?.token?.blockchain,
+  ]);
+
+  // A new meta means a new ticker: keep the direction and replace the stock on its side.
+  useEffect(() => {
+    const meta = stocksConfig?.meta;
+    const metaChanged = prevStocksMeta.current !== meta;
+    prevStocksMeta.current = meta;
+
+    if (
+      !metaChanged ||
+      swapMode !== 'stocks' ||
+      fetchMetaStatus !== 'success'
+    ) {
+      return;
+    }
+
+    const defaultStocksToken = getDefaultStocksToken(appStore);
+    if (!defaultStocksToken) {
+      return;
+    }
+    if (tradeDirection === 'sell') {
+      setFromToken({ token: defaultStocksToken, meta: { blockchains } });
+    } else {
+      setToToken({ token: defaultStocksToken, meta: { blockchains } });
+    }
+  }, [stocksConfig?.meta]);
 
   useEffect(() => {
     setAffiliateRef(config?.affiliate?.ref ?? null);

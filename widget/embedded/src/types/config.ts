@@ -112,6 +112,70 @@ export type BlockchainAndTokenConfig = {
   tokens?: Asset[] | { [blockchain: string]: Tokens };
 };
 
+export type StocksTokenHash = `${string}-${string}-${string}`;
+
+// A token reference; full token data (logo, decimals, price) comes from the widget meta.
+export type StocksToken = {
+  id: StocksTokenHash;
+  chain: string;
+  address: string;
+  symbol: string;
+};
+
+/**
+ * @property {number} issuerId - Matches `StocksIssuer.id`.
+ * @property {number} liquidity - Liquidity in USD.
+ */
+export type StocksTokenizedAsset = StocksToken & {
+  issuerId: number;
+  liquidity: number;
+};
+
+export type StocksIssuer = {
+  id: number;
+  info: {
+    logo: string;
+    name: string;
+    website: string;
+  };
+  chains: string[];
+};
+
+/**
+ * The stocks endpoint response for one ticker.
+ *
+ * @property {StocksTokenizedAsset[]} tokenizedAssets - The stocks side.
+ * @property {StocksToken[]} suggestedSourcesOrDestinationsTokens - Native and stable coins: the crypto side.
+ */
+export type StocksMeta = {
+  tokenizedAssets: StocksTokenizedAsset[];
+  issuers: StocksIssuer[];
+  suggestedSourcesOrDestinationsTokens: StocksToken[];
+};
+
+/**
+ * Global market status. While closed, swapping is disabled.
+ *
+ * @property {number} nextOpenAt - Timestamp (ms) for the "opens in" countdown.
+ */
+export type StocksMarket = {
+  isOpen: boolean;
+  nextOpenAt?: number;
+};
+
+/**
+ * `StocksConfig` (experimental): enables stocks mode.
+ * `from.tokens`, `to.tokens`, `from.blockchains`, `to.blockchains` and `pinnedTokens` are ignored in this mode.
+ *
+ * @property {StocksMeta} meta - Pass the response as-is: a new object means a new ticker.
+ * @property {string} ticker - Shown in the title, e.g. 'TSLA'.
+ */
+export type StocksConfig = {
+  meta: StocksMeta;
+  ticker: string;
+  market: StocksMarket;
+};
+
 /**
  * `SignersConfig`
  *
@@ -319,6 +383,7 @@ export type WidgetConfig = {
       element: ReactElement;
       routes?: string[];
     };
+    stocks?: StocksConfig;
   };
   routing?: Routing;
 };

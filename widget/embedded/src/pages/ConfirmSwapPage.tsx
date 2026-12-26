@@ -22,9 +22,13 @@ import { ConfirmWalletsModal } from '../components/ConfirmWalletsModal/ConfirmWa
 import { RefreshButton } from '../components/HeaderButtons/RefreshButton';
 import { Layout, PageContainer } from '../components/Layout';
 import { QuoteWarningsAndErrors } from '../components/QuoteWarningsAndErrors';
+import { TradingBlockAlert } from '../components/TradingBlockAlert';
 import { navigationRoutes } from '../constants/navigationRoutes';
 import { QuoteInfo } from '../containers/QuoteInfo';
 import { useConfirmSwap } from '../hooks/useConfirmSwap';
+import { useNow } from '../hooks/useNow';
+import { useSwapMode } from '../hooks/useSwapMode';
+import { useModeStrategy } from '../modes';
 import { useAppStore } from '../store/AppStore';
 import { useQuoteStore } from '../store/quote';
 import { useUiStore } from '../store/ui';
@@ -80,6 +84,10 @@ export function ConfirmSwapPage() {
   const [showWallets, setShowWallets] = useState(false);
   const [isConfirming, setIsConfirming] = useState(false);
   const { isActiveTab } = useUiStore();
+  const { swapMode } = useSwapMode();
+  const { strategy, context } = useModeStrategy();
+  const now = useNow(swapMode === 'stocks');
+  const tradingBlock = strategy.tradingBlock({ ...context, now });
   const disabledLiquiditySources = useAppStore().getDisabledLiquiditySources();
   const prevDisabledLiquiditySources = useRef(disabledLiquiditySources);
   const { manager } = useManager();
@@ -136,6 +144,9 @@ export function ConfirmSwapPage() {
   };
 
   const onStartConfirmSwap = async () => {
+    if (tradingBlock) {
+      return;
+    }
     const shouldShowWarningModal =
       confirmSwapResult.warnings?.quote &&
       isQuoteWarningConfirmationRequired(confirmSwapResult.warnings.quote) &&
@@ -209,6 +220,14 @@ export function ConfirmSwapPage() {
   const quoteWarning = confirmSwapResult.warnings?.quote ?? null;
   const quoteError = confirmSwapResult.error;
   const alerts = [];
+  if (tradingBlock) {
+    alerts.push(
+      <TradingBlockAlert
+        id="widget-confirm-swap-trading-block-alert"
+        tradingBlock={tradingBlock}
+      />
+    );
+  }
   if (dbErrorMessage) {
     alerts.push(
       <Alert
@@ -264,9 +283,11 @@ export function ConfirmSwapPage() {
               size="large"
               fullWidth
               loading={fetchingConfirmationQuote || isConfirming}
-              disabled={!!confirmSwapResult.error || !isActiveTab}
+              disabled={
+                !!tradingBlock || !!confirmSwapResult.error || !isActiveTab
+              }
               onClick={onStartConfirmSwap}>
-              {i18n.t('Start Swap')}
+              {tradingBlock?.buttonTitle ?? i18n.t('Start Swap')}
             </Button>
           </div>
           <IconButton

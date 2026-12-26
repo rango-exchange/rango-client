@@ -1,3 +1,4 @@
+import type { StocksTokenizedAsset } from '../types';
 import type { Token } from 'rango-sdk';
 
 interface CacheServiceInterface<V> {
@@ -30,6 +31,9 @@ class CacheService<T> implements CacheServiceInterface<T> {
 export type CachedEntries = {
   supportedSourceTokens: Token[];
   supportedDestinationTokens: Token[];
+  stocksCryptoTokens: Token[];
+  stocksAssetTokens: Token[];
+  stocksAssetsByHash: Map<string, StocksTokenizedAsset>;
 };
 
 export const cacheService = new CacheService<CachedEntries>();
