@@ -683,9 +683,6 @@ class Manager {
       const state = queue.list.state;
       const tasks = queue.list.tasks;
       void this.persistor.update(queue_id, {
-        id: queue_id,
-        createdAt: queue.createdAt,
-        name: queue.name,
         status,
         state,
         tasks,
