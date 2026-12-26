@@ -19,6 +19,20 @@ export type TaskPayload = Record<string, unknown>;
 
 export type QueueType = Queue;
 
+/** Where `Manager` stores its queues. Supplied by the host. */
+export interface Persistor {
+  /** Stores a new queue. If the id already exists, keeps the existing record. */
+  add(data: PersistedQueue): Promise<void>;
+  /**
+   * Merges `data` into the record. Does nothing if the id is missing.
+   * Must not reject.
+   */
+  update(id: string, data: Partial<PersistedQueue>): Promise<void>;
+  /** Removes the record. Does nothing if the id is missing. */
+  delete(id: string): Promise<void>;
+  getAll(): Promise<PersistedQueue[]>;
+}
+
 export interface PersistedQueue {
   id: QueueID;
   createdAt: number;
