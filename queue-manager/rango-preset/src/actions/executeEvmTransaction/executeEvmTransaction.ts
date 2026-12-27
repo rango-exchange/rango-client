@@ -23,7 +23,11 @@ import {
 import { requestBlockQueue } from '../common/utils';
 
 import { checkEnvironmentBeforeExecuteEvmTransaction } from './checkEnvironmentBeforeExecuteEvmTransaction';
-import { getEvmNamespaceOfStep, sendEvmTransaction } from './utils';
+import {
+  getEvmNamespaceOfStep,
+  hasResolveTransactionHash,
+  sendEvmTransaction,
+} from './utils';
 
 /**
  * Sends the current step's EVM transaction through the wallet's EVM namespace.
@@ -83,7 +87,10 @@ export async function executeEvmTransaction(
 
   await sendEvmTransaction(namespace, tx, walletAddress, chainId)
     .then(
-      handleSuccessfulSign(actions, { isApproval }),
+      handleSuccessfulSign(actions, {
+        isApproval,
+        isHashTemporary: hasResolveTransactionHash(namespace),
+      }),
       handleRejectedSign(actions)
     )
     .finally(onFinish);

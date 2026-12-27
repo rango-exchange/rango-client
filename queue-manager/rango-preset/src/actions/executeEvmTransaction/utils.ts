@@ -366,7 +366,7 @@ async function getTenderlyError(
   }
 }
 
-function hasResolveTransactionHash(namespace: EvmNamespace): boolean {
+export function hasResolveTransactionHash(namespace: EvmNamespace): boolean {
   return RESOLVE_TRANSACTION_HASH_ACTION in namespace;
 }
 

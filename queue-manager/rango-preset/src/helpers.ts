@@ -1109,7 +1109,7 @@ export function updateStorageOnSuccessfulSign(
   actions: ExecuterActions<SwapStorage, SwapActionTypes, SwapQueueContext>,
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   signResult: { hash: string; response?: any },
-  data: { isApproval: boolean }
+  data: { isApproval: boolean; isHashTemporary?: boolean }
 ) {
   const { setTransactionDataByHash } = inMemoryTransactionsData();
   const { getStorage, context } = actions;
@@ -1127,9 +1127,8 @@ export function updateStorageOnSuccessfulSign(
   setStepTransactionIds(
     actions,
     signResult.hash,
-    explorerUrl &&
-      (!signResult.response ||
-        (signResult.response && !signResult.response.hashRequiringUpdate))
+    // Explorers don't know a temporary hash (e.g. a safeTxHash).
+    explorerUrl && !data.isHashTemporary
       ? {
           url: explorerUrl,
           description: data.isApproval ? 'Approve' : 'Swap',
@@ -1146,7 +1145,7 @@ export function updateStorageOnSuccessfulSign(
 
 export function handleSuccessfulSign(
   actions: ExecuterActions<SwapStorage, SwapActionTypes, SwapQueueContext>,
-  data: { isApproval: boolean }
+  data: { isApproval: boolean; isHashTemporary?: boolean }
 ) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return ({ hash, response }: { hash: string; response?: any }) => {

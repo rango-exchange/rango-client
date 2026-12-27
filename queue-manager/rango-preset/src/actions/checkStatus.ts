@@ -34,6 +34,7 @@ import { StepEventType, SwapActionTypes } from '../types';
 
 import {
   getEvmNamespaceOfStep,
+  hasResolveTransactionHash,
   waitForEvmTransaction,
 } from './executeEvmTransaction';
 
@@ -102,7 +103,20 @@ async function checkTransactionStatus({
           );
         }
         if (explorerUrl) {
-          if (currentStep.explorerUrl && currentStep.explorerUrl?.length >= 1) {
+          if (hasResolveTransactionHash(evmNamespace)) {
+            const temporaryHash = txId;
+            // No link was saved on signing, since the hash was temporary.
+            currentStep.explorerUrl = [
+              // Swaps signed by an older version may have a link for it.
+              ...(currentStep.explorerUrl || []).filter(
+                ({ url }) => !url.includes(temporaryHash)
+              ),
+              { url: explorerUrl, description: 'Swap' },
+            ];
+          } else if (
+            currentStep.explorerUrl &&
+            currentStep.explorerUrl?.length >= 1
+          ) {
             currentStep.explorerUrl[currentStep.explorerUrl.length - 1] = {
               url: explorerUrl,
               description: 'Replaced Swap',
