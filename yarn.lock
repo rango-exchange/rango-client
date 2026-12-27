@@ -4872,17 +4872,17 @@
   dependencies:
     uuid "^9.0.0"
 
-"@rango-dev/sdk-adapter-hub3@0.0.0-experimental-6af1f17e-20261215":
-  version "0.0.0-experimental-6af1f17e-20261215"
-  resolved "https://registry.yarnpkg.com/@rango-dev/sdk-adapter-hub3/-/sdk-adapter-hub3-0.0.0-experimental-6af1f17e-20261215.tgz#23f2f8e6e99c223dc845fea597559e8c4ea60a08"
-  integrity sha512-+noMMq1o4aPuKCvTWWFVUQxmxJM4/wnMLDuatZMppydIrvSvkLjppeTSIGuCvtv+JXyFJbIr9cD4a5oFbWoZUg==
+"@rango-dev/sdk-adapter-hub3@0.0.0-experimental-b724aacb-20261226":
+  version "0.0.0-experimental-b724aacb-20261226"
+  resolved "https://registry.yarnpkg.com/@rango-dev/sdk-adapter-hub3/-/sdk-adapter-hub3-0.0.0-experimental-b724aacb-20261226.tgz#445c3e453c425ad31191c035c32d3b462a353b85"
+  integrity sha512-t8Lqbv0DHUJXVvC85CzopqcScL9uR5yKIJCyQYtMOFLTfGrISP8RUEry5RzdNMZh0VC8t6WxJbZdgsT6PHx2/g==
   dependencies:
     rango-types "^0.7.0"
 
-"@rango-dev/sdk-persistor@0.0.0-experimental-6af1f17e-20261215":
-  version "0.0.0-experimental-6af1f17e-20261215"
-  resolved "https://registry.yarnpkg.com/@rango-dev/sdk-persistor/-/sdk-persistor-0.0.0-experimental-6af1f17e-20261215.tgz#f2d6fcd570fadf1a61a2a5196d59898068d7b3d1"
-  integrity sha512-sVzAUJnUMQg4Q0bjnZyS8Urfq3oa09Cxb6zjX4Xn5jDQ8qj+BGJ/H5yMNI6kCs3Psnmve+EABSsILMWCKz61IQ==
+"@rango-dev/sdk-persistor@0.0.0-experimental-b724aacb-20261226":
+  version "0.0.0-experimental-b724aacb-20261226"
+  resolved "https://registry.yarnpkg.com/@rango-dev/sdk-persistor/-/sdk-persistor-0.0.0-experimental-b724aacb-20261226.tgz#0f72ed20d37ed1a81a72e7efc9ba0b884fef1b06"
+  integrity sha512-DDUZZIjeqeJAgD3jnfzExcLl/YYUURC3DMR9y0eVmhW4DM1PYfCjVWZ4U9ee4nHeiYigyPPPlVm1sgoo1ZfzLw==
   dependencies:
     idb "^8.0.4"
 
@@ -4891,10 +4891,10 @@
   resolved "https://registry.yarnpkg.com/@rango-dev/sdk-wallet-port-error/-/sdk-wallet-port-error-0.1.0.tgz#a267989e3adb508b41f110fbf298a2b12c35a230"
   integrity sha512-k9ML7ICLZlU7LQ1fXQgjdAGhYE0fO5Vj3ws39ALxGDE19CuBTr6vanxGPkAmTeyxX3YI1axkAhsd6ICLoFW6Rg==
 
-"@rango-dev/sdk@0.0.0-experimental-6af1f17e-20261215":
-  version "0.0.0-experimental-6af1f17e-20261215"
-  resolved "https://registry.yarnpkg.com/@rango-dev/sdk/-/sdk-0.0.0-experimental-6af1f17e-20261215.tgz#afaf13a05e1c61b3439f2350593fcc40277ad857"
-  integrity sha512-G+AJET9Edur7NvShXDjYVk73PZK8Oea5x52y5WfRjha2c1NLqjoZr87wVj7PYOoGyMWw3PLdJbNKMHcp/4fGDw==
+"@rango-dev/sdk@0.0.0-experimental-b724aacb-20261226":
+  version "0.0.0-experimental-b724aacb-20261226"
+  resolved "https://registry.yarnpkg.com/@rango-dev/sdk/-/sdk-0.0.0-experimental-b724aacb-20261226.tgz#43813dce0f1d7aad1e5ac3814347d8ff106783ac"
+  integrity sha512-joK+cI9JPw/aGo6kq+OYAHOgldiTymCWRxwT4vpaOKONYY7/YCpd/C3FdDFs9Yd+vEdKD+fNhuTWmelijahu4A==
   dependencies:
     "@rango-dev/queue-manager-core" "0.0.0-experimental-e3ea8bc1-20261207"
     "@rango-dev/sdk-wallet-port-error" "^0.1.0"

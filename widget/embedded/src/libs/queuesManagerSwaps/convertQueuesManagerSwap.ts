@@ -249,9 +249,9 @@ function buildDerivationPathsOption(
   const derivationPaths: NonNullable<
     ExecutionRecord['options']['derivationPaths']
   > = {};
-  for (const [selectedWalletKey, wallet] of Object.entries(wallets)) {
+  for (const [blockchain, wallet] of Object.entries(wallets)) {
     if (hasDerivationPath(wallet)) {
-      derivationPaths[selectedWalletKey] = wallet.derivationPath;
+      derivationPaths[blockchain] = wallet.derivationPath;
     }
   }
   return Object.keys(derivationPaths).length > 0 ? { derivationPaths } : {};
