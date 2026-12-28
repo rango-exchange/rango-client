@@ -123,7 +123,7 @@ export function createToken(options?: { blockchains?: string[] }) {
     symbol: faker.helpers.arrayElement(listTokens),
     name: faker.datatype.boolean() ? faker.hacker.verb() : null,
     supportedSwappers: faker.datatype.boolean()
-      ? faker.helpers.multiple(faker.string.sample)
+      ? faker.helpers.multiple(() => faker.string.sample())
       : undefined,
     isSecondaryCoin: faker.datatype.boolean(),
   };
@@ -148,7 +148,7 @@ export function createEvmBlockchain(): EvmBlockchainMeta {
     }),
     displayName: faker.string.alpha(),
     defaultDecimals: faker.number.int(),
-    addressPatterns: faker.helpers.multiple(faker.string.sample),
+    addressPatterns: faker.helpers.multiple(() => faker.string.sample()),
     logo: faker.internet.url(),
     color: faker.helpers.fake('#{{number.hex()}}'),
     sort: faker.number.int({ min: 1, max: BLOCKCHAINS_COUNT }),
@@ -176,8 +176,8 @@ export function createEvmBlockchain(): EvmBlockchainMeta {
         symbol: faker.helpers.arrayElement(listTokens),
         decimals: faker.number.int(),
       },
-      rpcUrls: faker.helpers.multiple(faker.internet.url),
-      blockExplorerUrls: faker.helpers.multiple(faker.internet.url),
+      rpcUrls: faker.helpers.multiple(() => faker.internet.url()),
+      blockExplorerUrls: faker.helpers.multiple(() => faker.internet.url()),
       addressUrl: faker.internet.url(),
       transactionUrl: faker.internet.url(),
       enableGasV2: faker.datatype.boolean(),
