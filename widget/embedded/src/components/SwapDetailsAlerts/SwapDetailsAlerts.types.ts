@@ -10,6 +10,7 @@ export interface SwapAlertsProps extends WaningAlertsProps {
 
 export interface WaningAlertsProps extends FailedAlertsProps {
   switchNetworkIsAvailable: boolean;
+  isSwitchingNetwork: boolean;
   handleSwitchNetworkClick: () => void;
   blockReason: BlockReason['reason'] | null;
   setNetworkModal: (network: ModalState) => void;

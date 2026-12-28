@@ -63,6 +63,18 @@ const descriptionStyles = css({
   alignItems: 'center',
 });
 
+const REQUEST_FAILED_MESSAGE = 'The request failed.';
+
+function getStartErrorMessage(error: unknown): string | undefined {
+  if (!(error instanceof Error)) {
+    return undefined;
+  }
+  return error.message === REQUEST_FAILED_MESSAGE &&
+    error.cause instanceof Error
+    ? error.cause.message
+    : error.message;
+}
+
 export function ConfirmSwapPage() {
   //TODO: move component's logics to a custom hook
   const {
@@ -119,8 +131,7 @@ export function ConfirmSwapPage() {
           setInputAmount('');
         }, 0);
       } catch (e) {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        setDbErrorMessage('Error: ' + (e as any)?.message);
+        setDbErrorMessage('Error: ' + getStartErrorMessage(e));
       }
     }
   };

@@ -4,14 +4,18 @@ import { i18n } from '@lingui/core';
 import { Alert, Button } from '@rango-dev/ui';
 import React from 'react';
 
+import { useUiStore } from '../../store/ui';
+
 export function WarningAlert(props: WaningAlertsProps) {
   const {
     switchNetworkIsAvailable,
+    isSwitchingNetwork,
     handleSwitchNetworkClick,
     setNetworkModal,
     message,
     blockReason,
   } = props;
+  const isActiveTab = useUiStore.use.isActiveTab();
   if (!!switchNetworkIsAvailable) {
     return (
       <Alert
@@ -23,6 +27,7 @@ export function WarningAlert(props: WaningAlertsProps) {
             id="widget-swap-details-warning-alert-change-network-btn"
             size="xxsmall"
             type="warning"
+            disabled={!isActiveTab || isSwitchingNetwork}
             onClick={handleSwitchNetworkClick}>
             {i18n.t('Change')}
           </Button>

@@ -16,6 +16,7 @@ import { WarningAlert } from './SwapDetailsAlerts.Warning';
 export function SwapDetailsAlerts(props: SwapAlertsProps) {
   const {
     switchNetworkIsAvailable,
+    isSwitchingNetwork,
     handleSwitchNetworkClick,
     blockReason,
     setNetworkModal,
@@ -27,7 +28,9 @@ export function SwapDetailsAlerts(props: SwapAlertsProps) {
   const status = getStepStatusOf(item, index);
   const explorerUrls = getStepExplorerUrlsOf(item, index);
   const inProgress = status === 'running';
-  const waitingProgress = inProgress && !!message.shortMessage;
+  const switchingNetwork = inProgress && isSwitchingNetwork;
+  const waitingProgress =
+    inProgress && !isSwitchingNetwork && !!message.shortMessage;
 
   return (
     <Alerts>
@@ -73,9 +76,10 @@ export function SwapDetailsAlerts(props: SwapAlertsProps) {
           title={message.shortMessage}
         />
       )}
-      {status === 'blocked' && !!message.shortMessage && (
+      {(status === 'blocked' || switchingNetwork) && !!message.shortMessage && (
         <WarningAlert
           switchNetworkIsAvailable={switchNetworkIsAvailable}
+          isSwitchingNetwork={isSwitchingNetwork}
           handleSwitchNetworkClick={handleSwitchNetworkClick}
           blockReason={blockReason}
           setNetworkModal={setNetworkModal}

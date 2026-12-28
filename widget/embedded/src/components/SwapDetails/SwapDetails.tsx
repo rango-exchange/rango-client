@@ -1,5 +1,4 @@
 import type { SwapDetailsProps } from './SwapDetails.types';
-import type { StepEventData } from '../../types';
 import type { ModalState } from '../SwapDetailsModal';
 import type { SwitchNetworkModalState } from '../SwapDetailsModal/SwapDetailsModal.types';
 
@@ -26,16 +25,15 @@ import {
   USD_VALUE_MAX_DECIMALS,
   USD_VALUE_MIN_DECIMALS,
 } from '../../constants/routing';
-import { eventEmitter } from '../../services/eventEmitter';
 import { sdk } from '../../services/sdk';
+import { getSwitchError } from '../../services/sdkWallets';
 import { useAppStore } from '../../store/AppStore';
 import { useNotificationStore } from '../../store/notification';
 import { useQuoteStore } from '../../store/quote';
-import { UiEventTypes, WidgetEvents } from '../../types';
+import { UiEventTypes } from '../../types';
 import { getContainer } from '../../utils/common';
 import { emitUiEvent } from '../../utils/events';
 import {
-  getCurrentSwap,
   getOutputAmount,
   getStepWallet,
   getSwapDateOf,
@@ -57,6 +55,8 @@ import {
   getPriceImpactLevel,
 } from '../../utils/quote';
 import {
+  getChangeNetworkMessage,
+  getRequiredNetworkOf,
   getSwapMessagesOf,
   getUsdFeeOfStep,
   shouldRetrySwapOf,
@@ -98,13 +98,17 @@ export function SwapDetails(props: SwapDetailsProps) {
   const [showCompletedModal, setShowCompletedModal] = useState<
     'success' | 'failed' | null
   >(null);
-  const [switchStatus, setSwitchStatus] = useState<
-    'loading' | 'success' | null
-  >(null);
+  const [networkChanged, setNetworkChanged] = useState(false);
+  const wasSwitchingNetwork = useRef(false);
 
   const getNotifications = useNotificationStore.use.getNotifications();
   const removeNotification = useNotificationStore.use.removeNotification();
   const notifications = getNotifications();
+  const lastEvent = useNotificationStore.use
+    .notifications()
+    .find((notification) => notification.requestId === requestId)?.event;
+  const isSwitchingNetwork =
+    lastEvent?.type === 'tx_execution' && lastEvent.status === 'switch_network';
   const status = item._queue.status;
   const ended = isSwapEnded(item);
   const completedStatus =
@@ -128,22 +132,25 @@ export function SwapDetails(props: SwapDetailsProps) {
   const swapDate = getSwapDateOf(item);
   const shouldRetry = shouldRetrySwapOf(item);
 
-  const blocked = item._queue.blocked;
-  const blockReason = blocked?.reason ?? null;
+  const blockReason = item._queue.blocked?.reason ?? null;
   const stepWallet = getStepWallet(item);
 
+  const requiredNetwork = getRequiredNetworkOf(item);
+
   const canSwitchNetwork = (): boolean => {
-    if (blocked?.reason !== 'NETWORK_MISMATCH' || !stepWallet) {
+    if (
+      !stepWallet ||
+      (blockReason !== 'NETWORK_MISMATCH' && !isSwitchingNetwork)
+    ) {
       return false;
     }
     if (getWalletInfo(stepWallet.walletId)?.mobileWallet) {
       return true;
     }
-    const network = blocked.metadata.blockchain;
     try {
-      return canSwitchNetworkTo(stepWallet.walletId, network, {
+      return canSwitchNetworkTo(stepWallet.walletId, requiredNetwork, {
         namespace: 'EVM',
-        network,
+        network: requiredNetwork,
       });
     } catch {
       return false;
@@ -159,30 +166,37 @@ export function SwapDetails(props: SwapDetailsProps) {
       .catch((error: unknown) => console.error(error));
   };
 
-  const stepMessage = getSwapMessagesOf(item, getWalletInfo);
-  const switchNetworkModalState: SwitchNetworkModalState =
-    switchStatus === 'loading'
-      ? {
-          type: 'loading',
-          title: i18n.t('Change Network'),
-          description: `We’re switching the connected network to ${
-            getCurrentSwap(item)?.from.blockchain
-          }. Please check your wallet.`,
-        }
-      : switchStatus === 'success'
-      ? {
-          type: 'success',
-          title: i18n.t('Network Changed'),
-          description: 'The network has been successfully changed.',
-        }
-      : {
-          type: 'error',
-          title: i18n.t('Network Switch Failed'),
-          description: stepMessage.shortMessage,
-        };
+  const stepMessage = isSwitchingNetwork
+    ? {
+        shortMessage: getChangeNetworkMessage(item),
+        detailedMessage: { content: '', long: false },
+      }
+    : getSwapMessagesOf(
+        item,
+        getWalletInfo,
+        stepWallet ? getSwitchError(stepWallet.walletId) : undefined
+      );
+  const switchNetworkModalState: SwitchNetworkModalState = isSwitchingNetwork
+    ? {
+        type: 'loading',
+        title: i18n.t('Change Network'),
+        description: `We’re switching the connected network to ${requiredNetwork}. Please check your wallet.`,
+      }
+    : networkChanged
+    ? {
+        type: 'success',
+        title: i18n.t('Network Changed'),
+        description: 'The network has been successfully changed.',
+      }
+    : {
+        type: 'error',
+        title: i18n.t('Network Switch Failed'),
+        description: stepMessage.shortMessage,
+      };
   const steps = getSteps({
     item,
     switchNetworkIsAvailable,
+    isSwitchingNetwork,
     handleSwitchNetworkClick: handleSwitchNetwork,
     blockReason,
     setNetworkModal: handleChangeModalState,
@@ -296,8 +310,16 @@ export function SwapDetails(props: SwapDetailsProps) {
     }
   }, [status, requestId]);
 
+  // The SDK has no event for a successful switch: another `tx_execution` event right after it means it worked.
   useEffect(() => {
-    if (switchNetworkIsAvailable) {
+    const switchEnded = wasSwitchingNetwork.current && !isSwitchingNetwork;
+    wasSwitchingNetwork.current = isSwitchingNetwork;
+    if (switchEnded && lastEvent?.type === 'tx_execution') {
+      setNetworkChanged(true);
+      return;
+    }
+    if (isSwitchingNetwork || switchNetworkIsAvailable) {
+      setNetworkChanged(false);
       handleChangeModalState('switchNetwork');
       return;
     }
@@ -308,44 +330,20 @@ export function SwapDetails(props: SwapDetailsProps) {
     if (modalState === 'connectWallet' || modalState === 'switchNetwork') {
       handleCloseModal();
     }
-  }, [blockReason]);
-
-  /*
-   * The SDK announces a network switch with a `switch_network` step event, and a failed one by blocking the swap.
-   * It has no event for a successful switch: the swap's next step event means the switch worked.
-   */
-  useEffect(() => {
-    const handleStepEvent = ({ event, view }: StepEventData) => {
-      if (view._queue.id !== requestId) {
-        return;
-      }
-      if (event.type === 'tx_execution' && event.status === 'switch_network') {
-        setSwitchStatus('loading');
-        handleChangeModalState('switchNetwork');
-      } else if (event.type === 'tx_execution_blocked') {
-        setSwitchStatus(null);
-      } else {
-        setSwitchStatus((current) =>
-          current === 'loading' ? 'success' : current
-        );
-      }
-    };
-    eventEmitter.on(WidgetEvents.StepEvent, handleStepEvent);
-    return () => eventEmitter.off(WidgetEvents.StepEvent, handleStepEvent);
-  }, [requestId]);
+  }, [blockReason, isSwitchingNetwork]);
 
   useEffect(() => {
-    if (switchStatus !== 'success') {
+    if (!networkChanged) {
       return;
     }
     const timeout = setTimeout(() => {
       if (modalState === 'switchNetwork') {
         handleCloseModal();
       }
-      setSwitchStatus(null);
+      setNetworkChanged(false);
     }, SUCCESS_SWITCH_NETWORK_MODAL_CLOSE_DELAY);
     return () => clearTimeout(timeout);
-  }, [switchStatus, modalState]);
+  }, [networkChanged, modalState]);
 
   return (
     <Layout
@@ -470,7 +468,11 @@ export function SwapDetails(props: SwapDetailsProps) {
         <StepsList>
           {steps.map((step, index) => {
             const key = index;
-            const state = getStepState(item, index);
+            const stepState = getStepState(item, index);
+            const state =
+              isSwitchingNetwork && stepState === 'in-progress'
+                ? 'warning'
+                : stepState;
             const isFocused =
               state === 'error' ||
               state === 'in-progress' ||

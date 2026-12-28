@@ -103,7 +103,9 @@ export function getCurrentStepProgressOf(item: HistoryItem): StepProgress {
   if (approvals.some(({ execution }) => execution.status === 'signed')) {
     return 'approval_waiting';
   }
-  if (getStepTxOf(item, index)?.execution.status === 'sign_requested') {
+  const tx = getStepTxOf(item, index)?.execution;
+  const isWaitingForHash = tx?.status === 'signed' && !tx.result.walletResult;
+  if (tx?.status === 'sign_requested' || isWaitingForHash) {
     return 'tx_signing';
   }
   return null;

@@ -79,7 +79,7 @@ export function getListStatus(
 }
 
 export function hasRunningSwap(items: HistoryItem[]): boolean {
-  return items.some(({ _queue }) => _queue.status === 'RUNNING');
+  return items.some((item) => getListStatus(item) === 'running');
 }
 
 export function getOutputAmount(item: HistoryItem): string {

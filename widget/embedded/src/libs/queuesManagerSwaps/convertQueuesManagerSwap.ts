@@ -735,7 +735,7 @@ function buildStoredFailure(
   }
   return {
     reasonCode,
-    message: extraMessage || 'Swap failed.',
+    message: extraMessage,
     detail: swapDetails.extraMessageDetail || null,
   };
 }

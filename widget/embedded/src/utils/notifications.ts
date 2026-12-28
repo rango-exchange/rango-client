@@ -3,12 +3,15 @@ import type { NotificationMessage } from '../types/notification';
 import type { ExecutionFailure, ExecutionTransaction } from '@rango-dev/sdk';
 
 import { APPROVE_PREREQUISITE_TYPES } from './historyItemSteps';
+import { getFailureMessage, getSigningNetwork } from './swap';
 
 function getFailedMessage(
   failure: ExecutionFailure | null
 ): NotificationMessage {
   return {
-    message: `Swap failed: ${failure?.message ?? 'Reason is unknown'}`,
+    message: `Swap failed: ${
+      failure ? getFailureMessage(failure) : 'Reason is unknown'
+    }`,
     messageSeverity: 'error',
   };
 }
@@ -18,12 +21,15 @@ function getNetworkChangeMessage(
   transaction: ExecutionTransaction | undefined
 ): NotificationMessage {
   const { step, view } = data;
-  const network =
+  const blockchain =
     transaction?.data.value.blockChain ??
     view._queue.blocked?.metadata.blockchain ??
-    view._storage.data.result.swaps[step - 1]?.from.blockchain;
+    view._storage.data.result.swaps[step - 1]?.from.blockchain ??
+    '';
   return {
-    message: `Please change your wallet network to ${network}.`,
+    message: `Please change your wallet network to ${getSigningNetwork(
+      blockchain
+    )}.`,
     messageSeverity: 'warning',
   };
 }

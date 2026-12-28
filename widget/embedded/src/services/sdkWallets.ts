@@ -22,13 +22,35 @@ export function useSdkWallets() {
   hubProvider = useWallets().hubProvider;
 }
 
+const switchErrors = new Map<WalletType, string>();
+
+export const getSwitchError = (walletId: WalletType) =>
+  switchErrors.get(walletId);
+
+function evmAdapter(provider: Provider): WalletByNamespace['evm'] {
+  const wallet = hub3EvmAdapter(provider);
+  return {
+    ...wallet,
+    async switchChain(params) {
+      switchErrors.delete(provider.id);
+      try {
+        await wallet.switchChain(params);
+      } catch (e) {
+        const error = e as Error & { cause?: Error };
+        switchErrors.set(provider.id, error.cause?.message ?? error.message);
+        throw e;
+      }
+    },
+  };
+}
+
 const adapters: {
   [N in Namespace]: (
     provider: Provider,
     blockchain: string
   ) => WalletByNamespace[N];
 } = {
-  evm: (provider) => hub3EvmAdapter(provider),
+  evm: (provider) => evmAdapter(provider),
   bip122: (provider, blockchain) =>
     hub3Bip122Adapter(provider, blockchain as Bip122NetworkName),
   tron: (provider) => hub3TronAdapter(provider),

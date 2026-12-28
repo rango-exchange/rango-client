@@ -10,6 +10,7 @@ import type { WalletType } from '@hub3js/core';
 import type {
   AnySdkError,
   BlockReason,
+  ExecutionFailure,
   HistoryItem,
   RouteEvent,
   StepEvent,
@@ -24,6 +25,10 @@ import type {
 } from 'rango-sdk';
 
 import { i18n } from '@lingui/core';
+import {
+  HYPERLIQUID_SIGN_NETWORK,
+  Networks,
+} from '@rango-dev/internal-blockchains';
 import BigNumber from 'bignumber.js';
 
 import { SWAP_CANCEL_WARNING, swapButtonTitles } from '../constants/messages';
@@ -34,7 +39,12 @@ import {
   PERCENT_MULTIPLIER,
 } from '../constants/quote';
 
-import { getCurrentStepIndex, getStepWallet } from './historyItem';
+import { tryRefineErrorMessage } from './errors';
+import {
+  getCurrentStepIndex,
+  getCurrentSwap,
+  getStepWallet,
+} from './historyItem';
 import { getCurrentStepProgressOf, isSwapFailed } from './historyItemSteps';
 import { isValidTokenAddress } from './meta';
 import { getQuoteChains } from './wallets';
@@ -302,15 +312,50 @@ function getProgressMessageOf(item: HistoryItem): string {
   }
 }
 
+export function getFailureMessage({
+  message,
+  detail,
+}: ExecutionFailure): string {
+  const text = message === 'Unexpected error' && detail ? detail : message;
+  return tryRefineErrorMessage(text, text);
+}
+
+export function getSigningNetwork(blockchain: string): string {
+  return blockchain === Networks.HYPERLIQUID
+    ? HYPERLIQUID_SIGN_NETWORK
+    : blockchain;
+}
+
+export function getRequiredNetworkOf(item: HistoryItem): string {
+  return getSigningNetwork(
+    item._queue.blocked?.metadata.blockchain ??
+      getCurrentSwap(item)?.from.blockchain ??
+      ''
+  );
+}
+
+export function getChangeNetworkMessage(item: HistoryItem): string {
+  return i18n.t('Change {wallet} wallet network to {network}', {
+    wallet: getStepWallet(item)?.walletId ?? '',
+    network: getRequiredNetworkOf(item),
+  });
+}
+
 export function getSwapMessagesOf(
   item: HistoryItem,
-  getWalletInfo?: (type: WalletType) => ExtendedWalletInfo | undefined
+  getWalletInfo?: (type: WalletType) => ExtendedWalletInfo | undefined,
+  switchError?: string
 ): SwapMessages {
   const { failure } = item._storage;
   const blockReason = item._queue.blocked?.reason;
   if (!failure && blockReason) {
     return {
-      shortMessage: getBlockedMessage(item, blockReason, getWalletInfo),
+      shortMessage: getBlockedMessage(
+        item,
+        blockReason,
+        getWalletInfo,
+        switchError
+      ),
       detailedMessage: { content: '', long: false },
     };
   }
@@ -321,16 +366,17 @@ export function getSwapMessagesOf(
     };
   }
 
-  const { message } = failure;
-  const detailedMessage =
-    failure.reasonCode === 'USER_CANCEL'
-      ? SWAP_CANCEL_WARNING
-      : failure.detail ?? '';
+  const { message, detail } = failure;
+  const shortMessage = getFailureMessage(failure);
+  let detailedMessage = detail === shortMessage ? '' : detail ?? '';
+  if (failure.reasonCode === 'USER_CANCEL') {
+    detailedMessage = SWAP_CANCEL_WARNING;
+  }
   const isRpc =
     message.indexOf('code') !== -1 && message.indexOf('reason') !== -1;
 
   return {
-    shortMessage: message,
+    shortMessage,
     detailedMessage: { content: detailedMessage, long: isRpc },
   };
 }
@@ -338,7 +384,8 @@ export function getSwapMessagesOf(
 function getBlockedMessage(
   item: HistoryItem,
   blockReason: BlockReason['reason'],
-  getWalletInfo?: (type: WalletType) => ExtendedWalletInfo | undefined
+  getWalletInfo?: (type: WalletType) => ExtendedWalletInfo | undefined,
+  switchError?: string
 ): string {
   switch (blockReason) {
     case 'NOT_CONNECTED':
@@ -352,9 +399,7 @@ function getBlockedMessage(
         : i18n.t('Connect');
     }
     case 'NETWORK_MISMATCH':
-      return i18n.t(
-        'The network switch could not be completed. Please try again, or switch the network manually in your wallet.'
-      );
+      return switchError || getChangeNetworkMessage(item);
   }
 }
 
