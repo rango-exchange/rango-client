@@ -82,14 +82,14 @@ export const signMessage: FunctionWithContext<
 
   const TrezorConnect = await getTrezorModule();
 
-  const { success, payload } = await TrezorConnect.ethereumSignMessage({
+  const result = await TrezorConnect.ethereumSignMessage({
     message,
     path: getDerivationPath(),
   });
-  if (!success) {
-    throw new Error(payload.error);
+  if (!result.success) {
+    throw new Error(result.error.message);
   }
-  return payload.signature as `0x${string}`;
+  return result.payload.signature as `0x${string}`;
 };
 
 /**
@@ -174,17 +174,17 @@ export const sendTransaction: FunctionWithContext<
       ...additionalFields,
     };
 
-    const { success, payload } = await TrezorConnect.ethereumSignTransaction({
+    const result = await TrezorConnect.ethereumSignTransaction({
       path: getDerivationPath(),
       transaction,
     });
 
-    if (!success) {
+    if (!result.success) {
       const errorMessage =
-        trezorErrorMessages[payload?.code || ''] || payload.error;
+        trezorErrorMessages[result.error.code || ''] || result.error.message;
       throw new Error(errorMessage);
     }
-    const { r, s, v } = payload;
+    const { r, s, v } = result.payload;
 
     const serializedTx = Transaction.from({
       ...transaction,

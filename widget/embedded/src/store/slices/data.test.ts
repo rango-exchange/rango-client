@@ -29,6 +29,7 @@ const DEFAULT_CONFIG: WidgetConfigWithoutLegacyProviders = {
   trezorManifest: {
     appUrl: 'https://widget.rango.exchange/',
     email: 'hi+trezorwidget@rango.exchange',
+    appName: 'Rango Exchange',
   },
   tonConnect: {
     manifestUrl:
