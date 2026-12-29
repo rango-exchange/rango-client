@@ -39,7 +39,7 @@ import {
   PERCENT_MULTIPLIER,
 } from '../constants/quote';
 
-import { tryRefineErrorMessage } from './errors';
+import { tryRefineError, tryRefineErrorMessage } from './errors';
 import {
   getCurrentStepIndex,
   getCurrentSwap,
@@ -367,8 +367,14 @@ export function getSwapMessagesOf(
   }
 
   const { message, detail } = failure;
-  const shortMessage = getFailureMessage(failure);
-  let detailedMessage = detail === shortMessage ? '' : detail ?? '';
+  let shortMessage = getFailureMessage(failure);
+  let detailedMessage =
+    message === 'Unexpected error' || detail === message ? '' : detail ?? '';
+  const refined = tryRefineError(message) ?? tryRefineError(detailedMessage);
+  if (refined) {
+    detailedMessage = [message, detailedMessage].filter(Boolean).join('\n');
+    shortMessage = refined.message;
+  }
   if (failure.reasonCode === 'USER_CANCEL') {
     detailedMessage = SWAP_CANCEL_WARNING;
   }
