@@ -28,6 +28,13 @@ transfers (no PSBT) and would use Trezor's `composeTransaction` instead.
 
 ### Feature
 
+#### ⚠️ Page headers
+
+Trezor Connect runs each call in Trezor Suite: the desktop app if it's running, otherwise a Suite Web popup. Pages with strict security headers must allow both:
+
+- `Content-Security-Policy`: `https://suite.trezor.io` in `frame-src` and `ws://127.0.0.1:21335` in `connect-src`.
+- `Cross-Origin-Opener-Policy`: `same-origin-allow-popups` or `unsafe-none`, not `same-origin`.
+
 #### ❌ Switch Account
 
 Switch account is not supported. Users must choose the account via derivation path when connecting.

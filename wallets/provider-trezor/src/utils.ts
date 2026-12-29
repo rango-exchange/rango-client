@@ -1,5 +1,3 @@
-import type { TrezorConnect } from '@trezor/connect-web';
-
 import { Hub3Error } from '@hub3js/core';
 
 import {
@@ -14,34 +12,25 @@ type DeviceAccounts = {
   derivationPath: string;
 };
 
-// Trezor resolves a failed connect call instead of throwing; its `code`, not its `error` text, says whether the user cancelled.
-export function throwTrezorConnectionError(payload: {
-  error: string;
+// Trezor resolves a failed connect call instead of throwing; its `code`, not its `message` text, says whether the user cancelled.
+export function throwTrezorConnectionError(error: {
+  message: string;
   code?: string;
 }): never {
   const type =
-    payload.code && TREZOR_USER_CANCELLATION_CODES.includes(payload.code)
+    error.code && TREZOR_USER_CANCELLATION_CODES.includes(error.code)
       ? 'PROVIDER_USER_REJECTED_REQUEST'
       : 'PROVIDER_UNEXPECTED';
-  throw new Hub3Error(type, payload.error, { cause: payload });
+  throw new Hub3Error(type, error.message, { cause: error });
 }
 
 export const trezorErrorMessages: { [statusCode: string]: string } = {
   Failure_ActionCancelled: 'User rejected the transaction.',
 };
 
-// `@trezor/connect-web` is commonjs, when we are importing it dynamically, it has some differences in different tooling. for example vite (you can check widget-examples), goes throw error. this is a workaround for solving this interop issue.
 export async function getTrezorModule() {
-  const mod = await import('@trezor/connect-web');
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
-  if (mod.default.default) {
-    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-    // @ts-ignore
-    return mod.default.default as unknown as TrezorConnect;
-  }
-
-  return mod.default;
+  const { default: TrezorConnect } = await import('@trezor/connect-web');
+  return TrezorConnect;
 }
 
 export async function getEthereumAccounts(): Promise<DeviceAccounts> {
@@ -52,7 +41,7 @@ export async function getEthereumAccounts(): Promise<DeviceAccounts> {
   });
 
   if (!result.success) {
-    throwTrezorConnectionError(result.payload);
+    throwTrezorConnectionError(result.error);
   }
 
   return {

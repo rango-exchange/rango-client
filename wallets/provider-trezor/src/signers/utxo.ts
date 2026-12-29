@@ -8,9 +8,9 @@ import { getTrezorModule } from '../utils.js';
 import { BITCOIN_COIN_NAME } from '../utxo/config.js';
 import { buildTrezorBitcoinTransaction } from '../utxo/psbt.js';
 
-function getTrezorErrorMessage(payload: { error: string; code?: string }) {
+function getTrezorErrorMessage(error: { message: string; code?: string }) {
   return new Error(
-    payload.code ? `${payload.error} (${payload.code})` : payload.error
+    error.code ? `${error.message} (${error.code})` : error.message
   );
 }
 
@@ -56,7 +56,7 @@ export class BTCSigner implements GenericSigner<Transfer> {
     });
 
     if (!result.success) {
-      throw getTrezorErrorMessage(result.payload);
+      throw getTrezorErrorMessage(result.error);
     }
 
     return { hash: await this.#resolveHash(result.payload) };
@@ -83,7 +83,7 @@ export class BTCSigner implements GenericSigner<Transfer> {
       coin: BITCOIN_COIN_NAME,
     });
     if (!pushResult.success) {
-      throw getTrezorErrorMessage(pushResult.payload);
+      throw getTrezorErrorMessage(pushResult.error);
     }
     return pushResult.payload.txid;
   }

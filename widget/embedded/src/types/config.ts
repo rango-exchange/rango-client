@@ -180,6 +180,9 @@ export type Routing = Partial<
 export type TrezorManifest = {
   appUrl: string;
   email: string;
+  appName: string;
+  /** Icon URL shown next to `appName`, in a 64px circle. */
+  appIcon?: string;
 };
 
 /**
@@ -220,7 +223,7 @@ export type LedgerWalletConfig = {
  * `BlockchainAndTokenConfig` that specifies the default blockchain and token from which the user wants to
  * exchange.It can also used to limit source swap blockchains/tokens to some limited ones.
  * @property {TrezorManifest} trezorManifest - Trezor Connect Manifest requires that you,
- * as a Trezor Connect integrator,share your e-mail and application url.
+ * as a Trezor Connect integrator, share your e-mail, application url and application name.
  * @property {TonConnectConfig} tonConnect - Configuration for the TON Connect provider.
  * @property {BlockchainAndTokenConfig} to - The "to" property is an optional property of type
  * "BlockchainAndTokenConfig" that specifies the default blockchain and token to which the user wants to

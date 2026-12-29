@@ -45,7 +45,7 @@ export function connect(
     });
 
     if (!result.success) {
-      throwTrezorConnectionError(result.payload);
+      throwTrezorConnectionError(result.error);
     }
 
     const { address } = result.payload;
