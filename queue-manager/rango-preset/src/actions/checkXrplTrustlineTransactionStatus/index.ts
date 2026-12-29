@@ -1,1 +1,0 @@
-export { checkXrplTrustLineTransactionStatus } from './checkXrplTrustlineTransactionStatus';

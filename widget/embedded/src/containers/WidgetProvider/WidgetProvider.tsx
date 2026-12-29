@@ -7,7 +7,7 @@ import React, { useEffect, useMemo } from 'react';
 import { DEFAULT_BASE_URL } from '../../constants';
 import { useFetchApiConfig } from '../../hooks/useFetchApiConfig';
 import useFontLoader from '../../hooks/useFontLoader';
-import QueueManager from '../../QueueManager';
+import { SwapRunner } from '../../SwapRunner';
 import { initConfig } from '../../utils/configs';
 import { getApiKeyFromEnvOrThrow } from '../../utils/env';
 import { WidgetWallets } from '../Wallets';
@@ -58,9 +58,9 @@ export function WidgetProvider(props: PropsWithChildren<PropTypes>) {
     <WidgetWallets
       config={{ ...config, wallets }}
       onUpdateState={onUpdateState}>
-      <QueueManager apiKey={config.apiKey}>
+      <SwapRunner>
         <WidgetInfo>{props.children}</WidgetInfo>
-      </QueueManager>
+      </SwapRunner>
     </WidgetWallets>
   );
 }

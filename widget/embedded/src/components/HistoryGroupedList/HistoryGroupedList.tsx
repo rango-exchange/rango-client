@@ -1,7 +1,6 @@
 import type { PropTypes } from './HistoryGroupedList.types';
 
 import { i18n } from '@lingui/core';
-import { getCurrentStep } from '@rango-dev/queue-manager-rango-preset';
 import {
   Divider,
   GroupedVirtualizedList,
@@ -16,6 +15,11 @@ import {
   TOKEN_AMOUNT_MIN_DECIMALS,
 } from '../../constants/routing';
 import { getContainer } from '../../utils/common';
+import {
+  getCurrentSwap,
+  getListStatus,
+  getOutputAmount,
+} from '../../utils/historyItem';
 import { numberToString } from '../../utils/numbers';
 
 import { calculateGroupsSoFar } from './HistoryGroupedList.helpers';
@@ -111,19 +115,26 @@ export function HistoryGroupedList(props: PropTypes) {
         if (!swap) {
           return null;
         }
-        const currentStep = getCurrentStep(swap);
-        const firstStep = swap.steps[0];
-        const lastStep = swap.steps[swap.steps.length - 1];
+        const { requestAmount, result } = swap._storage.data;
+        const steps = result.swaps;
+        const firstStep = steps[0];
+        const lastStep = steps[steps.length - 1];
         if (!firstStep || !lastStep) {
           return null;
         }
+        const currentSwap = getCurrentSwap(swap);
+        const currentStep = currentSwap && {
+          fromBlockchain: currentSwap.from.blockchain,
+          toBlockchain: currentSwap.to.blockchain,
+        };
+        const outputAmount = getOutputAmount(swap);
         return (
-          <SwapItemContainer key={swap.requestId}>
+          <SwapItemContainer key={swap._queue.id}>
             <SwapListItem
               className="widget-history-group-list-swap-item-btn"
-              requestId={swap.requestId}
-              creationTime={swap.creationTime}
-              status={swap.status}
+              requestId={swap._queue.id}
+              creationTime={String(swap._queue.createdAt)}
+              status={getListStatus(swap)}
               onClick={onSwapClick}
               currentStep={currentStep}
               tooltipContainer={getContainer()}
@@ -131,38 +142,33 @@ export function HistoryGroupedList(props: PropTypes) {
               swapTokenData={{
                 from: {
                   token: {
-                    image: firstStep.fromLogo,
-                    displayName: firstStep.fromSymbol,
+                    image: firstStep.from.logo,
+                    displayName: firstStep.from.symbol,
                   },
                   blockchain: {
-                    image: firstStep.fromBlockchainLogo || '',
+                    image: firstStep.from.blockchainLogo || '',
                   },
                   amount: numberToString(
-                    swap.inputAmount,
+                    requestAmount,
                     TOKEN_AMOUNT_MIN_DECIMALS,
                     TOKEN_AMOUNT_MAX_DECIMALS
                   ),
-                  realAmount: swap.inputAmount,
+                  realAmount: requestAmount,
                 },
                 to: {
                   token: {
-                    image: lastStep.toLogo,
-                    displayName: lastStep.toSymbol,
+                    image: lastStep.to.logo,
+                    displayName: lastStep.to.symbol,
                   },
                   blockchain: {
-                    image: lastStep.toBlockchainLogo || '',
+                    image: lastStep.to.blockchainLogo || '',
                   },
                   amount: numberToString(
-                    lastStep.outputAmount ||
-                      lastStep.expectedOutputAmountHumanReadable ||
-                      '',
+                    outputAmount,
                     TOKEN_AMOUNT_MIN_DECIMALS,
                     TOKEN_AMOUNT_MAX_DECIMALS
                   ),
-                  realAmount:
-                    lastStep.outputAmount ||
-                    lastStep.expectedOutputAmountHumanReadable ||
-                    '',
+                  realAmount: outputAmount,
                 },
               }}
             />

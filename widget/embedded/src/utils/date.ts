@@ -1,5 +1,5 @@
 import type { GroupBy } from '../components/HistoryGroupedList/HistoryGroupedList.types';
-import type { PendingSwap } from 'rango-types';
+import type { HistoryItem } from '@rango-dev/sdk';
 
 import { i18n } from '@lingui/core';
 import dayjs from 'dayjs';
@@ -9,7 +9,7 @@ export const groupSwapsByDate: GroupBy = (swaps) => {
     string,
     {
       title: string;
-      swaps: PendingSwap[];
+      swaps: HistoryItem[];
     }
   > = new Map([
     [
@@ -42,7 +42,7 @@ export const groupSwapsByDate: GroupBy = (swaps) => {
     ],
   ]);
 
-  function addYearsToOutput(key: string, swap: PendingSwap) {
+  function addYearsToOutput(key: string, swap: HistoryItem) {
     if (!output.has(key)) {
       output.set(key, {
         title: key,
@@ -54,7 +54,7 @@ export const groupSwapsByDate: GroupBy = (swaps) => {
 
   const now = dayjs();
   swaps.forEach((swap) => {
-    const time = Number(swap.creationTime);
+    const time = swap._queue.createdAt;
     const swapDate = dayjs(time);
     if (now.isSame(swapDate, 'day')) {
       output.get('today')?.swaps.push(swap);

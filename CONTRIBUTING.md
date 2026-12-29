@@ -7,8 +7,6 @@ The Queue Manager is a library that facilitates efficient management of swaps by
 The folder structure is as follows:
 
 - `/queue-manager/core`: This directory contains the JavaScript implementation of the queue.
-- `/queue-manager/react`: This directory integrates the core functionality with React, unlocking features like automatic re-renders. It makes the queue available to the entire React app using context.
-- `/queue-manager/rango-preset`: This directory houses a comprehensive decentralized exchange (DEX) queue with advanced features such as parallel execution and multi-chain support. It is also integrated with Rango, enabling full-cycle swap functionality, including obtaining quotes, creating transactions, and signing them using wallets
 
 ### Wallets
 

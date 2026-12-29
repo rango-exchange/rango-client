@@ -4,7 +4,6 @@ import type {
 } from '../hooks/useConfirmSwap/useConfirmSwap.types';
 
 import { i18n } from '@lingui/core';
-import { useManager } from '@rango-dev/queue-manager-react';
 import {
   Alert,
   Button,
@@ -25,6 +24,7 @@ import { QuoteWarningsAndErrors } from '../components/QuoteWarningsAndErrors';
 import { navigationRoutes } from '../constants/navigationRoutes';
 import { QuoteInfo } from '../containers/QuoteInfo';
 import { useConfirmSwap } from '../hooks/useConfirmSwap';
+import { sdk } from '../services/sdk';
 import { useAppStore } from '../store/AppStore';
 import { useQuoteStore } from '../store/quote';
 import { useUiStore } from '../store/ui';
@@ -63,6 +63,18 @@ const descriptionStyles = css({
   alignItems: 'center',
 });
 
+const REQUEST_FAILED_MESSAGE = 'The request failed.';
+
+function getStartErrorMessage(error: unknown): string | undefined {
+  if (!(error instanceof Error)) {
+    return undefined;
+  }
+  return error.message === REQUEST_FAILED_MESSAGE &&
+    error.cause instanceof Error
+    ? error.cause.message
+    : error.message;
+}
+
 export function ConfirmSwapPage() {
   //TODO: move component's logics to a custom hook
   const {
@@ -82,7 +94,6 @@ export function ConfirmSwapPage() {
   const { isActiveTab } = useUiStore();
   const disabledLiquiditySources = useAppStore().getDisabledLiquiditySources();
   const prevDisabledLiquiditySources = useRef(disabledLiquiditySources);
-  const { manager } = useManager();
   const {
     fetch: confirmSwap,
     loading: fetchingConfirmationQuote,
@@ -109,13 +120,10 @@ export function ConfirmSwapPage() {
   const addNewSwap = async () => {
     if (confirmSwapResult.swap && quoteWalletsConfirmed) {
       try {
-        await manager?.create(
-          'swap',
-          { swapDetails: confirmSwapResult.swap },
-          { id: confirmSwapResult.swap.requestId }
-        );
+        const { requestId, options } = confirmSwapResult.swap;
+        await sdk().execute(requestId, options);
 
-        const swap_url = `../${navigationRoutes.swaps}/${confirmSwapResult.swap.requestId}`;
+        const swap_url = `../${navigationRoutes.swaps}/${requestId}`;
         navigate(swap_url, {
           replace: true,
         });
@@ -123,8 +131,7 @@ export function ConfirmSwapPage() {
           setInputAmount('');
         }, 0);
       } catch (e) {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        setDbErrorMessage('Error: ' + (e as any)?.message);
+        setDbErrorMessage('Error: ' + getStartErrorMessage(e));
       }
     }
   };

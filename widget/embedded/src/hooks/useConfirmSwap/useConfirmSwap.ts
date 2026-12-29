@@ -1,22 +1,18 @@
-import type { ConfirmSwap } from './useConfirmSwap.types';
-import type { PendingSwapSettings } from '../../types';
+import type { ConfirmSwap, NewSwap } from './useConfirmSwap.types';
 import type { ConfirmRequest } from '../useFetchConfirmQuote';
-import type { SelectedWallets } from '@rango-dev/sdk';
+import type { ExecutionOptions, SelectedWallets } from '@rango-dev/sdk';
 
 import { warn } from '@rango-dev/logging-core';
-import { calculatePendingSwap } from '@rango-dev/queue-manager-rango-preset';
 import { useEffect } from 'react';
 
 import { useAppStore } from '../../store/AppStore';
 import { useQuoteStore } from '../../store/quote';
-import { getOutputAmount } from '../../utils/quote';
 import {
   pickQuoteWarning,
   quoteErrorLogTags,
   toBalanceMessages,
   toSdkError,
 } from '../../utils/sdkErrorsAndWarnings';
-import { getWalletsForNewSwap } from '../../utils/swap';
 import { getQuoteChains } from '../../utils/wallets';
 import { useFetchConfirmQuote } from '../useFetchConfirmQuote';
 import { useSwapMode } from '../useSwapMode';
@@ -35,9 +31,7 @@ export function useConfirmSwap(): ConfirmSwap {
   const initialQuote = useQuoteStore().use.selectedQuote();
 
   const { slippage, customSlippage } = useAppStore();
-  const disabledLiquiditySources = useAppStore().getDisabledLiquiditySources();
   const blockchains = useAppStore().blockchains();
-  const tokens = useAppStore().tokens();
   const { swapMode } = useSwapMode();
 
   const userSlippage = customSlippage || slippage;
@@ -55,13 +49,22 @@ export function useConfirmSwap(): ConfirmSwap {
       return { swap: null, error: null, warnings: null };
     }
 
-    const wallets = selectedWallets.reduce<SelectedWallets>((acc, wallet) => {
-      acc[wallet.chain] = {
-        address: wallet.address,
-        walletId: wallet.walletType,
-      };
-      return acc;
-    }, {});
+    const { wallets, derivationPaths } = selectedWallets.reduce<{
+      wallets: SelectedWallets;
+      derivationPaths: NonNullable<ExecutionOptions['derivationPaths']>;
+    }>(
+      (acc, wallet) => {
+        acc.wallets[wallet.chain] = {
+          address: wallet.address,
+          walletId: wallet.walletType,
+        };
+        if (wallet.derivationPath) {
+          acc.derivationPaths[wallet.chain] = wallet.derivationPath;
+        }
+        return acc;
+      },
+      { wallets: {}, derivationPaths: {} }
+    );
     const requestBody: ConfirmRequest = {
       requestId: selectedQuoteId ?? '',
       selectedWallets: wallets,
@@ -73,12 +76,8 @@ export function useConfirmSwap(): ConfirmSwap {
 
       setSelectedQuoteId(requestBody.requestId);
       setConfirmedQuoteId(requestBody.requestId);
-      const swapSettings: PendingSwapSettings = {
-        slippage: userSlippage.toString(),
-        disabledSwappersGroups: disabledLiquiditySources,
-      };
 
-      const { resultType, swaps } = data;
+      const { swaps } = data;
       const requiredChains = getQuoteChains({
         filter: 'required',
         quote: { swaps },
@@ -100,18 +99,18 @@ export function useConfirmSwap(): ConfirmSwap {
 
       resetAlerts();
 
-      const swap = calculatePendingSwap({
-        inputAmount: inputAmount.toString(),
-        bestRoute: {
-          requestId: metadata.requestId,
-          result: { outputAmount: getOutputAmount(swaps), resultType, swaps },
+      const validated = !confirmSwapWarnings.balance;
+      const swap: NewSwap = {
+        requestId: metadata.requestId,
+        options: {
+          transactionOptions: {
+            slippage: userSlippage.toString(),
+            validations: { balance: validated, fee: validated },
+          },
+          swapMode,
+          ...(Object.keys(derivationPaths).length > 0 && { derivationPaths }),
         },
-        wallets: getWalletsForNewSwap(selectedWallets),
-        settings: swapSettings,
-        validateBalanceOrFee: !confirmSwapWarnings.balance,
-        meta: { blockchains, tokens },
-        swapMode,
-      });
+      };
 
       return { swap, error: null, warnings: confirmSwapWarnings };
     } catch (e: unknown) {

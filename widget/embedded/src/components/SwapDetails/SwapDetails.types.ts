@@ -1,7 +1,7 @@
-import type { PendingSwap } from 'rango-types';
+import type { HistoryItem } from '@rango-dev/sdk';
 
 export interface SwapDetailsProps {
-  swap: PendingSwap;
+  item: HistoryItem;
   requestId: string;
   onDelete: () => void;
   onCancel: () => void;

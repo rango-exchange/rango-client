@@ -1,9 +1,9 @@
 import type {
+  LastConnectedWallet,
   OnWalletConnectHandler,
   OnWalletDisconnectHandler,
 } from './Wallets.types';
 import type { Network } from '@rango-dev/internal-blockchains';
-import type { LastConnectedWallet } from '@rango-dev/queue-manager-rango-preset';
 import type { EventHandler } from '@rango-dev/wallets-react';
 
 import { Events } from '@rango-dev/wallets-react';

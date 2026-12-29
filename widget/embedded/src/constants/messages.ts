@@ -8,3 +8,6 @@ export const swapButtonTitles = () => {
     ethWarning: i18n.t('The route goes through Ethereum. Continue?'),
   };
 };
+
+export const SWAP_CANCEL_WARNING =
+  "Warning: If you've already signed and sent a transaction, it won't be affected, but next swap steps will not be executed.";
