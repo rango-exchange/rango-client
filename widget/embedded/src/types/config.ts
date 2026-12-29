@@ -1,3 +1,4 @@
+import type { StocksMeta } from './stocks';
 import type { Provider, WalletType } from '@hub3js/core';
 import type { RpcUrlsConfig } from '@rango-dev/provider-all';
 import type { Language, theme } from '@rango-dev/ui';
@@ -110,6 +111,18 @@ export type BlockchainAndTokenConfig = {
   blockchains?: string[];
   pinnedTokens?: Asset[];
   tokens?: Asset[] | { [blockchain: string]: Tokens };
+};
+
+/**
+ * `StocksConfig` (experimental): enables stocks mode.
+ * `from.tokens`, `to.tokens`, `from.blockchains`, `to.blockchains` and `pinnedTokens` are ignored in this mode.
+ *
+ * @property {StocksMeta} meta - The stocks endpoint response for `ticker`.
+ * @property {string} ticker - The traded stock, e.g. 'TSLA'. When it changes, the stock is reselected.
+ */
+export type StocksConfig = {
+  meta: StocksMeta;
+  ticker: string;
 };
 
 /**
@@ -319,6 +332,7 @@ export type WidgetConfig = {
       element: ReactElement;
       routes?: string[];
     };
+    stocks?: StocksConfig;
   };
   routing?: Routing;
 };
