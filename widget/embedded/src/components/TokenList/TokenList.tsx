@@ -30,6 +30,7 @@ import { formatBalance } from '../../utils/wallets';
 import { ImportCustomToken } from '../ImportCustomToken';
 
 import { LoadingTokenList } from './LoadingTokenList';
+import { isHeaderRow, startsWithHeaderRow } from './TokenList.helpers';
 import {
   BalanceContainer,
   Container,
@@ -39,6 +40,7 @@ import {
   List,
   ListItemContainer,
   Pin,
+  SectionHeader,
   StyledLink,
   StyledListItemButton,
   Tag,
@@ -53,16 +55,28 @@ import {
 } from './TokenList.styles';
 
 const PAGE_SIZE = 20;
+const WIDE_NAME_MAX_WIDTH = 200;
 
 const renderDesc = (props: RenderDescProps) => {
-  const { address, name, url, token, customCssForTag, customCssForTagTitle } =
-    props;
+  const {
+    address,
+    name,
+    wideName,
+    url,
+    token,
+    customCssForTag,
+    customCssForTagTitle,
+  } = props;
   const length = address.length;
 
   return (
     <div className={descriptionStyles()}>
       {name ? (
-        <div className={tokenNameStyles()}>{name}</div>
+        <div
+          className={tokenNameStyles()}
+          style={wideName ? { maxWidth: WIDE_NAME_MAX_WIDTH } : undefined}>
+          {name}
+        </div>
       ) : (
         <Title className={tokenTitleStyles()}>
           <Typography variant="title" size="xmedium">
@@ -109,7 +123,9 @@ export function TokenList(props: PropTypes) {
     action,
     type,
     showWarning = true,
+    getItemOverrides,
   } = props;
+  const hasTokens = tokens.some((row) => !isHeaderRow(row));
 
   const fetchStatus = useAppStore().fetchStatus;
   const blockchains = useAppStore().blockchains();
@@ -202,6 +218,15 @@ export function TokenList(props: PropTypes) {
         }}
         itemContent={(index) => {
           const token = tokens[index];
+          if (isHeaderRow(token)) {
+            return (
+              <SectionHeader first={index === 0}>
+                <Typography variant="label" size="large">
+                  {token.title}
+                </Typography>
+              </SectionHeader>
+            );
+          }
           if (token === 'skeleton') {
             return (
               <ListItem
@@ -262,6 +287,9 @@ export function TokenList(props: PropTypes) {
             }
           };
 
+          const overrides = getItemOverrides?.(token) ?? null;
+          const name = overrides?.name || token.name;
+
           const url = address
             ? createTokenExplorerUrl({
                 contractAddress: address,
@@ -299,7 +327,7 @@ export function TokenList(props: PropTypes) {
                   </ImageSection>
                 }
                 title={
-                  !!token.name || (!token.name && !address) ? (
+                  !!name || (!name && !address) ? (
                     <Title>
                       <Typography variant="title" size="xmedium">
                         {token.symbol}
@@ -332,15 +360,26 @@ export function TokenList(props: PropTypes) {
                         token,
                         customCssForTag,
                         customCssForTagTitle,
-                        name: token.name,
+                        name,
+                        wideName: !!overrides?.name,
                         url,
                       })
-                    : token.name || undefined
+                    : name || undefined
                 }
                 end={endRenderer(token)}
               />
             </ListItemContainer>
           );
+        }}
+        computeItemKey={(index) => {
+          const row = tokens[index];
+          if (isHeaderRow(row)) {
+            return `header-${row.id}`;
+          }
+          if (!row || row === 'skeleton') {
+            return `skeleton-${index}`;
+          }
+          return `${row.blockchain}-${row.symbol}-${row.address ?? ''}`;
         }}
         totalCount={tokens.length}
         key={`${selectedBlockchain}-${searchedFor}`}
@@ -364,10 +403,10 @@ export function TokenList(props: PropTypes) {
       )}
 
       <Container>
-        <Divider size={4} />
+        {!startsWithHeaderRow(tokens) && <Divider size={4} />}
         {fetchStatus === 'loading' && <LoadingTokenList size={PAGE_SIZE} />}
         {fetchStatus === 'success' &&
-          (tokens.length ? (
+          (hasTokens ? (
             <>
               <ImportCustomToken
                 token={customToken}

@@ -34,8 +34,32 @@ export function shouldSearchForCustomTokens(
   );
 }
 
+export type TokenListSection = {
+  title?: string;
+  tokens: Token[];
+};
+
+// Flattens sections into one list of rows (headers + tokens) for the virtualized list.
+export function flattenTokenSections(
+  sections: TokenListSection[]
+): ComponentProps<typeof TokenList>['list'] {
+  return sections.flatMap((section, index) => {
+    if (!section.tokens.length) {
+      return [];
+    }
+    // Original objects, so reselecting a token doesn't create a new one.
+    return section.title
+      ? [
+          { kind: 'header' as const, id: String(index), title: section.title },
+          ...section.tokens,
+        ]
+      : section.tokens;
+  });
+}
+
 export function prepareTokensList(
-  tokens: Token[],
+  tokens: ComponentProps<typeof TokenList>['list'],
+  metaTokens: Token[],
   customTokens: Token[],
   query: string,
   loading: boolean,
@@ -43,7 +67,7 @@ export function prepareTokensList(
 ) {
   let modifiedList: ComponentProps<typeof TokenList>['list'] = [...tokens];
 
-  if (shouldSearchForCustomTokens(tokens, query, blockchain)) {
+  if (shouldSearchForCustomTokens(metaTokens, query, blockchain)) {
     modifiedList = loading
       ? [...modifiedList, 'skeleton', 'skeleton', 'skeleton']
       : [

@@ -14,6 +14,7 @@ import { Layout, PageContainer } from '../components/Layout';
 import { SearchInput } from '../components/SearchInput';
 import { useNavigateBack } from '../hooks/useNavigateBack';
 import { useSwapMode } from '../hooks/useSwapMode';
+import { useModeStrategy } from '../modes';
 import { useAppStore } from '../store/AppStore';
 import { useQuoteStore } from '../store/quote';
 import { UiEventTypes } from '../types';
@@ -33,13 +34,19 @@ export function SelectBlockchainPage(props: PropTypes) {
   const setToBlockchain = useQuoteStore().use.setToBlockchain();
   const setFromBlockchain = useQuoteStore().use.setFromBlockchain();
   const setToToken = useQuoteStore().use.setToToken();
-  const { fetchStatus, findNativeToken } = useAppStore();
+  const {
+    fetchStatus,
+    findNativeToken,
+    blockchains: appStoreBlockchains,
+  } = useAppStore();
   const navigate = useNavigate();
   const { swapMode } = useSwapMode();
 
-  const blockchains = useAppStore().blockchains({
-    type,
-  });
+  const strategy = useModeStrategy();
+  const blockchains =
+    type === 'custom-token'
+      ? appStoreBlockchains({ type })
+      : strategy.blockchains({ type });
   const tokens = useAppStore().tokens();
   const filteredBlockchains = useMemo(
     () => filterBlockchainsWithAtLeastOneToken(blockchains, tokens),
@@ -64,7 +71,7 @@ export function SelectBlockchainPage(props: PropTypes) {
       if (type === 'source') {
         setFromBlockchain(blockchain);
       } else {
-        if (swapMode === 'swap') {
+        if (swapMode !== 'refuel') {
           setToBlockchain(blockchain);
         } else {
           const blockchainNativeToken = findNativeToken(blockchain);

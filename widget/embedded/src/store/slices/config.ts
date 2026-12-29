@@ -226,6 +226,9 @@ export const createConfigSlice: StateCreatorWithInitialData<
         'supportedDestinationTokens',
         supportedDestinationTokens
       );
+      cacheService.remove('stocksSuggestedTokens');
+      cacheService.remove('stocksTokenizedAssets');
+      cacheService.remove('stocksTokenizedAssetsByHash');
 
       set({
         config: {

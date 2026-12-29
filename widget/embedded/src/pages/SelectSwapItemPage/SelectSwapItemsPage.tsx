@@ -1,3 +1,4 @@
+import type { TokenListSection } from './SelectSwapItemPage.helpers';
 import type { BlockchainMeta, Token } from 'rango-sdk';
 
 import { i18n } from '@lingui/core';
@@ -9,15 +10,17 @@ import { BlockchainsSection } from '../../components/BlockchainsSection';
 import { Layout, PageContainer } from '../../components/Layout';
 import { SearchInput } from '../../components/SearchInput';
 import { TokenList } from '../../components/TokenList';
+import { startsWithHeaderRow } from '../../components/TokenList/TokenList.helpers';
 import { navigationRoutes } from '../../constants/navigationRoutes';
 import { useNavigateBack } from '../../hooks/useNavigateBack';
 import { useSearchCustomTokens } from '../../hooks/useSearchCustomTokens';
-import { useAppStore } from '../../store/AppStore';
+import { useModeStrategy } from '../../modes';
 import { useQuoteStore } from '../../store/quote';
 import { UiEventTypes } from '../../types';
 import { emitUiEvent } from '../../utils/events';
 
 import {
+  flattenTokenSections,
   getTokenSelectionMethod,
   prepareTokensList,
   shouldSearchForCustomTokens,
@@ -39,7 +42,7 @@ export function SelectSwapItemsPage(props: PropTypes) {
     setFromBlockchain,
     setToBlockchain,
   } = useQuoteStore()();
-  const { getBalanceFor } = useAppStore();
+  const strategy = useModeStrategy();
   const {
     fetch,
     loading,
@@ -52,23 +55,56 @@ export function SelectSwapItemsPage(props: PropTypes) {
   const selectedBlockchainName = selectedBlockchain?.name ?? '';
 
   // Tokens & Blockchains list
-  const blockchains = useAppStore().blockchains({
-    type,
-  });
-  const tokens = useAppStore().tokens({
-    type,
-    blockchain: selectedBlockchainName,
-    searchFor: searchedFor,
-    getBalanceFor: getBalanceFor,
-  });
+  const blockchains = strategy.blockchains({ type });
+  const tokensParams = { type, searchFor: searchedFor };
+  const sections: TokenListSection[] =
+    selectedBlockchain && strategy.shouldSplitTokensByChain(tokensParams)
+      ? [
+          {
+            title: i18n.t('Your tokens on {blockchain}', {
+              blockchain: selectedBlockchain.displayName,
+            }),
+            tokens: strategy.tokens({
+              ...tokensParams,
+              blockchain: selectedBlockchain.name,
+            }),
+          },
+          {
+            title: i18n.t('Your tokens on other networks'),
+            tokens: strategy.tokens({
+              ...tokensParams,
+              excludeBlockchain: selectedBlockchain.name,
+            }),
+          },
+        ]
+      : [
+          {
+            title: strategy.tokenListTitle(tokensParams),
+            tokens: strategy.tokens({
+              ...tokensParams,
+              blockchain: selectedBlockchain?.name,
+            }),
+          },
+        ];
+  const tokens = sections.flatMap((section) => section.tokens);
+  function canSearchForCustomTokens(tokens: Token[]) {
+    return (
+      strategy.allowCustomTokens &&
+      shouldSearchForCustomTokens(tokens, searchedFor, selectedBlockchain?.name)
+    );
+  }
 
-  const modifiedTokens = prepareTokensList(
-    tokens,
-    customTokens,
-    searchedFor,
-    loading,
-    selectedBlockchain?.name
-  );
+  const rows = flattenTokenSections(sections);
+  const modifiedTokens = strategy.allowCustomTokens
+    ? prepareTokensList(
+        rows,
+        tokens,
+        customTokens,
+        searchedFor,
+        loading,
+        selectedBlockchain?.name
+      )
+    : rows;
 
   const updateBlockchain = (blockchain: BlockchainMeta) => {
     if (type === 'source') {
@@ -116,9 +152,7 @@ export function SelectSwapItemsPage(props: PropTypes) {
   };
 
   useEffect(() => {
-    if (
-      shouldSearchForCustomTokens(tokens, searchedFor, selectedBlockchain?.name)
-    ) {
+    if (canSearchForCustomTokens(tokens)) {
       fetch(searchedFor, selectedBlockchain?.name ?? undefined);
     }
 
@@ -155,21 +189,19 @@ export function SelectSwapItemsPage(props: PropTypes) {
           setValue={() => setSearchedFor('')}
           onChange={(event) => setSearchedFor(event.target.value)}
           suffix={
-            shouldSearchForCustomTokens(
-              tokens,
-              searchedFor,
-              selectedBlockchain?.name
-            ) && loading ? (
+            canSearchForCustomTokens(tokens) && loading ? (
               <Spinner size={12} color="secondary" />
             ) : undefined
           }
         />
-        <Divider size={16} />
+        {!startsWithHeaderRow(modifiedTokens) && <Divider size={16} />}
         <TokenList
+          showTitle={strategy.showTokenListTitle}
           list={modifiedTokens}
           selectedBlockchain={selectedBlockchainName}
           searchedFor={searchedFor}
           type={type}
+          getItemOverrides={(token) => strategy.tokenItem({ token })}
           onChange={(token) => {
             emitTokenSelected(token);
             updateToken(token);
