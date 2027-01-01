@@ -11,7 +11,7 @@ jobs:
   check-commits:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           # Full history is required so check-conventional-commits can run
           # `git log origin/<base>..HEAD`.
@@ -26,14 +26,14 @@ jobs:
   build-libs:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
 
       - name: Prepare
         uses: ./.github/actions/prepare
 
       # Cache Nx outputs (.nx/cache) and metadata (.nx/workspace-data) to optimize incremental builds
       - name: Cache nx computation cache
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: |
             .nx/cache
@@ -59,9 +59,9 @@ jobs:
     runs-on: ubuntu-latest
     needs: build-libs
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
       - name: Download Build Information For Current Branch
-        uses: actions/download-artifact@v6
+        uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6
         with:
           name: ${{needs.build-libs.outputs.hashed_branch}}
       - name: Prepare
@@ -80,20 +80,20 @@ jobs:
       REACT_APP_LEDGER_WALLET_API_KEY: ${{ vars.REACT_APP_LEDGER_WALLET_API_KEY }}
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
 
       - name: Prepare
         uses: ./.github/actions/prepare
 
       - name: Download Build Information For Current Branch
-        uses: actions/download-artifact@v6
+        uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6
         continue-on-error: true
         with:
           name: ${{needs.build-libs.outputs.hashed_branch}}
 
       # Read-only restore of the Nx build state to skip rebuilding shared dependencies
       - name: Restore nx computation cache
-        uses: actions/cache/restore@v6
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: |
             .nx/cache
@@ -152,13 +152,13 @@ jobs:
     runs-on: ubuntu-latest
     needs: build-libs
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           ref: ${{ github.ref }}
       - name: Prepare
         uses: ./.github/actions/prepare
       - name: Download Build Information For Current Branch
-        uses: actions/download-artifact@v6
+        uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6
         with:
           name: ${{needs.build-libs.outputs.hashed_branch}}
       - name: Build examples
